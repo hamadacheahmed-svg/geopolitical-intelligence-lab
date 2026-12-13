@@ -1,0 +1,46 @@
+# ------------------------------------------------------------
+# Geopolitical Intelligence Lab: files that must never be uploaded
+# ------------------------------------------------------------
+
+# Secrets and credentials (API keys, passwords, database URLs)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials*.json
+
+# Personal research data: backups and raw dataset exports stay on your computer
+research-os-backup-*.json
+private-data/
+data-exports/
+
+# Operating system clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+
+# Future Next.js / Node.js build output
+node_modules/
+.next/
+out/
+build/
+dist/
+*.log
+npm-debug.log*
+
+# Future Python analysis service
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Supabase local development
+supabase/.temp/
+supabase/.branches/
