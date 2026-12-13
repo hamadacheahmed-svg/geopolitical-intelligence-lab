@@ -14,7 +14,9 @@ describe("module list", () => {
 
   it("gives every module a page", () => {
     for (const m of MODULES) {
-      expect(existsSync(join(WEB, "app", m.slug, "page.tsx")), `app/${m.slug}/page.tsx`).toBe(true);
+      expect(existsSync(join(WEB, "app", "(app)", m.slug, "page.tsx")), `app/(app)/${m.slug}/page.tsx`).toBe(
+        true,
+      );
     }
   });
 

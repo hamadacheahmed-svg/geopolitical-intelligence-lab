@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { MODULES } from "@/lib/modules";
+import { AccountStatus } from "./AccountStatus";
 
 function Icon({ path }: { path: string }) {
   return (
@@ -83,8 +84,7 @@ export function Sidebar() {
         </nav>
 
         <div className="border-line text-mut mt-auto border-t px-3 pt-2.5 text-[13px]">
-          <i className="bg-dim mr-1.5 inline-block h-2 w-2 rounded-full" />
-          Not connected to a database yet
+          <AccountStatus />
         </div>
       </aside>
     </>

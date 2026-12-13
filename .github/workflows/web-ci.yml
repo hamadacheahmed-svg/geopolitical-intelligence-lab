@@ -4,12 +4,14 @@ on:
   pull_request:
     paths:
       - "web/**"
+      - "supabase/**"
       - "js/app.js"
       - ".github/workflows/web-ci.yml"
   push:
     branches: [main]
     paths:
       - "web/**"
+      - "supabase/**"
       - ".github/workflows/web-ci.yml"
 
 permissions:
@@ -53,6 +55,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Build a second copy with test sign-in settings
+        run: npm run build:test-auth
+
       - name: Install browser for end-to-end tests
         run: npx playwright install --with-deps chromium
 
@@ -66,3 +71,37 @@ jobs:
           name: playwright-report
           path: web/playwright-report
           retention-days: 7
+
+  database:
+    name: database security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply the Supabase stand-in, the migrations and the security tests
+        run: |
+          set -e
+          psql -v ON_ERROR_STOP=1 -q -f supabase/tests/00_supabase_stub.sql
+          for f in supabase/migrations/*.sql; do
+            echo "Applying $f"
+            psql -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+          psql -v ON_ERROR_STOP=1 -q -f supabase/tests/10_row_level_security_test.sql

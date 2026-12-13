@@ -8,6 +8,24 @@ const MEANINGS: Record<FeatureStatus, string> = {
   planned: "Not built yet. The migration phase that builds it is shown.",
 };
 
+const PLATFORM: { name: string; status: FeatureStatus; note: string }[] = [
+  {
+    name: "Sign-in",
+    status: "functional",
+    note: "One-time email link (no password). Only email addresses added in Supabase can sign in.",
+  },
+  {
+    name: "Database",
+    status: "functional",
+    note: "Supabase tables for every record type, with row-level security: each person sees only their own records. See Account.",
+  },
+  {
+    name: "Import from version 1",
+    status: "planned",
+    note: "Phase 3.",
+  },
+];
+
 export default function StatusPage() {
   return (
     <section aria-labelledby="status-title" className="flex flex-col gap-6">
@@ -33,6 +51,19 @@ export default function StatusPage() {
         ))}
       </dl>
 
+      <h2 className="mt-2 text-[22px] font-semibold">Platform</h2>
+      <ul className="m-0 flex max-w-[70ch] list-none flex-col gap-2 p-0">
+        {PLATFORM.map((f) => (
+          <li key={f.name} className="flex flex-wrap items-baseline gap-3">
+            <StatusBadge status={f.status} />
+            <span>
+              <b className="font-medium">{f.name}.</b> <span className="text-mut">{f.note}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="mt-2 text-[22px] font-semibold">Modules</h2>
       <div className="border-line overflow-x-auto rounded-lg border">
         <table className="w-full border-collapse text-left text-[15px]">
           <thead className="bg-panel2 text-mut">

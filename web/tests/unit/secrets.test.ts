@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const WEB = join(__dirname, "..", "..");
 const SOURCE_DIRS = ["app", "components", "lib"];
+const SOURCE_FILES = ["proxy.ts", "next.config.ts"];
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -12,7 +13,10 @@ function files(dir: string): string[] {
   });
 }
 
-const sources = SOURCE_DIRS.flatMap((d) => files(join(WEB, d))).map((p) => ({
+const sources = [
+  ...SOURCE_DIRS.flatMap((d) => files(join(WEB, d))),
+  ...SOURCE_FILES.map((f) => join(WEB, f)),
+].map((p) => ({
   path: relative(WEB, p),
   text: readFileSync(p, "utf8"),
 }));
@@ -20,7 +24,7 @@ const sources = SOURCE_DIRS.flatMap((d) => files(join(WEB, d))).map((p) => ({
 // Server-only secrets. Code that reads them must live in server-only modules (added in later phases)
 // and must never be prefixed NEXT_PUBLIC_, which would send them to the browser.
 const SERVER_ONLY = ["SUPABASE_SERVICE_ROLE_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "ACLED_API_KEY"];
-const PUBLIC_ALLOWED = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"];
+const PUBLIC_ALLOWED = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"];
 
 describe("no secrets in browser code", () => {
   it("finds source files to scan", () => {
@@ -49,6 +53,12 @@ describe("no secrets in browser code", () => {
     ];
     for (const { path, text } of sources) {
       for (const re of patterns) expect(re.test(text), `${re} in ${path}`).toBe(false);
+    }
+  });
+
+  it("never uses Supabase's secret or service-role key in the app", () => {
+    for (const { path, text } of sources) {
+      expect(/sb_secret_|service_role/i.test(text), `secret key reference in ${path}`).toBe(false);
     }
   });
 

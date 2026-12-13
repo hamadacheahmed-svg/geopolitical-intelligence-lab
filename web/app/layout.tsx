@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { Sidebar } from "@/components/Sidebar";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({
@@ -24,14 +23,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GB" className={`${plexSans.variable} ${plexMono.variable} antialiased`}>
-      <body className="font-sans text-base leading-normal">
-        <div className="grid min-h-full grid-cols-1 min-[901px]:grid-cols-[248px_minmax(0,1fr)]">
-          <Sidebar />
-          <main id="main" className="w-full max-w-[1400px] p-[clamp(16px,3vw,32px)] pb-20">
-            {children}
-          </main>
-        </div>
-      </body>
+      <body className="font-sans text-base leading-normal">{children}</body>
     </html>
   );
 }
