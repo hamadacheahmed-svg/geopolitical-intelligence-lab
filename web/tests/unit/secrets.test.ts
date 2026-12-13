@@ -1,0 +1,59 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const WEB = join(__dirname, "..", "..");
+const SOURCE_DIRS = ["app", "components", "lib"];
+
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const p = join(dir, name);
+    return statSync(p).isDirectory() ? files(p) : /\.(tsx?|jsx?|css)$/.test(name) ? [p] : [];
+  });
+}
+
+const sources = SOURCE_DIRS.flatMap((d) => files(join(WEB, d))).map((p) => ({
+  path: relative(WEB, p),
+  text: readFileSync(p, "utf8"),
+}));
+
+// Server-only secrets. Code that reads them must live in server-only modules (added in later phases)
+// and must never be prefixed NEXT_PUBLIC_, which would send them to the browser.
+const SERVER_ONLY = ["SUPABASE_SERVICE_ROLE_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "ACLED_API_KEY"];
+const PUBLIC_ALLOWED = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"];
+
+describe("no secrets in browser code", () => {
+  it("finds source files to scan", () => {
+    expect(sources.length).toBeGreaterThan(5);
+  });
+
+  it("does not reference server-only keys in app, components or lib", () => {
+    for (const { path, text } of sources) {
+      for (const name of SERVER_ONLY) expect(text.includes(name), `${name} in ${path}`).toBe(false);
+    }
+  });
+
+  it("exposes only the allowed public variables", () => {
+    for (const { path, text } of sources) {
+      for (const [name] of text.matchAll(/NEXT_PUBLIC_[A-Z0-9_]+/g)) {
+        expect(PUBLIC_ALLOWED, `${name} in ${path}`).toContain(name);
+      }
+    }
+  });
+
+  it("contains nothing that looks like a real key", () => {
+    const patterns = [
+      /sk-[A-Za-z0-9_-]{20,}/,
+      /sk-ant-[A-Za-z0-9_-]{10,}/,
+      /eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{30,}/,
+    ];
+    for (const { path, text } of sources) {
+      for (const re of patterns) expect(re.test(text), `${re} in ${path}`).toBe(false);
+    }
+  });
+
+  it("keeps .env files out of Git", () => {
+    const ignore = readFileSync(join(WEB, ".gitignore"), "utf8");
+    expect(ignore).toMatch(/^\.env\*$/m);
+  });
+});
