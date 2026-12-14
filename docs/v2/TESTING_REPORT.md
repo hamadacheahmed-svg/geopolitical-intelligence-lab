@@ -22,7 +22,7 @@ Date: 14 December 2026. Branch `v2-early-warning`, pull request #3. All results 
 |---|---|---|
 | Pipeline unit tests (pytest, **synthetic data only**) | `pipeline/tests/` | 24 passed: locally, and in CI before every real run. |
 | Database security and integrity (PostgreSQL 16 and 17 with PostGIS) | `supabase/tests/10_…`, `20_…` | Passed both locally and in CI. Checks: RLS on every table; read-only policies; visitors and signed-in users cannot insert, update or delete; upserts do not duplicate; impossible values are rejected; PostGIS column works under both extension layouts. Negative check: adding a write policy, or granting an update to visitors, makes the tests fail. |
-| Web unit tests (Vitest) | `web/tests/unit/` | 23 passed locally once the snapshot from the final run is in place. Covers module list, public paths, table rules, and the secret scan of the app and the public data. |
+| Web unit tests (Vitest) | `web/tests/unit/` | 23 passed locally on the final snapshot (run 49191625751). Covers module list, public paths, table rules, and the secret scan of the app and the public data. |
 | End-to-end (Playwright) | `web/tests/e2e/` | 62 passed and 1 skipped locally, across 3 projects (desktop, mobile, signed-out). Covers: `/lab` redirect; all Version 1 sections; local saving; all 6 Early Warning tabs with real data; screen width; API errors (503, 400); `/lab` and `/api/v1` needing no sign-in; POST rejected (405). |
 
 **Two problems found and fixed during testing:** (1) When two pipeline runs overlapped, the second run's snapshot could fail to save while the step still reported success. The commit step now resolves the conflict in favour of the newer run, and fails loudly if it cannot push. (2) the first public run log contained the *name* of the server-only key variable inside a status message (not the key itself). The secret-scanning test flagged it. The message was reworded, and the next run's log is clean.
@@ -37,7 +37,7 @@ Date: 14 December 2026. Branch `v2-early-warning`, pull request #3. All results 
 
 ## 4. Real-data runs (GitHub Actions, 14 December 2026)
 
-Four full runs completed. Runs 49185193814 and 49190487116 used the final code; their model results are identical, because the data and random seeds were the same.
+Five full runs completed. Runs 49185193814, 49190487116 and 49191625751 produced identical model results, because the data and random seeds were the same.
 
 | Source | Status | Notes |
 |---|---|---|
