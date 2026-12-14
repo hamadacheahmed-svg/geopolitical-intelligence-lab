@@ -7,7 +7,7 @@ Date: 14 December 2026. Branch `v2-early-warning`, pull request #3. All results 
 | Area | Result |
 |---|---|
 | Version 1 functionality | **Works.** Every one of its sections opens without errors, both on desktop and on mobile, when served from `/lab`. Local saving still works. |
-| Data ingestion (real data, GitHub Actions) | **Works** for UCDP, World Bank, V-Dem (OWID) and VIEWS. GDELT events **partial**: 13 of 14 daily files; the newest is often not yet published. GDELT news **partial**: the news service refused most requests (rate limits). ACLED **needs your credentials**. |
+| Data ingestion (real data, GitHub Actions) | **Works** for UCDP, World Bank, V-Dem (OWID) and VIEWS. GDELT events **partial**: 13 of 14 daily files; the newest is often not yet published. GDELT news **unreliable**: the news service refused most or all requests from GitHub's servers (in the final run it refused all of them). ACLED **needs your credentials**. |
 | Duplicate prevention | **Works.** Unit tests cover it; it is also enforced in the database (tested). On real data, 139 duplicate UCDP rows were removed. |
 | Forecast generation | **Works.** 217 countries × 3 horizons, each with an interval, model version, data cutoff and evaluation status. |
 | Historical validation | **Works.** Yearly rolling-origin validation 2012–2026 on 37,975 test forecasts (90 days). |
@@ -25,7 +25,7 @@ Date: 14 December 2026. Branch `v2-early-warning`, pull request #3. All results 
 | Web unit tests (Vitest) | `web/tests/unit/` | 23 passed locally once the snapshot from the final run is in place. Covers module list, public paths, table rules, and the secret scan of the app and the public data. |
 | End-to-end (Playwright) | `web/tests/e2e/` | 62 passed and 1 skipped locally, across 3 projects (desktop, mobile, signed-out). Covers: `/lab` redirect; all Version 1 sections; local saving; all 6 Early Warning tabs with real data; screen width; API errors (503, 400); `/lab` and `/api/v1` needing no sign-in; POST rejected (405). |
 
-**A problem the tests caught:** the first public run log contained the *name* of the server-only key variable inside a status message (not the key itself). The secret-scanning test flagged it. The message was reworded, and the next run's log is clean.
+**Two problems found and fixed during testing:** (1) When two pipeline runs overlapped, the second run's snapshot could fail to save while the step still reported success. The commit step now resolves the conflict in favour of the newer run, and fails loudly if it cannot push. (2) the first public run log contained the *name* of the server-only key variable inside a status message (not the key itself). The secret-scanning test flagged it. The message was reworded, and the next run's log is clean.
 
 ## 3. Leakage checks (unit-tested)
 
@@ -35,7 +35,9 @@ Date: 14 December 2026. Branch `v2-early-warning`, pull request #3. All results 
 * World Bank values are used only from 1 July of the following year (tested on a constructed example).
 * No training row in any fold has an outcome window that ends after the fold's origin.
 
-## 4. Real-data run (GitHub Actions run 49185193814, 14 December 2026)
+## 4. Real-data runs (GitHub Actions, 14 December 2026)
+
+Four full runs completed. Runs 49185193814 and 49190487116 used the final code; their model results are identical, because the data and random seeds were the same.
 
 | Source | Status | Notes |
 |---|---|---|
@@ -46,7 +48,7 @@ Date: 14 December 2026. Branch `v2-early-warning`, pull request #3. All results 
 | GDELT daily events | partial | 13 of 14 files; 1.26 million coded events aggregated by country-day |
 | ACLED | needs credentials | No ACLED data used or shown |
 | VIEWS | success | Run `fatalities003_2026_10_t01` |
-| GDELT news | partial | Many requests refused by the service; news shown only where it was received |
+| GDELT news | partial, then failed | Run 2: 9 articles for 5 of 15 countries; final run: all 15 requests refused. The app says when there is no news. |
 | Supabase | skipped | Keys not yet added |
 
 **Data cutoff:** 31 October 2026. **Forecasts made:** 14 December 2026.
