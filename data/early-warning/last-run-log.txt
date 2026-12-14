@@ -1,4 +1,4 @@
-Run 8542be11-7f38-4680-833c-c58c945f34d3 on 2026-12-14; model ew-cm-sb-1.0.0
+Run e3981543-527c-4d71-a5ca-74af9460037f on 2026-12-14; model ew-cm-sb-1.0.0
 [worldbank-countries] success valid=217 rejected=0 dupes=0 
 [ucdp-ged] success valid=435863 rejected=0 dupes=139 
 [worldbank-wdi] success valid=25275 rejected=6076 dupes=0 
@@ -55,8 +55,8 @@ Validating 180-day horizon
   h=180d test 2024: climatology 0.1435, history 0.0279, logit 0.0234, xgb 0.0227
   h=180d test 2025: climatology 0.1632, history 0.0555, logit 0.0470, xgb 0.0462
   h=180d test 2026: climatology 0.1898, history 0.0748, logit 0.0651, xgb 0.0640
-[gdelt-news] partial valid=9 rejected=0 dupes=0 News requests failed for AFG, ETH, PAK, COD, IRN, NGA, YEM, MLI, BFA, UKR (rate limit or service error). 
-[supabase-publish] skipped valid=0 rejected=0 dupes=0 SUPABASE_URL or SUPABASE_SECRET_KEY not set: wrote the public snapshot only.
+[gdelt-news] failed valid=0 rejected=0 dupes=0 News requests failed for AFG, SDN, ETH, PAK, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). No articles returned.
+[supabase-publish] skipped valid=0 rejected=0 dupes=0 The database keys are not set in GitHub secrets: wrote the public snapshot only.
 [
  {
   "source_id": "worldbank-countries",
@@ -102,14 +102,14 @@ Validating 180-day horizon
  },
  {
   "source_id": "gdelt-news",
-  "status": "partial",
-  "rows_valid": 9,
-  "message": "News requests failed for AFG, ETH, PAK, COD, IRN, NGA, YEM, MLI, BFA, UKR (rate limit or service error). "
+  "status": "failed",
+  "rows_valid": 0,
+  "message": "News requests failed for AFG, SDN, ETH, PAK, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). No articles returned."
  },
  {
   "source_id": "supabase-publish",
   "status": "skipped",
   "rows_valid": 0,
-  "message": "SUPABASE_URL or SUPABASE_SECRET_KEY not set: wrote the public snapshot only."
+  "message": "The database keys are not set in GitHub secrets: wrote the public snapshot only."
  }
 ]
