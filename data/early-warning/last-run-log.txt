@@ -1,10 +1,10 @@
-Run e3981543-527c-4d71-a5ca-74af9460037f on 2026-12-14; model ew-cm-sb-1.0.0
+Run d7ce66c4-2c80-4ef2-9f69-4ab76c46dad2 on 2026-12-14; model ew-cm-sb-1.0.0
 [worldbank-countries] success valid=217 rejected=0 dupes=0 
 [ucdp-ged] success valid=435863 rejected=0 dupes=139 
 [worldbank-wdi] success valid=25275 rejected=6076 dupes=0 
 [vdem] success valid=57722 rejected=9553 dupes=0 
 [gdelt-events] partial valid=1261111 rejected=54919 dupes=0 1 of 14 daily files unavailable. 
-[acled] needs_credentials valid=0 rejected=0 dupes=0 ACLED needs ACLED_EMAIL and ACLED_PASSWORD (myACLED account). Not supplied.
+[acled] needs_credentials valid=0 rejected=0 dupes=0 ACLED needs your myACLED e-mail and password as GitHub secrets (see docs/v2/INSTALLATION.md). Not supplied.
 [views] success valid=6840 rejected=0 dupes=0 
 Data cutoff: 2026-10-31
 Validating 30-day horizon
@@ -55,7 +55,7 @@ Validating 180-day horizon
   h=180d test 2024: climatology 0.1435, history 0.0279, logit 0.0234, xgb 0.0227
   h=180d test 2025: climatology 0.1632, history 0.0555, logit 0.0470, xgb 0.0462
   h=180d test 2026: climatology 0.1898, history 0.0748, logit 0.0651, xgb 0.0640
-[gdelt-news] failed valid=0 rejected=0 dupes=0 News requests failed for AFG, SDN, ETH, PAK, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). No articles returned.
+[gdelt-news] partial valid=10 rejected=0 dupes=0 News requests failed for AFG, ETH, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). 
 [supabase-publish] skipped valid=0 rejected=0 dupes=0 The database keys are not set in GitHub secrets: wrote the public snapshot only.
 [
  {
@@ -92,7 +92,7 @@ Validating 180-day horizon
   "source_id": "acled",
   "status": "needs_credentials",
   "rows_valid": 0,
-  "message": "ACLED needs ACLED_EMAIL and ACLED_PASSWORD (myACLED account). Not supplied."
+  "message": "ACLED needs your myACLED e-mail and password as GitHub secrets (see docs/v2/INSTALLATION.md). Not supplied."
  },
  {
   "source_id": "views",
@@ -102,9 +102,9 @@ Validating 180-day horizon
  },
  {
   "source_id": "gdelt-news",
-  "status": "failed",
-  "rows_valid": 0,
-  "message": "News requests failed for AFG, SDN, ETH, PAK, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). No articles returned."
+  "status": "partial",
+  "rows_valid": 10,
+  "message": "News requests failed for AFG, ETH, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). "
  },
  {
   "source_id": "supabase-publish",
