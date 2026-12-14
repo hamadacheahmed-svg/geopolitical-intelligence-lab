@@ -25,7 +25,7 @@ from ..runlog import CredentialsMissing
 def token() -> str:
     email, password = os.environ.get("ACLED_EMAIL"), os.environ.get("ACLED_PASSWORD")
     if not email or not password:
-        raise CredentialsMissing("ACLED needs ACLED_EMAIL and ACLED_PASSWORD (myACLED account). Not supplied.")
+        raise CredentialsMissing("ACLED needs your myACLED e-mail and password as GitHub secrets (see docs/v2/INSTALLATION.md). Not supplied.")
     r = requests.post(config.ACLED_TOKEN_URL, timeout=60, data={
         "username": email, "password": password, "grant_type": "password",
         "client_id": "acled", "scope": "authenticated"})
