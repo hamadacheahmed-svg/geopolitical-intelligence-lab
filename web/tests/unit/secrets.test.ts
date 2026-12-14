@@ -23,7 +23,14 @@ const sources = [
 
 // Server-only secrets. Code that reads them must live in server-only modules (added in later phases)
 // and must never be prefixed NEXT_PUBLIC_, which would send them to the browser.
-const SERVER_ONLY = ["SUPABASE_SERVICE_ROLE_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "ACLED_API_KEY"];
+const SERVER_ONLY = [
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "SUPABASE_SECRET_KEY",
+  "ANTHROPIC_API_KEY",
+  "OPENAI_API_KEY",
+  "ACLED_API_KEY",
+  "ACLED_PASSWORD",
+];
 const PUBLIC_ALLOWED = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"];
 
 describe("no secrets in browser code", () => {
@@ -65,5 +72,30 @@ describe("no secrets in browser code", () => {
   it("keeps .env files out of Git", () => {
     const ignore = readFileSync(join(WEB, ".gitignore"), "utf8");
     expect(ignore).toMatch(/^\.env\*$/m);
+  });
+});
+
+// The Research OS at the repository root is served publicly at /lab, so it must hold no secrets either.
+describe("no secrets in the public Research OS", () => {
+  const REPO = join(WEB, "..");
+  const publicFiles = [
+    join(REPO, "index.html"),
+    ...files(join(REPO, "js")),
+    ...readdirSync(join(REPO, "data", "early-warning"), { withFileTypes: true })
+      .filter((d) => d.isFile() && d.name.endsWith(".json"))
+      .map((d) => join(REPO, "data", "early-warning", d.name)),
+  ];
+
+  it("finds the Research OS files", () => {
+    expect(publicFiles.length).toBeGreaterThan(5);
+  });
+
+  it("contains no keys, tokens or server-only variable names", () => {
+    for (const p of publicFiles) {
+      const text = readFileSync(p, "utf8");
+      for (const bad of [...SERVER_ONLY, "sb_secret_", "service_role", "Bearer ey"]) {
+        expect(text.includes(bad), `${bad} in ${relative(REPO, p)}`).toBe(false);
+      }
+    }
   });
 });

@@ -57,6 +57,11 @@ def run(quick: bool = False, skip_news: bool = False) -> int:
 
     # 3. Panel, validation, forecasts.
     print(f"Data cutoff: {cutoff.date()}")
+    if vw is not None and {"year", "month"} <= set(vw.columns):
+        # Keep VIEWS forecasts for the months our longest horizon covers.
+        cm0 = pd.Period(cutoff, "M")
+        vm = pd.PeriodIndex.from_fields(year=vw["year"].astype(int), month=vw["month"].astype(int), freq="M")
+        vw = vw[(vm > cm0) & (vm <= cm0 + max(config.HORIZONS.values()))].reset_index(drop=True)
     p = panel_mod.build(events, countries, wb, vd, cutoff)
     p.to_parquet(config.BUILD_DIR / "panel.parquet")
     evaluation, fcs = {}, []

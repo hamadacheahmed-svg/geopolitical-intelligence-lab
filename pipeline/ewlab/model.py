@@ -131,11 +131,12 @@ def folds(panel: pd.DataFrame, days: int) -> list[tuple[int, pd.Series, pd.Serie
 def validate(panel: pd.DataFrame, days: int, models=("climatology", "history", "logit", "xgb")) -> dict:
     ycol = f"y_{days}"
     preds = {m: [] for m in models}
-    ys, fold_rows = [], []
+    ys, quiet, fold_rows = [], [], []
     for Y, tr, te in folds(panel, days):
         train, test = panel[tr], panel[te]
         y = test[ycol].astype(int).values
         ys.append(y)
+        quiet.append(test["sb_any_12"].values == 0)
         row = {"test_year": int(Y), "train_rows": int(tr.sum()), "train_end": str(panel.loc[tr, "month"].max()),
                "test_rows": int(te.sum()), "models": {}}
         for m in models:
@@ -149,11 +150,20 @@ def validate(panel: pd.DataFrame, days: int, models=("climatology", "history", "
     clim = pooled["climatology"]["brier"]
     for m in models:
         pooled[m]["brier_skill_vs_climatology"] = 1 - pooled[m]["brier"] / clim if clim else None
+    # Onset subset: country-months with no state-based event in the previous 12 months. This is
+    # where early warning is hardest and most useful; persistence explains most of the rest.
+    q = np.concatenate(quiet)
+    pooled_onset = {m: metrics(y_all[q], np.concatenate(preds[m])[q]) for m in models}
+    pooled_ongoing = {m: metrics(y_all[~q], np.concatenate(preds[m])[~q]) for m in models}
+    for sub in (pooled_onset, pooled_ongoing):
+        c = sub["climatology"]["brier"]
+        for m in models:
+            sub[m]["brier_skill_vs_climatology"] = 1 - sub[m]["brier"] / c if c else None
     cal = {m: calibration(y_all, np.concatenate(preds[m])) for m in models}
     candidates = [m for m in ("logit", "xgb") if m in models]
     selected = min(candidates, key=lambda m: pooled[m]["brier"])
     return {"horizon_days": days, "horizon_months": config.HORIZONS[days], "folds": fold_rows,
-            "pooled": pooled, "calibration": cal, "selected_model": selected,
+            "pooled": pooled, "pooled_onset": pooled_onset, "pooled_ongoing": pooled_ongoing, "calibration": cal, "selected_model": selected,
             "test_years": [r["test_year"] for r in fold_rows]}
 
 

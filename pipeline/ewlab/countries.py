@@ -89,4 +89,8 @@ def countries_from_world_bank(payload: list) -> pd.DataFrame:
             "lon": float(c["longitude"]) if c.get("longitude") else None,
         })
     df = pd.DataFrame(rows).drop_duplicates("iso3").sort_values("iso3").reset_index(drop=True)
+    # Readable short names ("Iran" rather than "Iran, Islamic Rep."); World Bank name kept as fallback.
+    short = _coco().convert(list(df["iso3"]), src="ISO3", to="name_short", not_found=None)
+    short = [short] if isinstance(short, str) else short
+    df["name"] = [s if isinstance(s, str) and s != i else n for s, i, n in zip(short, df["iso3"], df["name"])]
     return df

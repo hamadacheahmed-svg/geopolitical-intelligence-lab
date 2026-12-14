@@ -2,7 +2,7 @@
 
 A personal research platform for International Relations, geopolitics, conflict forecasting and academic research.
 
-**Status:** version 1, a working static web app (HTML, CSS and JavaScript, no build step). A move to Next.js, TypeScript and Supabase is planned: see [docs/MIGRATION_PLAN.md](docs/MIGRATION_PLAN.md). Until that migration is complete and tested, this version stays the working application.
+**Status:** version 2.0 adds a global **Early Warning Centre**: an automated data pipeline (UCDP, World Bank, V-Dem, GDELT, ACLED, VIEWS), a validated statistical forecasting model and a public view of its forecasts. See [docs/v2/](docs/v2/) and the section below. Version 1 is a working static web app (HTML, CSS and JavaScript, no build step). A move to Next.js, TypeScript and Supabase is planned: see [docs/MIGRATION_PLAN.md](docs/MIGRATION_PLAN.md). Until that migration is complete and tested, this version stays the working application.
 
 ## What it does
 
@@ -16,6 +16,20 @@ A personal research platform for International Relations, geopolitics, conflict 
 - **Data safety:** CSV and JSON export for every record type, full backup and restore.
 
 The app contains no real-world intelligence data. Everything analytical is entered or imported by the user. Illustrative examples use fictional places and are clearly marked.
+
+## Version 2.0: Early Warning Centre
+
+| What | Where |
+|---|---|
+| Technical audit and design decisions | [docs/v2/AUDIT.md](docs/v2/AUDIT.md) |
+| Installation, keys and backups (step by step) | [docs/v2/INSTALLATION.md](docs/v2/INSTALLATION.md) |
+| Data sources, access and citations | [docs/v2/DATA_SOURCES.md](docs/v2/DATA_SOURCES.md) |
+| Forecasting methodology | [docs/v2/FORECASTING_METHODOLOGY.md](docs/v2/FORECASTING_METHODOLOGY.md) |
+| Testing report | [docs/v2/TESTING_REPORT.md](docs/v2/TESTING_REPORT.md) |
+| Version 1 preservation and rollback | [docs/v2/ROLLBACK.md](docs/v2/ROLLBACK.md) |
+| Pipeline code | [pipeline/](pipeline/) |
+| Database migration | [supabase/migrations/](supabase/migrations/) |
+| Published forecasts (snapshot) | [data/early-warning/](data/early-warning/) |
 
 ## Running it
 
@@ -48,13 +62,18 @@ js/demo.js          Illustrative example records (fictional)
 js/modules-a.js     Dashboard, research, intelligence workspace, library
 js/modules-b.js     Forecasting lab, writing studio, AI assistant, progress, backup
 js/modules-c.js     Intelligence centre, world map, theory lab, risks, regression, Excel
+js/early-warning.js Version 2.0 Early Warning Centre (reads data/early-warning/)
 js/app.js           Navigation and start-up
+data/early-warning/ Forecasts, evaluation and source status published by the pipeline
+pipeline/           Python data pipeline and forecasting model (runs in GitHub Actions)
+supabase/           Database migrations and security tests
+web/                Next.js app (migration in progress); serves the Research OS at /lab
 docs/               Setup guide and migration plan
 ```
 
 ## Security
 
-- This version needs **no API keys or passwords**.
+- The Research OS needs **no API keys or passwords**. The data pipeline's secret database key lives only in GitHub's encrypted Actions secrets.
 - Never commit secrets. `.gitignore` blocks `.env` files, key files and personal backups. `.env.example` is a blank template only.
 - Never commit `research-os-backup-*.json` files: they contain your research records.
 - If a secret is ever uploaded by mistake, **revoke it at the provider immediately**. Deleting the file afterwards is not enough, because Git keeps history.

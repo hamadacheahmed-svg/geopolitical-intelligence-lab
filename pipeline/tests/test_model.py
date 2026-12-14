@@ -93,6 +93,7 @@ def test_validation_forecast_and_publication(built, tmp_path, monkeypatch):
         e = model.validate(p, days)
         evaluation[days] = e
         assert e["pooled"]["xgb"]["brier"] < e["pooled"]["climatology"]["brier"]  # learns the synthetic signal
+        assert e["pooled_onset"]["xgb"]["n"] + e["pooled_ongoing"]["xgb"]["n"] == e["pooled"]["xgb"]["n"]
         fcs.append(model.forecast(p, days, e["selected_model"], cutoff, members=4))
     fc = pd.concat(fcs, ignore_index=True)
     assert fc["probability"].between(0, 1).all()

@@ -86,25 +86,43 @@ def ingest_events(rec, universe: set[str], end: pd.Timestamp | None = None) -> p
     return out
 
 
+def _relevant(title: str, name: str) -> bool:
+    """Keep an article only if its title names the country (the DOC API matches full text,
+    which returns many articles that merely mention it)."""
+    t = title.lower()
+    words = [name.lower()] + [w for w in name.lower().replace(",", " ").split() if len(w) > 4]
+    return any(w in t for w in words)
+
+
 def fetch_news(rec, countries: list[tuple[str, str]]) -> pd.DataFrame:
-    """Latest articles mentioning each (iso3, name) with conflict-related words."""
-    rows = []
+    """Latest articles about each (iso3, name) with conflict-related words in the text."""
+    rows, failed = [], []
     for n, (iso3, name) in enumerate(countries):
         if n:
-            time.sleep(6)
+            time.sleep(10)  # the DOC API allows about one request every 5 seconds
         q = f'"{name}" (clashes OR attack OR killed OR offensive OR ceasefire OR airstrike) sourcelang:english'
-        try:
-            data = get_json(config.GDELT_DOC_API, {"query": q, "mode": "ArtList", "format": "json",
-                                                   "maxrecords": 8, "timespan": "7d", "sort": "DateDesc"})
-        except Exception as e:  # the DOC API sometimes answers with plain text
-            rec.message += f"News for {iso3} failed ({type(e).__name__}). "
+        params = {"query": q, "mode": "ArtList", "format": "json", "maxrecords": 30, "timespan": "7d", "sort": "DateDesc"}
+        data = None
+        for attempt in range(2):
+            try:
+                data = get_json(config.GDELT_DOC_API, params, retries=1)
+                break
+            except Exception:
+                time.sleep(25)
+        if data is None:
+            failed.append(iso3)
             continue
+        kept = 0
         for a in (data or {}).get("articles", []):
-            if not a.get("url") or not a.get("title"):
+            if not a.get("url") or not a.get("title") or not _relevant(a["title"], name) or kept >= 8:
                 continue
+            kept += 1
             rows.append({"iso3": iso3, "url": a["url"], "title": a["title"][:300],
                          "domain": a.get("domain"), "seen_at": a.get("seendate"),
                          "language": a.get("language"), "query": q})
+    if failed:
+        rec.status = "partial"
+        rec.message += f"News requests failed for {', '.join(failed)} (rate limit or service error). "
     df = pd.DataFrame(rows, columns=["iso3", "url", "title", "domain", "seen_at", "language", "query"])
     if not df.empty:
         df["seen_at"] = pd.to_datetime(df["seen_at"], format="%Y%m%dT%H%M%SZ", errors="coerce", utc=True)

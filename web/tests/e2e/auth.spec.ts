@@ -54,3 +54,13 @@ test("sign-out cannot be triggered by a simple link", async ({ request }) => {
   const res = await request.get("/auth/signout", { maxRedirects: 0 });
   expect(res.status()).toBe(405);
 });
+
+test("the public Research OS and the read-only API need no sign-in", async ({ request }) => {
+  const lab = await request.get("/lab/index.html", { maxRedirects: 0 });
+  expect(lab.status()).toBe(200);
+  expect(await lab.text()).toContain("Geopolitical Intelligence Lab");
+  const api = await request.get("/api/v1/forecasts", { maxRedirects: 0 });
+  expect(api.status()).not.toBe(307);
+  expect(api.headers()["content-type"]).toContain("application/json");
+  expect((await request.post("/api/v1/forecasts", { maxRedirects: 0 })).status()).toBe(405);
+});
