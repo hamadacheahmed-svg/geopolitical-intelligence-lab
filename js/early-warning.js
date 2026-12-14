@@ -46,17 +46,16 @@ const noData = host => { host.innerHTML = `<div class="notice"><b>No forecasts h
 
 /* ---------- small SVG charts ---------- */
 const lineChart = ({ series, xLabels, yMax, yFmt = v => v, h = 220, yLabel = '' }) => {
-  const W = 640, H = h, L = 48, R = 110, T = 12, B = 28, iw = W - L - R, ih = H - T - B;
+  const W = 640, H = h, L = 48, R = 16, T = 12, B = 28, iw = W - L - R, ih = H - T - B;
   const n = xLabels.length, x = i => L + (n < 2 ? iw / 2 : i * iw / (n - 1)), y = v => T + ih - (v / yMax) * ih;
   const ticks = [0, .25, .5, .75, 1].map(t => t * yMax);
   const grid = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#26344a" stroke-width="1"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#93a1b5">${esc(yFmt(t))}</text>`).join('');
   const xs = xLabels.map((l, i) => (i % Math.ceil(n / 8) === 0 || i === n - 1) ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#93a1b5">${esc(l)}</text>` : '').join('');
   const lines = series.map(s => {
     const pts = s.values.map((v, i) => v == null ? null : [x(i), y(v)]).filter(Boolean);
-    const last = pts[pts.length - 1];
     return `<polyline fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? 'stroke-dasharray="5 4"' : ''} points="${pts.map(p => p.join(',')).join(' ')}"/>
       ${s.values.map((v, i) => v == null ? '' : `<circle cx="${x(i)}" cy="${y(v)}" r="8" fill="transparent"><title>${esc(s.name)} · ${esc(xLabels[i])}: ${esc(yFmt(v))}</title></circle><circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${s.color}" stroke="#141d2b" stroke-width="2" pointer-events="none"/>`).join('')}
-      ${last ? `<text x="${last[0] + 8}" y="${last[1] + 4}" font-size="11" fill="#e6ebf2">${esc(s.name)}</text>` : ''}`;
+`;
   }).join('');
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="${esc(yLabel)}">${grid}${xs}${lines}</svg>`;
 };
@@ -169,7 +168,7 @@ const country = async host => {
    </div>
    <div class="grid g2" style="margin-top:16px">
     <div class="panel"><h3>${kind('obs')} Recent events (${myEv.length})</h3>
-     ${myEv.length ? `<div class="tablewrap"><table class="data"><thead><tr><th>Date</th><th>Type</th><th>Deaths (best)</th><th>Where</th><th>Release</th></tr></thead><tbody>${myEv.slice(0, 40).map(e => `<tr><td>${esc(e.date_start)}</td><td>${esc(typeName[e.type_of_violence])}</td><td>${int(e.best)}</td><td title="${esc(e.source_headline || '')}">${esc(e.where_description || '')}</td><td>${e.release_kind === 'candidate' ? '<span class="tag b-ass">provisional</span>' : 'final'}</td></tr>`).join('')}</tbody></table></div>${myEv.length > 40 ? `<p class="tiny dim">Showing 40 of ${myEv.length}.</p>` : ''}` : '<p class="small mut">No UCDP events in the last three data months.</p>'}
+     ${myEv.length ? `<div class="tablewrap"><table class="data"><thead><tr><th>Date</th><th>Type</th><th>Deaths (best)</th><th>Where</th><th>Release</th></tr></thead><tbody>${myEv.slice(0, 20).map(e => `<tr><td>${esc(e.date_start)}</td><td>${esc(typeName[e.type_of_violence])}</td><td>${int(e.best)}</td><td title="${esc(e.source_headline || '')}" style="white-space:normal;min-width:160px">${esc(e.where_description || '')}</td><td>${e.release_kind === 'candidate' ? '<span class="tag b-ass">provisional</span>' : 'final'}</td></tr>`).join('')}</tbody></table></div>${myEv.length > 20 ? `<p class="tiny dim">Showing the latest 20 of ${myEv.length}.</p>` : ''}` : '<p class="small mut">No UCDP events in the last three data months.</p>'}
      <p class="tiny dim">Source: UCDP GED and GED Candidate (CC BY 4.0). Provisional events can be revised or removed.</p>
     </div>
     <div class="panel"><h3>${kind('news')} Recent news</h3>

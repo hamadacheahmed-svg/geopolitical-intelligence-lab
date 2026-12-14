@@ -87,6 +87,11 @@ def live_evaluation(panel: pd.DataFrame, cutoff: pd.Timestamp) -> tuple[pd.DataF
     return arch.drop(columns=["window_end_m"]), summary
 
 
+def fmt_p(p: float) -> str:
+    """Percentages as shown to readers: never a misleading 0% or 100%."""
+    return "<1%" if p < 0.005 else ">99%" if p > 0.995 else f"{p:.0%}"
+
+
 def alerts(fcr: pd.DataFrame, panel: pd.DataFrame, cutoff: pd.Timestamp, names: dict) -> list[dict]:
     out = []
     cm = pd.Period(cutoff, "M")
@@ -102,15 +107,15 @@ def alerts(fcr: pd.DataFrame, panel: pd.DataFrame, cutoff: pd.Timestamp, names: 
         if level:
             out.append({"alert_id": f"level|{iso3}|{cutoff.date()}", "iso3": iso3, "kind": "forecast_level",
                         "level": level, "basis": "statistical forecast", "data_cutoff": cutoff.date().isoformat(),
-                        "message": f"{names.get(iso3, iso3)}: {r.probability:.0%} probability of at least one "
+                        "message": f"{names.get(iso3, iso3)}: {fmt_p(r.probability)} probability of at least one "
                                    f"state-based armed-conflict event in the next 90 days "
-                                   f"(80% interval {r.p10:.0%}-{r.p90:.0%}).",
+                                   f"(80% interval {fmt_p(r.p10)} to {fmt_p(r.p90)}).",
                         "evidence": {"probability": r.probability, "p10": r.p10, "p90": r.p90}})
         if prev is not None and iso3 in prev.index and r.probability - prev[iso3] >= 0.15:
             out.append({"alert_id": f"change|{iso3}|{cutoff.date()}", "iso3": iso3, "kind": "forecast_change",
                         "level": "watch", "basis": "statistical forecast", "data_cutoff": cutoff.date().isoformat(),
-                        "message": f"{names.get(iso3, iso3)}: 90-day probability rose from {prev[iso3]:.0%} to "
-                                   f"{r.probability:.0%} since the previous month's forecast.",
+                        "message": f"{names.get(iso3, iso3)}: 90-day probability rose from {fmt_p(prev[iso3])} to "
+                                   f"{fmt_p(r.probability)} since the previous month's forecast.",
                         "evidence": {"previous": float(prev[iso3]), "current": r.probability}})
     now = panel[panel["month"] == cm].set_index("iso3")
     for iso3, r in now.iterrows():
