@@ -1,0 +1,107 @@
+name: Early-warning pipeline
+
+# Downloads the public data, validates the model, writes forecasts to Supabase (when the
+# secrets are set) and commits the public snapshot in data/early-warning/.
+#
+# Secrets (Settings > Secrets and variables > Actions), all optional:
+#   SUPABASE_URL           https://<project>.supabase.co
+#   SUPABASE_SECRET_KEY    the sb_secret_... key. Server-side only; never put it in web code.
+#   ACLED_EMAIL, ACLED_PASSWORD   your myACLED account, if you have API access.
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays 05:17 UTC (schedules run on the default branch only)
+  workflow_dispatch:
+    inputs:
+      quick:
+        description: "Quick test run (fewer bootstrap members, no news)"
+        type: boolean
+        default: false
+  push:
+    branches: [v2-early-warning]
+    paths:
+      - "pipeline/**"
+      - ".github/workflows/early-warning-pipeline.yml"
+  pull_request:
+    paths:
+      - "pipeline/**"
+      - "supabase/**"
+      - ".github/workflows/early-warning-pipeline.yml"
+
+concurrency:
+  group: early-warning-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: pipeline tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Unit tests (synthetic data only)
+        run: python -m pytest -q
+
+  run:
+    name: ingest, validate, forecast, publish
+    needs: tests
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write # to commit the public snapshot
+    defaults:
+      run:
+        working-directory: pipeline
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      ACLED_EMAIL: ${{ secrets.ACLED_EMAIL }}
+      ACLED_PASSWORD: ${{ secrets.ACLED_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Reuse downloads from earlier runs
+        uses: actions/cache@v4
+        with:
+          path: pipeline/.cache
+          key: ewlab-downloads-${{ github.run_id }}
+          restore-keys: ewlab-downloads-
+      - name: Run the pipeline
+        run: |
+          mkdir -p ../data/early-warning
+          set -o pipefail
+          python -u -m ewlab run ${{ inputs.quick && '--quick' || '' }} 2>&1 | tee ../data/early-warning/last-run-log.txt
+      - name: Keep the run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-log
+          path: pipeline/build/run-log.json
+          retention-days: 90
+      - name: Commit the public snapshot (and the run log, even after a failure)
+        if: always()
+        working-directory: .
+        run: |
+          git config user.name "early-warning-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/early-warning
+          if git diff --cached --quiet; then echo "Snapshot unchanged."; exit 0; fi
+          git commit -m "Update early-warning snapshot (run ${{ github.run_id }})"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

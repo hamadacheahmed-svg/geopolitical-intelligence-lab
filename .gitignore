@@ -44,3 +44,11 @@ venv/
 # Supabase local development
 supabase/.temp/
 supabase/.branches/
+
+# Early-warning pipeline: downloads and intermediate files (the public snapshot in
+# data/early-warning/ IS committed)
+pipeline/.cache/
+pipeline/build/
+.pytest_cache/
+# Copy of the Research OS made during the Vercel build
+web/public/lab/

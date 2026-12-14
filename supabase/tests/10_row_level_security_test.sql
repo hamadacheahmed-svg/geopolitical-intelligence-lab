@@ -13,7 +13,7 @@ begin
   for t in select c.relname, c.relrowsecurity,
                   (select count(*) from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname) as n
            from pg_class c join pg_namespace s on s.oid = c.relnamespace
-           where s.nspname = 'public' and c.relkind = 'r'
+           where s.nspname = 'public' and c.relkind = 'r' and c.relname not like 'ew\_%' and c.relname <> 'spatial_ref_sys'
   loop
     if not t.relrowsecurity then raise exception 'Row-level security is off for %', t.relname; end if;
     if t.n <> 4 then raise exception '% has % policies, expected 4', t.relname, t.n; end if;

@@ -1,0 +1,9 @@
+# Pinned versions tested in this repository (Python 3.12-3.13).
+pandas==3.0.5
+numpy>=2.2,<3
+scikit-learn==1.10.0
+xgboost==3.4.1
+requests>=2.32,<3
+country_converter==1.4
+pyarrow>=21
+pytest>=8
