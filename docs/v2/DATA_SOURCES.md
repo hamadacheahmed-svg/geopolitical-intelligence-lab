@@ -41,7 +41,7 @@ Country identifiers are standardised to **ISO 3166-1 alpha-3** throughout (`pipe
 
 * **Route:** daily event files `http://data.gdeltproject.org/events/YYYYMMDD.export.CSV.zip` (last 14 days by default) and the DOC 2.0 API for recent English-language articles about the 15 highest-risk countries.
 * **Processing:** location `ActionGeo_CountryCode` (FIPS 10-4) mapped to ISO3 with a vendored table (`reference/fips_iso3.csv`); counts of all events, material-conflict events (QuadClass 4) and violent events (CAMEO roots 18–20); duplicates by event id removed.
-* **Role:** monitoring and evidence only. GDELT is **not** a model feature: its volumes follow media attention and coding changes, and a consistent 25-year history would need thousands of files. News items are labelled "unverified".
+* **Role:** monitoring and evidence only. GDELT is **not** a model feature: its volumes follow media attention and coding changes, and a consistent 25-year history would need thousands of files. News items are labelled "unverified", and only kept when the headline names the country. The DOC API often refuses requests from GitHub's servers (rate limits); the run then records which countries got no news and marks the step "partial".
 * **Cite:** Leetaru, K. and Schrodt, P.A. (2013) 'GDELT: Global data on events, location, and tone, 1979–2012', paper presented at the International Studies Association Annual Convention, San Francisco.
 
 ## ACLED (needs your credentials)

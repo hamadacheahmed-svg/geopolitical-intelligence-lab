@@ -61,6 +61,8 @@ For each test year Y from 2012 to the last year with observed outcomes:
 
 Metrics, pooled over all test years and per year: **Brier score**, **Brier skill score** against the base rate, **log loss**, **precision** and **recall** at a 50% threshold, **PR-AUC** (average precision), **ROC-AUC**, and **calibration** in ten equal-width probability bins. PR-AUC matters more than ROC-AUC here because most country-months have no event.
 
+The same metrics are also reported for the **onset subset** (country-months with no state-based event in the previous 12 months) and the **ongoing subset**. Pooled scores are dominated by conflicts that continue; the onset subset shows how much genuine early warning the model gives.
+
 ## 8. Live evaluation
 
 Every forecast is archived when made (`data/early-warning/archive/forecasts-YYYY-MM.csv` and the `ew_forecasts` table), with its model version and data cutoff. Once later UCDP releases cover its window, the next run marks it `resolved`, records the outcome and adds it to the live scores. These are genuine out-of-sample results. Re-running a month overwrites that month's forecasts (same `forecast_id`), so the archive never holds duplicates.

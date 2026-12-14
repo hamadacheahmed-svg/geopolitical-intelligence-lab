@@ -96,21 +96,21 @@ def _relevant(title: str, name: str) -> bool:
 
 def fetch_news(rec, countries: list[tuple[str, str]]) -> pd.DataFrame:
     """Latest articles about each (iso3, name) with conflict-related words in the text."""
-    rows, failed = [], []
+    rows, failed, streak = [], [], 0
     for n, (iso3, name) in enumerate(countries):
+        if streak >= 3:  # the service is refusing us; stop rather than wait for nothing
+            failed.append(iso3)
+            continue
         if n:
-            time.sleep(10)  # the DOC API allows about one request every 5 seconds
+            time.sleep(8)  # the DOC API allows about one request every 5 seconds
         q = f'"{name}" (clashes OR attack OR killed OR offensive OR ceasefire OR airstrike) sourcelang:english'
         params = {"query": q, "mode": "ArtList", "format": "json", "maxrecords": 30, "timespan": "7d", "sort": "DateDesc"}
-        data = None
-        for attempt in range(2):
-            try:
-                data = get_json(config.GDELT_DOC_API, params, retries=1)
-                break
-            except Exception:
-                time.sleep(25)
-        if data is None:
+        try:
+            data = get_json(config.GDELT_DOC_API, params, retries=1)
+            streak = 0
+        except Exception:
             failed.append(iso3)
+            streak += 1
             continue
         kept = 0
         for a in (data or {}).get("articles", []):
