@@ -167,7 +167,7 @@ def run(quick: bool = False, skip_news: bool = False) -> int:
     else:
         with log.source("supabase-publish") as rec:
             rec.status = "skipped"
-            rec.message = "SUPABASE_URL or SUPABASE_SECRET_KEY not set: wrote the public snapshot only."
+            rec.message = "The database keys are not set in GitHub secrets: wrote the public snapshot only."
 
     publish.snapshot(meta=meta, countries=countries, panel=p, fcr=fcr, evaluation=evaluation, live=live,
                      alert_rows=alert_rows, events_recent=recent, gdelt=gd, news=news, acled=acl, views=vw,
