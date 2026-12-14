@@ -1,4 +1,4 @@
-Run ce4bc9e1-5923-4cee-861b-dbf1169eef82 on 2026-12-14; model ew-cm-sb-1.0.0
+Run 8542be11-7f38-4680-833c-c58c945f34d3 on 2026-12-14; model ew-cm-sb-1.0.0
 [worldbank-countries] success valid=217 rejected=0 dupes=0 
 [ucdp-ged] success valid=435863 rejected=0 dupes=139 
 [worldbank-wdi] success valid=25275 rejected=6076 dupes=0 
@@ -55,7 +55,7 @@ Validating 180-day horizon
   h=180d test 2024: climatology 0.1435, history 0.0279, logit 0.0234, xgb 0.0227
   h=180d test 2025: climatology 0.1632, history 0.0555, logit 0.0470, xgb 0.0462
   h=180d test 2026: climatology 0.1898, history 0.0748, logit 0.0651, xgb 0.0640
-[gdelt-news] success valid=25 rejected=0 dupes=0 News for AFG failed (SourceUnavailable). News for PAK failed (SourceUnavailable). News for COD failed (SourceUnavailable). News for MMR failed (SourceUnavailable). News for YEM failed (SourceUnavailable). News for MLI failed (SourceUnavailable). News for BFA failed (SourceUnavailable). News for NER failed (SourceUnavailable). 
+[gdelt-news] partial valid=9 rejected=0 dupes=0 News requests failed for AFG, ETH, PAK, COD, IRN, NGA, YEM, MLI, BFA, UKR (rate limit or service error). 
 [supabase-publish] skipped valid=0 rejected=0 dupes=0 SUPABASE_URL or SUPABASE_SECRET_KEY not set: wrote the public snapshot only.
 [
  {
@@ -102,9 +102,9 @@ Validating 180-day horizon
  },
  {
   "source_id": "gdelt-news",
-  "status": "success",
-  "rows_valid": 25,
-  "message": "News for AFG failed (SourceUnavailable). News for PAK failed (SourceUnavailable). News for COD failed (SourceUnavailable). News for MMR failed (SourceUnavailable). News for YEM failed (SourceUnavailable). News for MLI failed (SourceUnavailable). News for BFA failed (SourceUnavailable). News for NER failed (SourceUnavailable). "
+  "status": "partial",
+  "rows_valid": 9,
+  "message": "News requests failed for AFG, ETH, PAK, COD, IRN, NGA, YEM, MLI, BFA, UKR (rate limit or service error). "
  },
  {
   "source_id": "supabase-publish",
