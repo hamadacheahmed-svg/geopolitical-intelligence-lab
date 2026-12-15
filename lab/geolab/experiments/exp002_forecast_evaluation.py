@@ -59,6 +59,34 @@ def v2_reported(evaluation: dict, horizon: str = "30") -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _r_cross_check(cfg: Config, run_, preds: pd.DataFrame, lab_scores: dict) -> dict:
+    """Recompute Brier, log loss and AUC with R's verification/scoringRules and compare with Python."""
+    from ..config import LAB_DIR
+    from ..engines.base import EngineUnavailable
+    from ..engines.rscript import REngine
+
+    try:
+        eng = REngine(cfg.engine("r"), cfg.timeout)
+        preds[["outcome", "p_climatology", "p_persistence", "p_lab_logit"]].to_csv(
+            run_.folder / "preds_for_r.csv", index=False, float_format="%.15g")
+        r = eng.run_script(LAB_DIR / "scripts" / "r" / "score_check.R", run_.folder, ["preds_for_r.csv", "r_scores.csv"])
+        rs = pd.read_csv(run_.folder / "r_scores.csv").set_index("model")
+        diffs = {}
+        for model, s in lab_scores.items():
+            diffs[model] = {k: abs(float(rs.at[model, k]) - s[k]) for k in ("brier", "log_loss", "roc_auc")}
+        worst = max(v for d in diffs.values() for v in d.values())
+        out = {"packages": r.stdout.strip().splitlines()[-1], "max_abs_difference": worst,
+               "agrees": bool(worst < 1e-8), "differences": diffs}
+        run_.step("R scoring cross-check", "ok", max_abs_difference=worst)
+        return out
+    except EngineUnavailable as exc:
+        run_.step("R scoring cross-check", "skipped", reason=str(exc))
+        return {"skipped": str(exc)}
+    except Exception as exc:  # noqa: BLE001
+        run_.fail("R scoring cross-check", exc)
+        return {"error": str(exc)}
+
+
 def run(cfg: Config, use_supabase: bool = True) -> Path:
     run_ = Run.start(cfg.workspace, "exp002")
     snap = Snapshot(cfg.snapshot_dir)
@@ -126,6 +154,7 @@ def run(cfg: Config, use_supabase: bool = True) -> Path:
         results["lab_backtest_30d"] = lab_scores
         scoring.reliability_table(preds["p_lab_logit"], preds["outcome"]).to_csv(
             run_.folder / "reliability_lab_logit.csv", index=False)
+        results["r_scoring_cross_check"] = _r_cross_check(cfg, run_, preds, lab_scores)
 
         per_year = preds.groupby("test_year").apply(
             lambda g: pd.Series({"lab climatology": scoring.brier(g["p_climatology"], g["outcome"]),
@@ -198,6 +227,10 @@ def _report(folder: Path, m: provenance.Manifest, wide: pd.DataFrame) -> None:
     for name, s in r["lab_backtest_30d"].items():
         lines.append(f"| lab {name} | {s['n']} | {s['brier']:.4f} | {s['log_loss']:.4f} | {s['roc_auc']:.4f} | "
                      f"{s.get('brier_skill_vs_reference', float('nan')):.3f} |")
+    xc = r.get("r_scoring_cross_check", {})
+    lines += ["", f"Independent recomputation in R ({xc.get('packages', 'n/a')}): "
+              + (f"largest difference from Python {xc['max_abs_difference']:.1e}, agrees: {xc['agrees']}"
+                 if "max_abs_difference" in xc else json.dumps(xc))]
     yrs = r["common_test_years"]
     lines += ["", f"### Mean yearly Brier score, lab vs V2 reported, test years {yrs[0]}-{yrs[-1]} (lower is better)",
               "", "| Model | Mean Brier |", "|---|---|"]

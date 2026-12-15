@@ -15,11 +15,15 @@ A research laboratory on your laptop that **reads** Version 2's forecasts and te
 
 `lab/.env`, `lab/config.toml` and `lab/workspace/` are never uploaded to GitHub.
 
+4. **Python environment** (done on 15 December 2026): `conda env create -f environment.yml --prefix %USERPROFILE%\.conda\envs\geolab`. It matches Version 2's package versions. Remove with `conda env remove --prefix %USERPROFILE%\.conda\envs\geolab`.
+5. **R packages** (done): `scoringRules` and `verification`, in your personal R library (`%LOCALAPPDATA%\R\win-library\4.4`).
+
 ## Everyday commands
 
 Open **Anaconda Prompt** (Start menu > Anaconda (anaconda3) > Anaconda Prompt), then:
 
 ```
+conda activate %USERPROFILE%\.conda\envs\geolab
 cd %USERPROFILE%\Documents\GitHub\geopolitical-intelligence-lab\lab
 python -m geolab doctor          # checks every application and data source
 python -m geolab run exp001      # same regression in Python, R, Stata and SPSS: do they agree?

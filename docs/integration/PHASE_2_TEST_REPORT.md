@@ -59,6 +59,16 @@ Interpretation, with caution: (a) lab climatology reproduces V2's within 0.001, 
 2. **Intermittent "Access is denied"** when Anaconda's Python is launched twice in quick succession from one PowerShell command. It is likely the Cloudpaging virtualisation; a retry works. Run experiments one per command.
 3. **Stata start-up is slow** (≈80 s): acceptable for batch validation, too slow for interactive loops.
 
-## 4. Not done yet (needs Med)
-- Create the local Neo4j database (steps in `lab/README.md`), then rerun `python -m pytest --engines` and `exp004`.
-- Decide on the optional installs listed in the architecture document, section 9.
+## 4. Increment 2 (same evening): approved installs and Neo4j
+
+Med approved all installs in section 9 and created a local Neo4j database.
+
+| Item | Result |
+|---|---|
+| `geolab` conda environment (`lab/environment.yml`) | Python 3.12.16, pandas 3.0.5, scikit-learn 1.10.0, xgboost 3.4.1 (V2's pins), plus statsmodels, httpx, networkx, neo4j driver 6.4.1. Location `%USERPROFILE%\.conda\envs\geolab`; Anaconda base untouched. |
+| Version 2's own unit tests run in this environment (code unchanged) | **25 passed**: the lab now runs the same package versions as production. |
+| R `scoringRules` 1.1.3, `verification` 1.45 (+ dependencies) in the user library | Load correctly. One CRAN mirror gave intermittent download failures; the Imperial College mirror worked. |
+| Neo4j 2026.11.0 local database | Live round-trip test passes; EXP004 loaded 275 actors and 293 links as `:LabActor` / `:FOUGHT`. |
+| New: R scoring cross-check in EXP002 | Brier, log loss and AUC recomputed with R's `verification`/`scoringRules`: largest difference from Python **1.9 × 10⁻¹¹**. |
+| Full lab test suite with all engines, in `geolab` | **35 passed, 0 skipped**. |
+| All four experiments re-run in `geolab` | All completed; EXP001 status `validated`. |
