@@ -9,6 +9,10 @@ forecast can be well validated, but it never becomes a confirmed prediction.
 
 Thresholds are the lab's own, written down in advance so that they cannot be tuned after
 seeing results. Change them only with a dated note in the documentation.
+
+Change log:
+- 2026-12-15  Criteria set (Phase 4). Med reviewed the first results and decided to keep the
+              strict calibration-in-the-large criterion (docs/integration/PHASE_4_QUALITY_CONTROL.md, s.3).
 """
 
 from __future__ import annotations

@@ -77,6 +77,8 @@ Options:
 
 My recommendation is option 1 for now. The under-forecast is real (visible in the diagram and in recent years), and the honest label is "provisional on calibration, strong on discrimination".
 
+**Decision (15 December 2026, Med): keep the strict criterion (option 1).** The gate thresholds in `lab/geolab/gate.py` are unchanged. Any future change must be recorded here with its date and applied only from the next QC cycle onwards.
+
 ## 4. Limitations
 
 - **Pseudo out-of-sample:** V2's backtest builds features from today's data vintages, so real-time performance may be somewhat worse.
