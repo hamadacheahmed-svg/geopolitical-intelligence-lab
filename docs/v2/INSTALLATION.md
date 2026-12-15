@@ -27,6 +27,7 @@ GitHub Actions (weekly, free)                Supabase (database)             Ver
 2. Left menu: **SQL Editor** > **New query**.
 3. If you have not run it yet: open `supabase/migrations/20261213000000_initial_schema.sql` on GitHub, click **Raw**, select all, copy, paste into the editor, click **Run**. Wait for "Success".
 4. New query again. Do the same with `supabase/migrations/20261214000000_early_warning.sql`.
+   Then once more with `supabase/migrations/20261215000000_early_warning_service_role_grants.sql`, which lets the pipeline write these tables, and then with `supabase/migrations/20261215000100_ew_indicators_year_from_1789.sql`.
 5. Check: left menu **Table Editor**. You should see 14 tables whose names start with `ew_`.
 
 If step 4 reports that PostGIS is missing, open **Database > Extensions**, switch on **postgis**, and run step 4 again in a new query. (Supabase normally allows it, and the file switches it on itself.)
