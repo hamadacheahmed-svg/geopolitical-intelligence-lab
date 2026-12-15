@@ -144,6 +144,9 @@ do $$ begin
   update public.ew_sources set name = 'Test 2' where id = 'pipeline-test';
   if (select name from public.ew_sources where id = 'pipeline-test') <> 'Test 2' then raise exception 'service_role cannot upsert sources'; end if;
   delete from public.ew_sources where id = 'pipeline-test';
+  -- V-Dem starts in 1789.
+  insert into public.ew_indicators (iso3, year, indicator, value, source_id) values ('NOR', 1789, 'v2x_polyarchy', 0.1, 'vdem');
+  delete from public.ew_indicators where iso3 = 'NOR' and year = 1789;
   perform 1 from public.ew_latest_forecasts, public.ew_source_status limit 1;
 end $$;
 reset role;
