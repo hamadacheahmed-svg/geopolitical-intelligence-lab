@@ -1,0 +1,34 @@
+# Geopolitical Intelligence Lab, Version 3 (local lab): engine paths and settings.
+# Copy this file to lab/config.toml and edit the copy. config.toml is never uploaded to GitHub.
+# Paths below are the ones found on Med's laptop in the Phase 1 audit (15 December 2026).
+
+[paths]
+# Where runs, frozen datasets and logs are written (relative to lab/).
+workspace = "workspace"
+# Folder holding the Version 2 public snapshot (relative to the repository root).
+snapshot = "data/early-warning"
+
+[engines.r]
+rscript = 'C:\Program Files\R\R-4.4.2\bin\Rscript.exe'
+
+[engines.stata]
+executable = 'C:\Program Files\StataNow19\StataBE-64.exe'
+
+[engines.spss]
+python = 'C:\Program Files\IBM\SPSS Statistics\Python3\python.exe'
+
+[engines.arcgis]
+python = 'C:\Program Files\ArcGIS\Pro\bin\Python\envs\arcgispro-py3\python.exe'
+
+[engines.neo4j]
+# Local database only. The password goes in lab/.env as NEO4J_PASSWORD, never here.
+url = "http://localhost:7474"
+database = "neo4j"
+user = "neo4j"
+
+[engines.git]
+executable = 'C:\Users\Ahmed\AppData\Local\GitHubDesktop\app-4.0.0\resources\app\git\cmd\git.exe'
+
+[run]
+# Seconds before an engine call is stopped.
+timeout = 900

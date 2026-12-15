@@ -1,0 +1,7 @@
+# Local lab: never upload real settings, credentials or generated data.
+config.toml
+.env
+.env.*
+workspace/
+__pycache__/
+.pytest_cache/
