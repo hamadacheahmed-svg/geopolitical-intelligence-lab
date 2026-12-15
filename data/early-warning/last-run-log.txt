@@ -1,4 +1,4 @@
-Run 6c84314d-565b-40e1-b3e1-0dfdb8e187df on 2026-12-15; model ew-cm-sb-1.0.0
+Run cc3f36bd-fa51-4a56-8269-302e56014236 on 2026-12-15; model ew-cm-sb-1.0.0
 [worldbank-countries] success valid=217 rejected=0 dupes=0 
 [ucdp-ged] success valid=435863 rejected=0 dupes=139 
 [worldbank-wdi] success valid=25275 rejected=6076 dupes=0 
@@ -56,7 +56,7 @@ Validating 180-day horizon
   h=180d test 2025: climatology 0.1632, history 0.0555, logit 0.0470, xgb 0.0462
   h=180d test 2026: climatology 0.1898, history 0.0748, logit 0.0651, xgb 0.0640
 [gdelt-news] failed valid=0 rejected=0 dupes=0 News requests failed for AFG, SDN, ETH, PAK, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). No articles returned.
-[supabase-publish] failed valid=0 rejected=0 dupes=0 RuntimeError: Supabase upsert into ew_indicators failed (HTTP 400): {"code":"23514","details":"Failing row contains (AFG, 1789, v2x_polyarchy, 0.019, vdem, 2026-12-15 17:25:47.922618+00).","hint":null,"message":"new row for relation \"ew_indicators\" violates check constraint \"ew_indicators_year_check\""}
+[supabase-publish] success valid=0 rejected=0 dupes=0 
 [
  {
   "source_id": "worldbank-countries",
@@ -108,8 +108,8 @@ Validating 180-day horizon
  },
  {
   "source_id": "supabase-publish",
-  "status": "failed",
+  "status": "success",
   "rows_valid": 0,
-  "message": "RuntimeError: Supabase upsert into ew_indicators failed (HTTP 400): {\"code\":\"23514\",\"details\":\"Failing row contains (AFG, 1789, v2x_polyarchy, 0.019, vdem, 2026-12-15 17:25:47.922618+00).\",\"hint\":null,\"message\":\"new row for relation \\\"ew_indicators\\\" violates check constraint \\\"ew_indicators_year_check\\\"\"}\nTraceback (most recent call last):\n  File \"/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/pipeline/ewlab/runlog.py\", line 53, in source\n    yield rec\n  File \"/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/pipeline/ewlab/cli.py\", line 134, in run\n    n += store.upsert(\"ew_indicators\", ind[[\"iso3\", \"year\", \"indicator\", \"value\", \"source_id\"]])\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/pipeline/ewlab/store.py\", line 90, in upsert\n    raise RuntimeError(f\"Supabase upsert into {table} failed (HTTP {r.status_code}): {r.text[:300]}\")\nRuntimeError: Supabase upsert into ew_indicators failed (HTTP 400): {\"code\":\"23514\",\"details\":\"Failing row contains (AFG, 1789, v2x_polyarchy, 0.019, vdem, 2026-12-15 17:25:47.922618+00).\",\"hint\":null,\"message\":\"new row for relation \\\"ew_indicators\\\" violates check constraint \\\"ew_indicators_year_check\\\"\"}\n"
+  "message": ""
  }
 ]
