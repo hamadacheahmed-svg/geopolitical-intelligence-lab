@@ -1,0 +1,20 @@
+# Settings for the weekly quality-control workflow on GitHub Actions (.github/workflows/lab-qc.yml).
+# Selected with GEOLAB_CONFIG=config.ci.toml. Contains no secrets: the read-only Supabase key comes
+# from the GitHub secret LAB_SUPABASE_PUBLISHABLE_KEY. SPSS, Stata, ArcGIS and Neo4j are laptop-only
+# and are deliberately not configured here.
+
+[paths]
+workspace = "workspace"
+snapshot = "data/early-warning"
+
+[sources]
+v2_backtest_git_ref = "origin/claude/project-thread-mtd9m2"
+
+[engines.r]
+rscript = "Rscript"
+
+[engines.git]
+executable = "git"
+
+[run]
+timeout = 900

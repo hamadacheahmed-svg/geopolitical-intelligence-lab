@@ -1,0 +1,26 @@
+# Dedicated Python environment for the local lab (approved by Med, 15 December 2026).
+# Matches Version 2's pinned packages (pipeline/requirements.txt) plus the lab's own needs.
+# Create:  conda env create -f lab/environment.yml
+# Remove:  conda env remove -n geolab
+name: geolab
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      # Version 2 pins (keep in step with pipeline/requirements.txt)
+      - pandas==3.0.5
+      - numpy>=2.2,<3
+      - scikit-learn==1.10.0
+      - xgboost==3.4.1
+      - requests>=2.32,<3
+      - country_converter==1.4
+      - pyarrow>=21
+      - pytest>=8
+      # Lab additions
+      - statsmodels>=0.14.5
+      - httpx>=0.28
+      - networkx>=3.5
+      - neo4j>=5.28
+      - matplotlib>=3.10
