@@ -68,8 +68,11 @@ def run(quick: bool = False, skip_news: bool = False) -> int:
     members = 5 if quick else config.BOOTSTRAP_MEMBERS
     for days in config.HORIZONS:
         print(f"Validating {days}-day horizon")
-        ev = model.validate(p, days)
+        bt_rows: list = []
+        ev = model.validate(p, days, rows_out=bt_rows if days == config.PRIMARY_HORIZON_DAYS else None)
         evaluation[days] = ev
+        if bt_rows:
+            print(f"Backtest predictions written to {publish.write_backtest(bt_rows, days)}")
         fcs.append(model.forecast(p, days, ev["selected_model"], cutoff, members=members))
     fc = pd.concat(fcs, ignore_index=True)
     fcr = publish.forecast_records(fc, cutoff, run_date, log.run_id, evaluation)
