@@ -132,3 +132,16 @@ def test_acled_aggregation_publishes_counts_only():
 def test_views_latest_run_choice():
     assert views.latest_run(["fatalities002_2025_10_t01", "fatalities003_2026_09_t01",
                              "fatalities003_2026_11_t01", "predictors_fatalities003_2026_11_t01"]) == "fatalities003_2026_11_t01"
+
+
+def test_supabase_error_text_keeps_role_names_out():
+    import requests
+    from ewlab.store import _error_text
+
+    r = requests.Response()
+    r.status_code = 403
+    r._content = (b'{"code":"42501","details":null,"hint":"GRANT SELECT ON public.ew_sources TO service_role;",'
+                  b'"message":"permission denied for table ew_sources"}')
+    text = _error_text(r)
+    assert text == "42501 permission denied for table ew_sources"
+    assert "service_role" not in text

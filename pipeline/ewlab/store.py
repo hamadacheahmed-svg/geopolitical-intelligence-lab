@@ -75,6 +75,17 @@ def headers() -> dict:
     return h
 
 
+def _error_text(r: requests.Response) -> str:
+    """Supabase's error, safe for the public snapshot: code and message only, never the hint
+    (which can name the database role behind the secret key)."""
+    try:
+        body = r.json()
+        text = f"{body.get('code', '')} {body.get('message', '')}".strip()
+    except ValueError:
+        text = r.text[:300]
+    return text.replace("service_role", "pipeline role")
+
+
 def upsert(table: str, rows: list[dict] | pd.DataFrame, batch: int = 1000) -> int:
     if isinstance(rows, pd.DataFrame):
         rows = records(rows)
@@ -87,6 +98,6 @@ def upsert(table: str, rows: list[dict] | pd.DataFrame, batch: int = 1000) -> in
         chunk = rows[i:i + batch]
         r = requests.post(url, params=params, headers=headers(), data=json.dumps(chunk, default=str), timeout=120)
         if r.status_code >= 300:
-            raise RuntimeError(f"Supabase upsert into {table} failed (HTTP {r.status_code}): {r.text[:300]}")
+            raise RuntimeError(f"Supabase upsert into {table} failed (HTTP {r.status_code}): {_error_text(r)}")
         n += len(chunk)
     return n
