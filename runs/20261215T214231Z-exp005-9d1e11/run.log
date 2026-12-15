@@ -1,0 +1,6 @@
+2026-12-15 21:42:31,287 INFO run 20261215T214231Z-exp005-9d1e11 started
+2026-12-15 21:42:31,293 INFO live record: ok {"resolved": 0}
+2026-12-15 21:42:31,304 INFO load V2 backtest: ok {"ref": "origin/claude/project-thread-mtd9m2", "commit": "95a88398ba86649d37750554752b9ba81252f2e4"}
+2026-12-15 21:42:32,829 INFO assess V2 backtest: ok {"rows": 37975}
+2026-12-15 21:42:33,750 INFO assess lab benchmarks: ok {"rows": 33201}
+2026-12-15 21:42:34,354 INFO finish: ok {}

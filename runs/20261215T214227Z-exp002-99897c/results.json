@@ -1,0 +1,110 @@
+{
+  "snapshot_validation": {
+    "name": "forecasts",
+    "rows": 651,
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "5 point forecasts fall outside their own p10-p90 interval"
+    ]
+  },
+  "supabase_consistency": {
+    "supabase_rows_total": 651,
+    "latest_rows": 651,
+    "matched_rows": 651,
+    "max_abs_probability_difference": 0.0,
+    "same_data_cutoff": true
+  },
+  "prospective": {
+    "resolved_forecasts": 0,
+    "note": "No V2 forecast window has closed and been resolved yet; nothing to score."
+  },
+  "lab_backtest_30d": {
+    "climatology": {
+      "n": 33201,
+      "positives": 4789,
+      "base_rate": 0.14424264329387668,
+      "brier": 0.12362083901888311,
+      "log_loss": 0.4134264754928791,
+      "roc_auc": 0.5138678025722223,
+      "murphy_reliability": 0.00019715442641830976,
+      "murphy_resolution": 0.0,
+      "murphy_uncertainty": 0.12343670314947212,
+      "murphy_brier_from_decomposition": 0.12363385757589043,
+      "brier_skill_vs_reference": 0.0
+    },
+    "persistence": {
+      "n": 33201,
+      "positives": 4789,
+      "base_rate": 0.14424264329387668,
+      "brier": 0.036516362069389845,
+      "log_loss": 0.15238473704387617,
+      "roc_auc": 0.9170518034797881,
+      "murphy_reliability": 1.1696369493843545e-05,
+      "murphy_resolution": 0.08695834064007452,
+      "murphy_uncertainty": 0.12343670314947212,
+      "murphy_brier_from_decomposition": 0.03649005887889145,
+      "brier_skill_vs_reference": 0.7046099803301613
+    },
+    "lab_logit": {
+      "n": 33201,
+      "positives": 4789,
+      "base_rate": 0.14424264329387668,
+      "brier": 0.025897089444087237,
+      "log_loss": 0.09178634450367586,
+      "roc_auc": 0.9802803354348083,
+      "murphy_reliability": 4.918290761342712e-05,
+      "murphy_resolution": 0.09750177664641964,
+      "murphy_uncertainty": 0.12343670314947212,
+      "murphy_brier_from_decomposition": 0.02598410941066591,
+      "brier_skill_vs_reference": 0.7905119424069639
+    }
+  },
+  "r_scoring_cross_check": {
+    "packages": "R_SCORE_OK verification 1.45 scoringRules 1.1.3",
+    "max_abs_difference": 1.8595888717776177e-11,
+    "agrees": true,
+    "differences": {
+      "climatology": {
+        "brier": 1.8595888717776177e-11,
+        "log_loss": 1.1102230246251565e-16,
+        "roc_auc": 3.3306690738754696e-16
+      },
+      "persistence": {
+        "brier": 8.495155967569445e-12,
+        "log_loss": 1.6653345369377348e-16,
+        "roc_auc": 1.1102230246251565e-16
+      },
+      "lab_logit": {
+        "brier": 3.7962688548276446e-14,
+        "log_loss": 5.551115123125783e-17,
+        "roc_auc": 3.3306690738754696e-16
+      }
+    }
+  },
+  "common_test_years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "mean_brier_by_model": {
+    "V2 xgb": 0.024417332235329617,
+    "V2 logit": 0.024672863793125457,
+    "lab logit": 0.02605814437510863,
+    "V2 history": 0.033304692273581994,
+    "lab persistence": 0.03673999529655332,
+    "lab climatology": 0.12394684366131603,
+    "V2 climatology": 0.1247391815030766
+  },
+  "v2_backtest_90d_rescored": "backtest-90d.csv not on this branch yet (it is on an unmerged V2 branch)"
+}
