@@ -1,4 +1,4 @@
-Run d2458f04-78ef-487b-979e-989d6685f7de on 2026-12-15; model ew-cm-sb-1.0.0
+Run cc3f36bd-fa51-4a56-8269-302e56014236 on 2026-12-15; model ew-cm-sb-1.0.0
 [worldbank-countries] success valid=217 rejected=0 dupes=0 
 [ucdp-ged] success valid=435863 rejected=0 dupes=139 
 [worldbank-wdi] success valid=25275 rejected=6076 dupes=0 
@@ -39,7 +39,6 @@ Validating 90-day horizon
   h=90d test 2024: climatology 0.1371, history 0.0237, logit 0.0176, xgb 0.0176
   h=90d test 2025: climatology 0.1438, history 0.0347, logit 0.0282, xgb 0.0273
   h=90d test 2026: climatology 0.1683, history 0.0557, logit 0.0447, xgb 0.0442
-Backtest predictions written to /home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/backtest-90d.csv
 Validating 180-day horizon
   h=180d test 2012: climatology 0.1214, history 0.0332, logit 0.0293, xgb 0.0292
   h=180d test 2013: climatology 0.1301, history 0.0339, logit 0.0344, xgb 0.0304
@@ -56,7 +55,8 @@ Validating 180-day horizon
   h=180d test 2024: climatology 0.1435, history 0.0279, logit 0.0234, xgb 0.0227
   h=180d test 2025: climatology 0.1632, history 0.0555, logit 0.0470, xgb 0.0462
   h=180d test 2026: climatology 0.1898, history 0.0748, logit 0.0651, xgb 0.0640
-[supabase-publish] skipped valid=0 rejected=0 dupes=0 The database keys are not set in GitHub secrets: wrote the public snapshot only.
+[gdelt-news] failed valid=0 rejected=0 dupes=0 News requests failed for AFG, SDN, ETH, PAK, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). No articles returned.
+[supabase-publish] success valid=0 rejected=0 dupes=0 
 [
  {
   "source_id": "worldbank-countries",
@@ -101,9 +101,15 @@ Validating 180-day horizon
   "message": ""
  },
  {
-  "source_id": "supabase-publish",
-  "status": "skipped",
+  "source_id": "gdelt-news",
+  "status": "failed",
   "rows_valid": 0,
-  "message": "The database keys are not set in GitHub secrets: wrote the public snapshot only."
+  "message": "News requests failed for AFG, SDN, ETH, PAK, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). No articles returned."
+ },
+ {
+  "source_id": "supabase-publish",
+  "status": "success",
+  "rows_valid": 0,
+  "message": ""
  }
 ]
