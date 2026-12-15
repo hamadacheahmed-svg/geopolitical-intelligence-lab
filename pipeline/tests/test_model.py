@@ -90,8 +90,13 @@ def test_validation_forecast_and_publication(built, tmp_path, monkeypatch):
     monkeypatch.setattr(config, "SNAPSHOT_DIR", tmp_path)
     evaluation, fcs = {}, []
     for days in config.HORIZONS:
-        e = model.validate(p, days)
+        bt: list = []
+        e = model.validate(p, days, rows_out=bt)
         evaluation[days] = e
+        rows = pd.concat(bt, ignore_index=True)
+        assert len(rows) == e["pooled"]["xgb"]["n"] and rows["outcome"].sum() == e["pooled"]["xgb"]["positives"]
+        assert rows["p_xgb"].between(0, 1).all() and rows["onset_subset"].sum() == e["pooled_onset"]["xgb"]["n"]
+        assert publish.write_backtest(bt, days).exists()
         assert e["pooled"]["xgb"]["brier"] < e["pooled"]["climatology"]["brier"]  # learns the synthetic signal
         assert e["pooled_onset"]["xgb"]["n"] + e["pooled_ongoing"]["xgb"]["n"] == e["pooled"]["xgb"]["n"]
         fcs.append(model.forecast(p, days, e["selected_model"], cutoff, members=4))

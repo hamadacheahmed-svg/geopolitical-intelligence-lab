@@ -213,3 +213,14 @@ def snapshot(*, meta: dict, countries: pd.DataFrame, panel: pd.DataFrame, fcr: p
         "views": None if views is None else views.head(5000).to_dict("records"),
     })
     _json(d / "sources.json", {"catalog": sources, "runs": runs})
+
+
+def write_backtest(rows: list[pd.DataFrame], days: int) -> Path | None:
+    """Every out-of-sample backtest prediction for one horizon, as a CSV that can be opened in
+    pandas or a spreadsheet to inspect individual hits, misses and false alarms."""
+    if not rows:
+        return None
+    path = config.SNAPSHOT_DIR / f"backtest-{days}d.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pd.concat(rows, ignore_index=True).to_csv(path, index=False)
+    return path

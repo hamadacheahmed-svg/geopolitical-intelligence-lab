@@ -17,6 +17,10 @@ on:
         description: "Quick test run (fewer bootstrap members, no news)"
         type: boolean
         default: false
+      publish:
+        description: "Write to the Supabase database (untick for a test run that only commits the snapshot)"
+        type: boolean
+        default: true
   push:
     branches: [v2-early-warning]
     paths:
@@ -65,8 +69,9 @@ jobs:
       run:
         working-directory: pipeline
     env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      # Scheduled runs always publish; a manual run publishes unless "publish" is unticked.
+      SUPABASE_URL: ${{ (github.event_name != 'workflow_dispatch' || inputs.publish) && secrets.SUPABASE_URL || '' }}
+      SUPABASE_SECRET_KEY: ${{ (github.event_name != 'workflow_dispatch' || inputs.publish) && secrets.SUPABASE_SECRET_KEY || '' }}
       ACLED_EMAIL: ${{ secrets.ACLED_EMAIL }}
       ACLED_PASSWORD: ${{ secrets.ACLED_PASSWORD }}
     steps:
