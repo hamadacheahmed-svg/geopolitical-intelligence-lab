@@ -11,6 +11,7 @@ const NAV = [
   ['library', 'Library', ic('<path d="M5 4v16M10 4v16M15 5l4 15"/>'), M.library],
   ['theory', 'Theory lab', ic('<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l3 9M16 7l-3 9M8.5 6h7"/>'), M.theory],
   ['forecast', 'Conflict and forecasting', ic('<path d="M3 20h18M6 16l4-6 4 3 5-8"/><circle cx="19" cy="5" r="1.5"/>'), M.forecast],
+  ['early', 'Early Warning Centre', ic('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>'), M.early],
   ['writing', 'Writing studio', ic('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), M.writing],
   ['assistant', 'AI assistant', ic('<rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 21h8M9 10h.01M15 10h.01M9 13h6"/>'), M.assistant],
   ['progress', 'Progress', ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'), M.progress],

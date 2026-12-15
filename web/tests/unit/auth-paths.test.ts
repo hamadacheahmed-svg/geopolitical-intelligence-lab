@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { isPublicPath, safeNextPath } from "@/lib/auth-paths";
 
 describe("isPublicPath", () => {
-  it("allows only the sign-in pages without signing in", () => {
+  it("allows only the sign-in pages, the public Research OS and the read-only API without signing in", () => {
+    expect(isPublicPath("/lab")).toBe(true);
+    expect(isPublicPath("/lab/index.html")).toBe(true);
+    expect(isPublicPath("/api/v1/forecasts")).toBe(true);
+    expect(isPublicPath("/labx")).toBe(false);
+    expect(isPublicPath("/api/private")).toBe(false);
     expect(isPublicPath("/login")).toBe(true);
     expect(isPublicPath("/auth/callback")).toBe(true);
     expect(isPublicPath("/auth/signout")).toBe(true);

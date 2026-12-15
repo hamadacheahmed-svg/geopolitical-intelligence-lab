@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     ".next-auth/**",
+    // Generated copy of the Research OS (scripts/copy-research-os.mjs).
+    "public/lab/**",
     "playwright-report/**",
     "test-results/**",
     "out/**",

@@ -1,0 +1,115 @@
+Run d7ce66c4-2c80-4ef2-9f69-4ab76c46dad2 on 2026-12-14; model ew-cm-sb-1.0.0
+[worldbank-countries] success valid=217 rejected=0 dupes=0 
+[ucdp-ged] success valid=435863 rejected=0 dupes=139 
+[worldbank-wdi] success valid=25275 rejected=6076 dupes=0 
+[vdem] success valid=57722 rejected=9553 dupes=0 
+[gdelt-events] partial valid=1261111 rejected=54919 dupes=0 1 of 14 daily files unavailable. 
+[acled] needs_credentials valid=0 rejected=0 dupes=0 ACLED needs your myACLED e-mail and password as GitHub secrets (see docs/v2/INSTALLATION.md). Not supplied.
+[views] success valid=6840 rejected=0 dupes=0 
+Data cutoff: 2026-10-31
+Validating 30-day horizon
+  h=30d test 2012: climatology 0.0945, history 0.0206, logit 0.0155, xgb 0.0155
+  h=30d test 2013: climatology 0.0969, history 0.0297, logit 0.0221, xgb 0.0222
+  h=30d test 2014: climatology 0.1143, history 0.0253, logit 0.0216, xgb 0.0218
+  h=30d test 2015: climatology 0.1227, history 0.0336, logit 0.0257, xgb 0.0249
+  h=30d test 2016: climatology 0.1207, history 0.0357, logit 0.0263, xgb 0.0276
+  h=30d test 2017: climatology 0.1221, history 0.0340, logit 0.0274, xgb 0.0270
+  h=30d test 2018: climatology 0.1226, history 0.0396, logit 0.0270, xgb 0.0266
+  h=30d test 2019: climatology 0.1240, history 0.0353, logit 0.0269, xgb 0.0254
+  h=30d test 2020: climatology 0.1224, history 0.0331, logit 0.0262, xgb 0.0249
+  h=30d test 2021: climatology 0.1274, history 0.0360, logit 0.0267, xgb 0.0270
+  h=30d test 2022: climatology 0.1240, history 0.0404, logit 0.0291, xgb 0.0296
+  h=30d test 2023: climatology 0.1257, history 0.0286, logit 0.0216, xgb 0.0213
+  h=30d test 2024: climatology 0.1280, history 0.0220, logit 0.0143, xgb 0.0145
+  h=30d test 2025: climatology 0.1256, history 0.0236, logit 0.0161, xgb 0.0153
+  h=30d test 2026: climatology 0.1420, history 0.0456, logit 0.0317, xgb 0.0315
+Validating 90-day horizon
+  h=90d test 2012: climatology 0.1081, history 0.0258, logit 0.0221, xgb 0.0218
+  h=90d test 2013: climatology 0.1172, history 0.0294, logit 0.0269, xgb 0.0259
+  h=90d test 2014: climatology 0.1329, history 0.0246, logit 0.0209, xgb 0.0224
+  h=90d test 2015: climatology 0.1439, history 0.0325, logit 0.0253, xgb 0.0235
+  h=90d test 2016: climatology 0.1443, history 0.0303, logit 0.0223, xgb 0.0220
+  h=90d test 2017: climatology 0.1461, history 0.0324, logit 0.0257, xgb 0.0236
+  h=90d test 2018: climatology 0.1484, history 0.0332, logit 0.0252, xgb 0.0255
+  h=90d test 2019: climatology 0.1482, history 0.0308, logit 0.0223, xgb 0.0197
+  h=90d test 2020: climatology 0.1437, history 0.0316, logit 0.0235, xgb 0.0225
+  h=90d test 2021: climatology 0.1534, history 0.0413, logit 0.0355, xgb 0.0361
+  h=90d test 2022: climatology 0.1498, history 0.0419, logit 0.0382, xgb 0.0395
+  h=90d test 2023: climatology 0.1458, history 0.0359, logit 0.0289, xgb 0.0284
+  h=90d test 2024: climatology 0.1371, history 0.0237, logit 0.0176, xgb 0.0176
+  h=90d test 2025: climatology 0.1438, history 0.0347, logit 0.0282, xgb 0.0273
+  h=90d test 2026: climatology 0.1683, history 0.0557, logit 0.0447, xgb 0.0442
+Validating 180-day horizon
+  h=180d test 2012: climatology 0.1214, history 0.0332, logit 0.0293, xgb 0.0292
+  h=180d test 2013: climatology 0.1301, history 0.0339, logit 0.0344, xgb 0.0304
+  h=180d test 2014: climatology 0.1439, history 0.0272, logit 0.0239, xgb 0.0238
+  h=180d test 2015: climatology 0.1558, history 0.0375, logit 0.0319, xgb 0.0289
+  h=180d test 2016: climatology 0.1537, history 0.0289, logit 0.0220, xgb 0.0213
+  h=180d test 2017: climatology 0.1584, history 0.0349, logit 0.0270, xgb 0.0270
+  h=180d test 2018: climatology 0.1606, history 0.0357, logit 0.0279, xgb 0.0300
+  h=180d test 2019: climatology 0.1572, history 0.0286, logit 0.0216, xgb 0.0215
+  h=180d test 2020: climatology 0.1589, history 0.0360, logit 0.0299, xgb 0.0280
+  h=180d test 2021: climatology 0.1710, history 0.0422, logit 0.0387, xgb 0.0389
+  h=180d test 2022: climatology 0.1675, history 0.0394, logit 0.0362, xgb 0.0357
+  h=180d test 2023: climatology 0.1582, history 0.0441, logit 0.0385, xgb 0.0360
+  h=180d test 2024: climatology 0.1435, history 0.0279, logit 0.0234, xgb 0.0227
+  h=180d test 2025: climatology 0.1632, history 0.0555, logit 0.0470, xgb 0.0462
+  h=180d test 2026: climatology 0.1898, history 0.0748, logit 0.0651, xgb 0.0640
+[gdelt-news] partial valid=10 rejected=0 dupes=0 News requests failed for AFG, ETH, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). 
+[supabase-publish] skipped valid=0 rejected=0 dupes=0 The database keys are not set in GitHub secrets: wrote the public snapshot only.
+[
+ {
+  "source_id": "worldbank-countries",
+  "status": "success",
+  "rows_valid": 217,
+  "message": ""
+ },
+ {
+  "source_id": "ucdp-ged",
+  "status": "success",
+  "rows_valid": 435863,
+  "message": ""
+ },
+ {
+  "source_id": "worldbank-wdi",
+  "status": "success",
+  "rows_valid": 25275,
+  "message": ""
+ },
+ {
+  "source_id": "vdem",
+  "status": "success",
+  "rows_valid": 57722,
+  "message": ""
+ },
+ {
+  "source_id": "gdelt-events",
+  "status": "partial",
+  "rows_valid": 1261111,
+  "message": "1 of 14 daily files unavailable. "
+ },
+ {
+  "source_id": "acled",
+  "status": "needs_credentials",
+  "rows_valid": 0,
+  "message": "ACLED needs your myACLED e-mail and password as GitHub secrets (see docs/v2/INSTALLATION.md). Not supplied."
+ },
+ {
+  "source_id": "views",
+  "status": "success",
+  "rows_valid": 6840,
+  "message": ""
+ },
+ {
+  "source_id": "gdelt-news",
+  "status": "partial",
+  "rows_valid": 10,
+  "message": "News requests failed for AFG, ETH, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). "
+ },
+ {
+  "source_id": "supabase-publish",
+  "status": "skipped",
+  "rows_valid": 0,
+  "message": "The database keys are not set in GitHub secrets: wrote the public snapshot only."
+ }
+]

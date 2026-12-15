@@ -89,6 +89,15 @@ export const MODULES: readonly ModuleInfo[] = [
     phase: "Phase 4.6",
   },
   {
+    slug: "early",
+    label: "Early Warning Centre",
+    icon: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+    summary:
+      "Global probabilities of armed conflict in the next 30, 90 and 180 days, with evidence, alerts and validation. Built by the version 2.0 data pipeline.",
+    status: "functional",
+    phase: "Version 2.0",
+  },
+  {
     slug: "writing",
     label: "Writing studio",
     icon: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',

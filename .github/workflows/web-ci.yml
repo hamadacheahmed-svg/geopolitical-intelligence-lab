@@ -5,7 +5,10 @@ on:
     paths:
       - "web/**"
       - "supabase/**"
-      - "js/app.js"
+      - "js/**"
+      - "index.html"
+      - "styles.css"
+      - "data/early-warning/**"
       - ".github/workflows/web-ci.yml"
   push:
     branches: [main]
@@ -78,7 +81,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:17
+        image: postgis/postgis:17-3.5
         env:
           POSTGRES_PASSWORD: postgres
         ports:
@@ -105,3 +108,4 @@ jobs:
             psql -v ON_ERROR_STOP=1 -q -f "$f"
           done
           psql -v ON_ERROR_STOP=1 -q -f supabase/tests/10_row_level_security_test.sql
+          psql -v ON_ERROR_STOP=1 -q -f supabase/tests/20_early_warning_test.sql
