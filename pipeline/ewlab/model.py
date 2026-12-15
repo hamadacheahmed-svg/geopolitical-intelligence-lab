@@ -128,7 +128,10 @@ def folds(panel: pd.DataFrame, days: int) -> list[tuple[int, pd.Series, pd.Serie
     return out
 
 
-def validate(panel: pd.DataFrame, days: int, models=("climatology", "history", "logit", "xgb")) -> dict:
+def validate(panel: pd.DataFrame, days: int, models=("climatology", "history", "logit", "xgb"),
+             rows_out: list | None = None) -> dict:
+    """Rolling-origin validation. If `rows_out` is a list, one DataFrame per test year with every
+    out-of-sample prediction (country, month, outcome, each model's probability) is appended to it."""
     ycol = f"y_{days}"
     preds = {m: [] for m in models}
     ys, quiet, fold_rows = [], [], []
@@ -144,6 +147,12 @@ def validate(panel: pd.DataFrame, days: int, models=("climatology", "history", "
             preds[m].append(p)
             row["models"][m] = metrics(y, p)
         fold_rows.append(row)
+        if rows_out is not None:
+            rows_out.append(pd.DataFrame({
+                "iso3": test["iso3"].values, "month": test["month"].astype(str).values, "test_year": int(Y),
+                "horizon_days": days, "onset_subset": test["sb_any_12"].values == 0,
+                "sb_events_last_12m": np.expm1(test["sb_events_12"].values).round().astype(int),
+                "outcome": y, **{f"p_{m}": np.round(preds[m][-1], 5) for m in models}}))
         print(f"  h={days}d test {Y}: " + ", ".join(f"{m} {row['models'][m]['brier']:.4f}" for m in models))
     y_all = np.concatenate(ys)
     pooled = {m: metrics(y_all, np.concatenate(preds[m])) for m in models}

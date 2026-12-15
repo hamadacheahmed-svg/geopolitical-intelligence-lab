@@ -23,5 +23,7 @@ python -m ewlab run --quick  # fewer bootstrap refits, no news collection
 | `runlog.py` | Per-source status, counts and failures |
 | `cli.py` | The `run` command |
 
-Methodology: `../docs/v2/FORECASTING_METHODOLOGY.md`. Sources: `../docs/v2/DATA_SOURCES.md`.
+Every run also writes `../data/early-warning/backtest-90d.csv`: each out-of-sample 90-day backtest forecast, for checking hits and misses in pandas or a spreadsheet.
+
+Methodology: `../docs/v2/FORECASTING_METHODOLOGY.md`. Audit (15 December 2026): `../docs/v2/audit/README.md`. Sources: `../docs/v2/DATA_SOURCES.md`.
 In GitHub Actions: `.github/workflows/early-warning-pipeline.yml` (weekly, or **Run workflow**).
