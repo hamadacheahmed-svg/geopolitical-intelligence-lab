@@ -8,19 +8,21 @@ changes it.
 
 ## Status
 
-Phase 1 (scaffold): the app shell, sidebar and module pages exist. Every module page is labelled with its
-status (functional, demonstration, needs integration, planned) and the phase that will build it. There is
-no database, sign-in or data yet. Those arrive in phases 2 and 3.
+- Phase 1 (scaffold): app shell, sidebar, module pages with status labels.
+- Phase 2 (database and sign-in): email-link sign-in, every page protected, Supabase tables for all record
+  types with row-level security. Setup steps: [docs/PHASE_2_SETUP.md](../docs/PHASE_2_SETUP.md).
+- Not yet: importing version 1 data and the modules themselves (phases 3 and 4).
 
 ## Commands (run inside `web/`)
 
-| Command            | What it does                                                                      |
-| ------------------ | --------------------------------------------------------------------------------- |
-| `npm install`      | Install dependencies (once)                                                       |
-| `npm run dev`      | Run locally at http://localhost:3000                                              |
-| `npm run build`    | Production build                                                                  |
-| `npm run check`    | Type-check, lint, formatting check and unit tests                                 |
-| `npm run test:e2e` | Browser tests (needs `npm run build` and `npx playwright install chromium` first) |
+| Command                   | What it does                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| `npm install`             | Install dependencies (once)                                                       |
+| `npm run dev`             | Run locally at http://localhost:3000                                              |
+| `npm run build`           | Production build                                                                  |
+| `npm run check`           | Type-check, lint, formatting check and unit tests                                 |
+| `npm run build:test-auth` | Second build with test sign-in settings, used by the browser tests                |
+| `npm run test:e2e`        | Browser tests (needs `npm run build` and `npx playwright install chromium` first) |
 
 GitHub runs all of these automatically on every pull request that touches this folder
 (`.github/workflows/web-ci.yml`).

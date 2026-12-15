@@ -63,3 +63,10 @@ test("mobile menu opens and closes", async ({ page }, info) => {
   await expect(sidebar).toHaveAttribute("data-open", "true");
   await expect(page.getByRole("link", { name: "World map" })).toBeInViewport();
 });
+
+test("without a database the app says so instead of pretending", async ({ page }) => {
+  await page.goto("/account");
+  await expect(page.getByText("This copy of the app is not connected to a database.")).toBeVisible();
+  await page.goto("/login");
+  await expect(page.getByRole("status")).toContainText("not connected to a database");
+});
