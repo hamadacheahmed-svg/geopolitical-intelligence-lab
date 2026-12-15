@@ -136,4 +136,16 @@ do $$ begin
 end $$;
 reset role;
 
+-- The data pipeline (secret key, role service_role) can write and upsert.
+set role service_role;
+do $$ begin
+  insert into public.ew_sources (id, name, provider, access) values ('pipeline-test', 'Test', 'Test', 'public')
+    on conflict (id) do update set name = excluded.name;
+  update public.ew_sources set name = 'Test 2' where id = 'pipeline-test';
+  if (select name from public.ew_sources where id = 'pipeline-test') <> 'Test 2' then raise exception 'service_role cannot upsert sources'; end if;
+  delete from public.ew_sources where id = 'pipeline-test';
+  perform 1 from public.ew_latest_forecasts, public.ew_source_status limit 1;
+end $$;
+reset role;
+
 \echo 'All early-warning database tests passed.'
