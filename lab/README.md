@@ -30,6 +30,9 @@ python -m geolab run exp001      # same regression in Python, R, Stata and SPSS:
 python -m geolab run exp002      # independent evaluation of V2's forecasts
 python -m geolab run exp003      # ArcGIS Pro hot spots + a KML file for Google Earth Pro
 python -m geolab run exp004      # actor network: GEXF for Gephi, and Neo4j if running
+python -m geolab qc              # WEEKLY: full quality-control cycle (about 4 minutes)
+python -m geolab run exp005      # quality-control scorecard: tests, calibration, release gate
+python -m geolab reproduce <run id>  # re-run a result from its archived inputs and compare
 python -m geolab runs            # list registered runs
 python -m geolab verify all      # re-check every run against its manifest (detects edited outputs)
 python -m geolab bundle <run id> # zip a run + inputs + CITATION.txt for academic evidence

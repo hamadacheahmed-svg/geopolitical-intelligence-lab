@@ -8,6 +8,11 @@ workspace = "workspace"
 # Folder holding the Version 2 public snapshot (relative to the repository root).
 snapshot = "data/early-warning"
 
+[sources]
+# Version 2's row-level backtest predictions (backtest-90d.csv). Used from data/early-warning/ when
+# present there; until that V2 change is merged, read (read-only) from this Git ref instead.
+v2_backtest_git_ref = "origin/claude/project-thread-mtd9m2"
+
 [engines.r]
 rscript = 'C:\Program Files\R\R-4.4.2\bin\Rscript.exe'
 

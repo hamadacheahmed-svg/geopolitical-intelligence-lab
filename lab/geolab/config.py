@@ -34,6 +34,7 @@ class Config:
     data: dict
     env: dict[str, str] = field(repr=False)
     source: Path
+    snapshot_override: Path | None = None  # used by `geolab reproduce` to run on archived inputs
 
     @property
     def workspace(self) -> Path:
@@ -41,6 +42,8 @@ class Config:
 
     @property
     def snapshot_dir(self) -> Path:
+        if self.snapshot_override is not None:
+            return self.snapshot_override
         return (REPO_DIR / self.data.get("paths", {}).get("snapshot", "data/early-warning")).resolve()
 
     @property

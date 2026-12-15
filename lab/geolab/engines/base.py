@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import time
 from dataclasses import dataclass
 from pathlib import Path
+
+LOG = logging.getLogger("geolab.engines")
+RETRY_WAITS = (2, 5, 10)  # seconds to wait after each failed launch
 
 
 class EngineUnavailable(RuntimeError):
@@ -48,12 +52,21 @@ def run_process(engine: str, args: list[str], workdir: Path, timeout: int,
     for var in ("PYTHONPATH", "PYTHONHOME", "CONDA_PREFIX"):
         env.pop(var, None)
     start = time.monotonic()
-    try:
-        proc = subprocess.run(args, cwd=workdir, capture_output=True, timeout=timeout, env=env,
-                              encoding="utf-8", errors="replace")
-    except subprocess.TimeoutExpired as exc:
-        raise EngineError(f"{engine}: timed out after {timeout}s") from exc
-    except OSError as exc:
-        raise EngineUnavailable(f"{engine}: could not start ({exc})") from exc
+    last_exc: OSError | None = None
+    # Recovery: AppsAnywhere/Cloudpaging apps sometimes refuse a launch ("Access is denied") when
+    # started in quick succession. Retry a failed START with back-off; never retry a finished run.
+    for attempt, wait in enumerate(RETRY_WAITS, start=1):
+        try:
+            proc = subprocess.run(args, cwd=workdir, capture_output=True, timeout=timeout, env=env,
+                                  encoding="utf-8", errors="replace")
+            break
+        except subprocess.TimeoutExpired as exc:
+            raise EngineError(f"{engine}: timed out after {timeout}s") from exc
+        except OSError as exc:
+            last_exc = exc
+            LOG.warning("%s: launch attempt %d failed (%s); retrying in %ss", engine, attempt, exc, wait)
+            time.sleep(wait)
+    else:
+        raise EngineUnavailable(f"{engine}: could not start after {len(RETRY_WAITS)} attempts ({last_exc})")
     return EngineResult(engine, proc.returncode, proc.stdout or "", proc.stderr or "",
                         round(time.monotonic() - start, 2), workdir)

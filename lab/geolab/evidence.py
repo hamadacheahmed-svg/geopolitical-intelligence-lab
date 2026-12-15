@@ -130,6 +130,9 @@ def finalise(cfg, run_, manifest: Manifest, input_files: list[Path], confidence:
     """Archive inputs, add lineage, checksum outputs, validate and write the manifest, register the run."""
     level, rationale = confidence
     manifest.geographic_scope = geographic_scope
+    lineage_file = cfg.snapshot_dir / "sources.json"
+    if lineage_file.exists() and lineage_file not in input_files:
+        input_files = [*input_files, lineage_file]  # archived too, so lineage is reproducible
     manifest.inputs_archive = archive_inputs(cfg.workspace, input_files)
     manifest.upstream_sources = upstream_sources(cfg.snapshot_dir, [f.name for f in input_files])
     manifest.confidence = {"level": level, "rationale": rationale}

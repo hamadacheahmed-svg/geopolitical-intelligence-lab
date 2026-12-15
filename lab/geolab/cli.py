@@ -104,7 +104,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("doctor", help="check every engine and data source")
     r = sub.add_parser("run", help="run an experiment")
-    r.add_argument("experiment", choices=["exp001", "exp002", "exp003", "exp004", "all"])
+    r.add_argument("experiment", choices=["exp001", "exp002", "exp003", "exp004", "exp005", "all"])
     sub.add_parser("runs", help="list registered runs")
     v = sub.add_parser("verify", help="re-check runs against their manifests")
     v.add_argument("run", help="run id (or part of it), or 'all'")
@@ -112,10 +112,29 @@ def main(argv=None) -> int:
     b.add_argument("run")
     sub.add_parser("sources", help="upstream datasets with licence and citation")
     sub.add_parser("archive-forecasts", help="read-only copy of V2 forecast records, with integrity check")
+    rp = sub.add_parser("reproduce", help="re-run a result from its archived inputs and compare")
+    rp.add_argument("run")
+    q = sub.add_parser("qc", help="full quality-control cycle with a summary report")
+    q.add_argument("--skip-engines", action="store_true", help="skip EXP001/EXP003 (Stata, SPSS, ArcGIS)")
     args = ap.parse_args(argv)
     cfg = load_config()
     if args.cmd == "doctor":
         return doctor(cfg)
+    if args.cmd == "reproduce":
+        import json
+
+        from .evidence import Registry
+        from .reproduce import reproduce
+
+        rep = reproduce(cfg, Registry(cfg.workspace).folder(args.run))
+        print(json.dumps({k: v for k, v in rep.items() if k != "differences"}, indent=2))
+        for d in rep["differences"][:10]:
+            print("  DIFF", d)
+        return 0 if rep["identical"] else 1
+    if args.cmd == "qc":
+        from .qc import qc_cycle
+
+        return qc_cycle(cfg, skip_engines=args.skip_engines)
     if args.cmd in ("runs", "verify", "bundle", "sources", "archive-forecasts"):
         return evidence_command(cfg, args)
     from .experiments import REGISTRY
