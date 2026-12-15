@@ -1,0 +1,105 @@
+name: Lab quality control (weekly)
+
+# Version 3 lab, Phase 4. Runs AFTER the Monday early-warning pipeline finishes and only READS
+# production: the Supabase publishable (read-only) key and the committed public snapshot.
+# It never writes to Supabase, never touches main, and never changes the production workflow.
+# Results are saved on their own branch, `lab-qc`.
+#
+# Secret needed (Settings > Secrets and variables > Actions):
+#   LAB_SUPABASE_PUBLISHABLE_KEY   the sb_publishable_... key (read-only). Never the sb_secret_ key.
+# SUPABASE_URL is the one the production workflow already uses.
+#
+# Laptop-only parts (SPSS, Stata, ArcGIS, Neo4j) are skipped here: run `python -m geolab qc` on the
+# laptop for those.
+
+on:
+  workflow_run:
+    workflows: ["Early-warning pipeline"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: lab-qc
+  cancel-in-progress: false
+
+jobs:
+  qc:
+    name: archive, score, test, reproduce
+    # Only after a successful scheduled or manual production run (or when started by hand).
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # only to push the `lab-qc` results branch
+    env:
+      GEOLAB_CONFIG: ${{ github.workspace }}/lab/config.ci.toml
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.LAB_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Check out main (with the snapshot the pipeline just committed)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Restore earlier results from the lab-qc branch
+        run: |
+          mkdir -p lab/workspace
+          if git ls-remote --exit-code --heads origin lab-qc >/dev/null; then
+            git worktree add ../qc-store origin/lab-qc --detach
+            cp -r ../qc-store/evidence lab/workspace/ 2>/dev/null || true
+            cp -r ../qc-store/qc lab/workspace/ 2>/dev/null || true
+          else
+            git worktree add --orphan -b lab-qc ../qc-store
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: lab/requirements-ci.txt
+      - run: pip install -r lab/requirements-ci.txt
+
+      - name: R, for the independent scoring cross-check
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - run: Rscript -e 'install.packages(c("verification", "scoringRules"))'
+
+      - name: Lab tests
+        working-directory: lab
+        run: python -m pytest -q
+
+      - name: Quality-control cycle (engines that need the laptop are skipped)
+        id: qc
+        working-directory: lab
+        run: python -u -m geolab qc --skip-engines
+
+      - name: Save results to the lab-qc branch
+        if: always()
+        run: |
+          S=../qc-store
+          mkdir -p "$S/runs" "$S/evidence"
+          if [ -d lab/workspace/evidence/forecast-archive ]; then
+            rm -rf "$S/evidence/forecast-archive"; cp -r lab/workspace/evidence/forecast-archive "$S/evidence/"
+          fi
+          if [ -d lab/workspace/qc ]; then rm -rf "$S/qc"; cp -r lab/workspace/qc "$S/"; fi
+          # Keep the small, readable outputs of each run (reports, scores, figures, manifests).
+          for d in lab/workspace/runs/*/; do
+            n=$(basename "$d"); mkdir -p "$S/runs/$n"
+            find "$d" -maxdepth 1 -type f \( -name '*.md' -o -name '*.json' -o -name '*.png' -o -name 'run.log' \) -exec cp {} "$S/runs/$n/" \;
+          done
+          cd "$S"
+          git config user.name "lab-qc-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "Lab QC results (run ${{ github.run_id }})"
+          git push origin HEAD:refs/heads/lab-qc
+
+      - name: Summary
+        if: always()
+        run: |
+          f=$(ls -1 lab/workspace/qc/*.md 2>/dev/null | tail -n 1)
+          [ -n "$f" ] && cat "$f" >> "$GITHUB_STEP_SUMMARY" || echo "No QC summary written." >> "$GITHUB_STEP_SUMMARY"

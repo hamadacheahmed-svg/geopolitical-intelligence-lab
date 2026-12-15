@@ -38,6 +38,11 @@ def require_file(path: str | None, engine: str) -> Path:
     if not path:
         raise EngineUnavailable(f"{engine}: no path configured in lab/config.toml")
     p = Path(path)
+    if not p.exists() and not p.is_absolute():
+        import shutil  # a bare command name (e.g. "Rscript" on GitHub Actions): look it up on PATH
+
+        found = shutil.which(path)
+        p = Path(found) if found else p
     if not p.exists():
         raise EngineUnavailable(f"{engine}: {p} not found (launch it once from AppsAnywhere?)")
     return p

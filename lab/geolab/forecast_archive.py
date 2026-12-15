@@ -49,7 +49,8 @@ def pull(sb: SupabaseReadOnly, folder: Path) -> dict:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         target.chmod(0o444)
-        record["tables"][table] = {"file": str(target), "rows": len(df), "sha256": digest}
+        # Path relative to the archive folder, so the archive can move between machines.
+        record["tables"][table] = {"file": f"{table}/{target.name}", "rows": len(df), "sha256": digest}
     with open(folder / "pulls.jsonl", "a", encoding="utf-8") as fh:
         fh.write(json.dumps(record) + "\n")
     return record
@@ -60,6 +61,14 @@ def previous_pulls(folder: Path) -> list[dict]:
     if not path.exists():
         return []
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def table_file(folder: Path, pull_record: dict, table: str) -> Path:
+    """Locate a pulled table file; older pulls stored absolute paths."""
+    p = Path(pull_record["tables"][table]["file"])
+    if p.is_absolute() and p.exists():
+        return p
+    return folder / table / p.name
 
 
 def compare_forecasts(old: pd.DataFrame, new: pd.DataFrame) -> dict:
@@ -94,8 +103,8 @@ def archive_and_check(sb: SupabaseReadOnly, folder: Path) -> dict:
     result = {"pull": record, "compared_with": None, "check": None}
     if history:
         prev = history[-1]
-        old = pd.read_csv(prev["tables"]["ew_forecasts"]["file"])
-        new = pd.read_csv(record["tables"]["ew_forecasts"]["file"])
+        old = pd.read_csv(table_file(folder, prev, "ew_forecasts"))
+        new = pd.read_csv(table_file(folder, record, "ew_forecasts"))
         result["compared_with"] = prev["pulled_at"]
         result["check"] = compare_forecasts(old, new)
     report = folder / "integrity-log.jsonl"

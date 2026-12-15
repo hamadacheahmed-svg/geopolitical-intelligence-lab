@@ -1,0 +1,13 @@
+# Packages for the weekly quality-control workflow on GitHub Actions. Same pins as lab/environment.yml.
+pandas==3.0.5
+numpy>=2.2,<3
+scikit-learn==1.10.0
+xgboost==3.4.1
+requests>=2.32,<3
+country_converter==1.4
+pyarrow>=21
+pytest>=8
+statsmodels>=0.14.5
+httpx>=0.28
+networkx>=3.5
+matplotlib>=3.10

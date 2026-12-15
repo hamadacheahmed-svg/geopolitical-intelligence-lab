@@ -59,6 +59,8 @@ class Config:
 
 
 def load_config(path: Path | None = None) -> Config:
+    if path is None and os.environ.get("GEOLAB_CONFIG"):
+        path = Path(os.environ["GEOLAB_CONFIG"])  # e.g. config.ci.toml on GitHub Actions
     if path is None:
         path = LAB_DIR / "config.toml"
         if not path.exists():

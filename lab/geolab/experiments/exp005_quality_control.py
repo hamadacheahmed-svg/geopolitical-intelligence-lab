@@ -37,8 +37,12 @@ def load_v2_backtest(cfg: Config, run_) -> Path | None:
         return None
     target = cfg.workspace / "cache" / f"backtest-90d@{ref.replace('/', '_')}.csv"
     target.parent.mkdir(parents=True, exist_ok=True)
-    r = subprocess.run([git, "-C", str(REPO_DIR), "show", f"{ref}:data/early-warning/backtest-90d.csv"],
-                       capture_output=True, timeout=120)
+    try:
+        r = subprocess.run([git, "-C", str(REPO_DIR), "show", f"{ref}:data/early-warning/backtest-90d.csv"],
+                           capture_output=True, timeout=120)
+    except OSError as exc:
+        run_.step("load V2 backtest", "skipped", reason=f"git not available ({exc})")
+        return None
     if r.returncode != 0:
         run_.step("load V2 backtest", "skipped", reason=r.stderr.decode(errors="replace")[:300])
         return None
@@ -50,12 +54,13 @@ def load_v2_backtest(cfg: Config, run_) -> Path | None:
 
 def live_record(cfg: Config) -> dict:
     """Resolved V2 forecasts from the latest local forecast-archive pull."""
-    from ..forecast_archive import previous_pulls
+    from ..forecast_archive import previous_pulls, table_file
 
-    pulls = previous_pulls(cfg.workspace / "evidence" / "forecast-archive")
+    folder = cfg.workspace / "evidence" / "forecast-archive"
+    pulls = previous_pulls(folder)
     if not pulls:
         return {"source": "no forecast-archive pull yet", "by_horizon": {}}
-    f = pd.read_csv(pulls[-1]["tables"]["ew_forecasts"]["file"])
+    f = pd.read_csv(table_file(folder, pulls[-1], "ew_forecasts"))
     res = f[(f["evaluation_status"] == "resolved") & f["outcome"].notna()]
     out = {"source": pulls[-1]["tables"]["ew_forecasts"]["file"], "pulled_at": pulls[-1]["pulled_at"],
            "issued": len(f), "resolved": len(res), "by_horizon": {}, "_resolved_frames": {}}

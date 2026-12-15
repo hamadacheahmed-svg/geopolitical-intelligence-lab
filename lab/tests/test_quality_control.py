@@ -1,6 +1,7 @@
 """Phase 4: statistical tests, calibration, release gate, reproducibility comparison, launch retries."""
 
 import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -75,7 +76,7 @@ def test_launch_is_retried_then_succeeds(monkeypatch, tmp_path):
         calls["n"] += 1
         if calls["n"] < 3:
             raise PermissionError("Access is denied")
-        return real(["cmd", "/c", "echo", "ok"], **{k: v for k, v in kw.items() if k != "env"})
+        return real([sys.executable, "-c", "print('ok')"], **{k: v for k, v in kw.items() if k != "env"})
 
     monkeypatch.setattr(base, "RETRY_WAITS", (0, 0, 0))
     monkeypatch.setattr(base.subprocess, "run", flaky)

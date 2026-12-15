@@ -86,6 +86,14 @@ My recommendation is option 1 for now. The under-forecast is real (visible in th
 - **Onset results** rest on 340 events and should be reported with that caveat.
 - **Different horizons:** the lab benchmarks (30-day) and V2's exported backtest (90-day) cannot be compared head to head. V2's 30-day row-level predictions are not exported.
 
-## 5. Routine
+## 5. Routine (automated, option A chosen by Med on 15 December 2026)
 
-After each Monday run: `python -m geolab qc` (about 4 minutes). Read `workspace/qc/<time>.md`: every line should say `ok`. A failed `archive-forecasts + integrity` line means production history changed and should be investigated before anything else.
+**GitHub Actions** (`.github/workflows/lab-qc.yml`) runs every Monday, as soon as the production pipeline finishes successfully, and can also be started by hand (Actions → "Lab quality control (weekly)" → Run workflow). It:
+
+- archives the forecasts and checks history integrity;
+- runs the lab tests, EXP002 (with the R cross-check) and EXP005;
+- verifies the runs and reproduces EXP005 from its archived inputs.
+
+It reads production only, with the publishable key in the GitHub secret `LAB_SUPABASE_PUBLISHABLE_KEY`, and saves everything to the separate `lab-qc` branch. It never writes to `main` or Supabase, and the production workflow is unchanged. The summary appears on the run's page. A red run means one step failed. A failed `archive-forecasts + integrity` line means production history changed and should be investigated first.
+
+The laptop-only checks (SPSS, Stata, ArcGIS, Neo4j: EXP001, EXP003, EXP004) are not automated. Run `python -m geolab qc` on the laptop when you want them, for example once a month.
