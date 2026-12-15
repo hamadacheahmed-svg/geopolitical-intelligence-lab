@@ -1,0 +1,81 @@
+{
+ "note": "Checksums recorded on the Windows lab laptop on 2026-12-15 (stage 1 and stage 2). The Linux test stops if any input differs.",
+ "ucdp": [
+  {
+   "version": "26.1",
+   "url": "https://ucdp.uu.se/downloads/ged/ged261-csv.zip",
+   "bytes": 39122522,
+   "sha256": "8c941d84954e555ee2e54f40fa04d9203bf1e2f962203d0a9930966c4947c667"
+  },
+  {
+   "version": "26.0.1",
+   "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_1.csv",
+   "bytes": 1276664,
+   "sha256": "0abfa097090623537a4903c5dd1ab958e7f33e1b759319305d8036ff8c14e9ec"
+  },
+  {
+   "version": "26.0.2",
+   "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_2.csv",
+   "bytes": 1046710,
+   "sha256": "c3d1743040749e5cceb2f87f5825bbe827a682008e711950467d4089ce0cf8e4"
+  },
+  {
+   "version": "26.0.3",
+   "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_3.csv",
+   "bytes": 1399287,
+   "sha256": "9d122d54f707b1180badea3a8fe6815aba94d398cd05e96be1d29e87aad048bb"
+  },
+  {
+   "version": "26.0.4",
+   "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_4.csv",
+   "bytes": 1284770,
+   "sha256": "acbe171bc51b95e330a41d1b0d5766d7388c31bcb4b2d9a3e1a0af77dfd9e69b"
+  },
+  {
+   "version": "26.0.5",
+   "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_5.csv",
+   "bytes": 1324547,
+   "sha256": "7b07f507ff479b5dcfe880eee596a41312c787c9f6395c7778e16abf0076a7e4"
+  },
+  {
+   "version": "26.0.6",
+   "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_6.csv",
+   "bytes": 1341418,
+   "sha256": "21385a3b686d921d4364d754c7d71a0c75c92c92d3a7ef0439754cad4267af68"
+  },
+  {
+   "version": "26.0.7",
+   "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_7.csv",
+   "bytes": 1357690,
+   "sha256": "9fc2c6dd85eee91845512e8ef1055281d9fd028fb98748a6f2a27c6e8aa8c562"
+  },
+  {
+   "version": "26.0.8",
+   "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_8.csv",
+   "bytes": 1443396,
+   "sha256": "2ad6e0b2bfdbaa31873716a3455096923a8539519d69d96aeeea2d0f44a34593"
+  },
+  {
+   "version": "26.0.9",
+   "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_9.csv",
+   "bytes": 1611352,
+   "sha256": "20256b0d674f4c58d747c7c75ddc012eabfedf44ada22f436ef2d9a6405567d5"
+  },
+  {
+   "version": "26.0.10",
+   "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_10.csv",
+   "bytes": 1963135,
+   "sha256": "4f985429c1c16cc06e9246f61a3c3e2950b6a5549c59d93813cd6b8723fbc7e0"
+  }
+ ],
+ "inputs": {
+  "countries.csv": "56d3d69073adaf4d98648a927d4609644c7dc02d00a73d61f38777f50009ded5",
+  "wb.csv": "586ebd27f0d405e29a2048c275dcfff9df49a0f7407ab4d74ab6ed1eb0fadabd",
+  "vdem.csv": "66f81086bd3bdd4c115dbf9e70364170eca4898bbc8df4c9a0ea014700938d4e"
+ },
+ "published": {
+  "data/early-warning/forecasts.json": "ef8d816a7fc84f5950721ca1de0b76158dc55133ed5e1c3f6016e7c7bb1f16cc",
+  "data/early-warning/meta.json": "170c4e8f5d23eabbfc6f4a2161d8683764e5783d2df44b3e637d326cd01ec175"
+ },
+ "published_note": "SHA-256 after normalising line endings to LF."
+}

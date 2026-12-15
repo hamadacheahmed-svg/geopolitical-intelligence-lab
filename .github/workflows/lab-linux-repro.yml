@@ -1,0 +1,55 @@
+# Lab-only Linux reproduction test (approved by Med, 2026-12-15).
+# Runs ONLY on the lab-linux-repro branch, which must never be merged into main.
+# No secrets, read-only repository access; it writes nothing to Supabase, the website or the
+# published data. Its only output is a downloadable artifact attached to the run.
+name: Lab Linux reproduction test
+
+on:
+  push:
+    branches: [lab-linux-repro]
+    paths:
+      - "lab/linux_repro/**"
+      - ".github/workflows/lab-linux-repro.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-linux-repro
+  cancel-in-progress: false
+
+jobs:
+  reproduce:
+    if: github.ref == 'refs/heads/lab-linux-repro'
+    runs-on: ubuntu-latest  # same runner label as the Version 2 pipeline
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"  # same as the Version 2 pipeline
+
+      - name: Install Version 2's pinned dependencies
+        run: python -m pip install -r pipeline/requirements.txt
+
+      - name: Verify checksums and run the reproduction test
+        run: python lab/linux_repro/run_repro.py "$RUNNER_TEMP/repro"
+
+      - name: Summary
+        if: always()
+        run: cat "$RUNNER_TEMP/repro/summary.md" >> "$GITHUB_STEP_SUMMARY" || echo "No summary (see report.json)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload results (no raw UCDP files)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-linux-repro-results
+          path: |
+            ${{ runner.temp }}/repro/*.json
+            ${{ runner.temp }}/repro/*.csv
+            ${{ runner.temp }}/repro/*.md
+          retention-days: 30
