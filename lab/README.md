@@ -30,6 +30,11 @@ python -m geolab run exp001      # same regression in Python, R, Stata and SPSS:
 python -m geolab run exp002      # independent evaluation of V2's forecasts
 python -m geolab run exp003      # ArcGIS Pro hot spots + a KML file for Google Earth Pro
 python -m geolab run exp004      # actor network: GEXF for Gephi, and Neo4j if running
+python -m geolab runs            # list registered runs
+python -m geolab verify all      # re-check every run against its manifest (detects edited outputs)
+python -m geolab bundle <run id> # zip a run + inputs + CITATION.txt for academic evidence
+python -m geolab sources         # upstream datasets, versions, licences, citations
+python -m geolab archive-forecasts  # weekly: read-only copy of V2 forecasts + check history was not rewritten
 python -m pytest                 # fast tests
 python -m pytest --engines       # also launches each application once
 ```

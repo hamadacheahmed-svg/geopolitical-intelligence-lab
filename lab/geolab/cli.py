@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from .config import load_config
 
@@ -50,16 +51,73 @@ def _supabase(cfg, cls):
         return f"{sb.key_kind} key, {n} model version(s) readable"
 
 
+def evidence_command(cfg, args) -> int:
+    import json
+
+    from . import evidence
+
+    reg = evidence.Registry(cfg.workspace)
+    if args.cmd == "runs":
+        for row in reg.runs():
+            print(" | ".join(str(x) for x in row))
+        return 0
+    if args.cmd == "verify":
+        folders = ([Path(r[0]) for r in reg.db.execute("select folder from runs order by created_at")]
+                   if args.run == "all" else [reg.folder(args.run)])
+        bad = 0
+        for f in folders:
+            rep = evidence.verify_run(f, cfg.workspace)
+            bad += not rep["ok"]
+            print(("[ OK ] " if rep["ok"] else "[FAIL] ") + rep["run_id"]
+                  + ("" if rep["ok"] else " " + json.dumps({k: v for k, v in rep.items() if v and k not in ("ok", "run_id",
+                     "registered", "manifest_unchanged_since_registration")})))
+        return 1 if bad else 0
+    if args.cmd == "bundle":
+        print(evidence.bundle_run(reg.folder(args.run), cfg.workspace))
+        return 0
+    if args.cmd == "sources":
+        for u in evidence.upstream_sources(cfg.snapshot_dir, list(evidence.SNAPSHOT_LINEAGE)):
+            print(f"{u['source_id']}: {u['name']} | version {u['version']} | retrieved {u['retrieved_at']} "
+                  f"| licence {u['licence']}\n    {u['citation']}")
+        return 0
+    if args.cmd == "archive-forecasts":
+        from .engines.base import EngineUnavailable
+        from .forecast_archive import archive_and_check
+        from .sources.supabase_ro import SupabaseReadOnly
+
+        url, key = cfg.secret("SUPABASE_URL"), cfg.secret("SUPABASE_PUBLISHABLE_KEY")
+        if not (url and key):
+            raise EngineUnavailable("set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in lab/.env")
+        with SupabaseReadOnly(url, key) as sb:
+            res = archive_and_check(sb, cfg.workspace / "evidence" / "forecast-archive")
+        print(json.dumps({t: {"rows": v["rows"], "sha256": v["sha256"][:12]} for t, v in res["pull"]["tables"].items()}))
+        if res["check"] is None:
+            print("First archive copy: nothing to compare with yet.")
+            return 0
+        print(json.dumps(res["check"], default=str))
+        return 0 if res["check"]["integrity_ok"] else 2
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="geolab", description="Geopolitical Intelligence Lab, local analytical lab")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("doctor", help="check every engine and data source")
     r = sub.add_parser("run", help="run an experiment")
     r.add_argument("experiment", choices=["exp001", "exp002", "exp003", "exp004", "all"])
+    sub.add_parser("runs", help="list registered runs")
+    v = sub.add_parser("verify", help="re-check runs against their manifests")
+    v.add_argument("run", help="run id (or part of it), or 'all'")
+    b = sub.add_parser("bundle", help="zip a run with its inputs and citations")
+    b.add_argument("run")
+    sub.add_parser("sources", help="upstream datasets with licence and citation")
+    sub.add_parser("archive-forecasts", help="read-only copy of V2 forecast records, with integrity check")
     args = ap.parse_args(argv)
     cfg = load_config()
     if args.cmd == "doctor":
         return doctor(cfg)
+    if args.cmd in ("runs", "verify", "bundle", "sources", "archive-forecasts"):
+        return evidence_command(cfg, args)
     from .experiments import REGISTRY
 
     names = list(REGISTRY) if args.experiment == "all" else [args.experiment]

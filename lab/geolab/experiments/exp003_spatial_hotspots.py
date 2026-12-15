@@ -13,7 +13,7 @@ from xml.sax.saxutils import escape
 
 import pandas as pd
 
-from .. import provenance
+from .. import evidence, provenance
 from ..config import LAB_DIR, REPO_DIR, Config
 from ..engines.arcgis import ArcGISEngine
 from ..runlog import Run
@@ -22,6 +22,16 @@ from ..validation import validate_events
 
 NAME = "exp003-spatial-hotspots"
 MODEL_VERSION = "lab-hotspots-0.1.0"
+
+
+def events_scope(ev: pd.DataFrame) -> dict:
+    iso = sorted(ev["iso3"].unique())
+    return {"description": f"Global; {len(iso)} countries with recorded events, "
+                           f"{ev['date_start'].min()} to {ev['date_start'].max()}",
+            "unit": "event point", "iso3_count": len(iso), "iso3": iso,
+            "bbox_wgs84": [float(ev["longitude"].min()), float(ev["latitude"].min()),
+                           float(ev["longitude"].max()), float(ev["latitude"].max())],
+            "period": [str(ev["date_start"].min()), str(ev["date_start"].max())]}
 
 
 def write_kml(hot: pd.DataFrame, path: Path) -> None:
@@ -69,11 +79,14 @@ def run(cfg: Config) -> Path:
                                         "Imprecise locations (country or region centroids) can create artificial hot spots."]
         m.results = result
         m.git_commit = provenance.git_commit(cfg.engine("git").get("executable"), REPO_DIR)
-        m.write(run_.folder)
         (run_.folder / "REPORT.md").write_text(
             f"# EXP003 spatial hot spots — {run_.run_id}\n\n**Status:** {m.status}\n\n```json\n"
             f"{json.dumps(result, indent=2)}\n```\n\nOpen `hot_spots.kml` in Google Earth Pro, or "
             "`hotspots.gdb` in ArcGIS Pro / QGIS.\n", encoding="utf-8")
+        evidence.finalise(cfg, run_, m, [snap.folder / "events-recent.json", snap.folder / "meta.json"],
+                          ("medium", "Standard Gi* method with FDR correction on validated coordinates; results are "
+                                     "sensitive to automatic hexagon size and imprecise event locations."),
+                          events_scope(ev))
         run_.step("finish", "ok")
     except Exception as exc:
         run_.fail("exp003", exc)

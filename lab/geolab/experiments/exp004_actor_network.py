@@ -12,8 +12,9 @@ from pathlib import Path
 
 import networkx as nx
 
-from .. import provenance
+from .. import evidence, provenance
 from ..config import REPO_DIR, Config
+from .exp003_spatial_hotspots import events_scope
 from ..engines.base import EngineUnavailable
 from ..engines.gephi import actor_graph, write_gexf
 from ..engines.neo4j_http import Neo4jHTTP
@@ -77,11 +78,14 @@ def run(cfg: Config) -> Path:
                                         "Co-occurrence in violence is not alliance or command structure."]
         m.results = result
         m.git_commit = provenance.git_commit(cfg.engine("git").get("executable"), REPO_DIR)
-        m.write(run_.folder)
         (run_.folder / "REPORT.md").write_text(
             f"# EXP004 actor network — {run_.run_id}\n\n**Status:** {m.status}\n\n```json\n"
             f"{json.dumps(result, indent=2)}\n```\n\nOpen `actor_network.gexf` in Gephi (File > Open).\n",
             encoding="utf-8")
+        evidence.finalise(cfg, run_, m, [snap.folder / "events-recent.json", snap.folder / "meta.json"],
+                          ("low", "Descriptive co-occurrence network from a few months of events; actor names are "
+                                  "not harmonised and edges do not measure alliance or command."),
+                          events_scope(ev))
         run_.step("finish", "ok")
     except Exception as exc:
         run_.fail("exp004", exc)

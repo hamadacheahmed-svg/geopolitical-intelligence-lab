@@ -15,8 +15,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .. import provenance, scoring
+from .. import evidence, provenance, scoring
 from ..config import REPO_DIR, Config
+from .exp001_cross_engine_logit import scope_from_panel
 from ..panel import FEATURES, TARGET, build_panel
 from ..runlog import Run
 from ..sources.snapshot import Snapshot
@@ -201,9 +202,19 @@ def run(cfg: Config, use_supabase: bool = True) -> Path:
         ]
         m.results = results
         m.git_commit = provenance.git_commit(cfg.engine("git").get("executable"), REPO_DIR)
-        m.write(run_.folder)
         (run_.folder / "results.json").write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
         _report(run_.folder, m, wide)
+        if live is not None:
+            live.to_csv(run_.folder / "supabase_ew_forecasts.csv", index=False)  # the exact rows read, kept as evidence
+        inputs = [cfg.snapshot_dir / f for f in ("meta.json", "forecasts.json", "history.json", "evaluation.json")]
+        inputs += sorted((cfg.snapshot_dir / "archive").glob("forecasts-*.csv"))
+        if (cfg.snapshot_dir / "backtest-90d.csv").exists():
+            inputs.append(cfg.snapshot_dir / "backtest-90d.csv")
+        evidence.finalise(cfg, run_, m, inputs,
+                          ("medium", "Benchmarks are recomputed independently and cross-checked in R, but V2's "
+                                     "own backtest rows are not available, so lab-vs-V2 gaps are approximate; "
+                                     "no live forecast is resolved yet."),
+                          scope_from_panel(panel))
         run_.step("finish", "ok")
     except Exception as exc:
         run_.fail("exp002", exc)

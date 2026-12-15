@@ -73,13 +73,19 @@ class Manifest:
     collection_date: str = ""
     processing: str = ""
     software: dict = field(default_factory=dict)
-    geographic_scope: str = ""
+    geographic_scope: str | dict = ""
     assumptions: list[str] = field(default_factory=list)
     confidence_and_limitations: list[str] = field(default_factory=list)
     status: str = "experimental"
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))
     git_commit: str | None = None
     results: dict = field(default_factory=dict)
+    # Phase 3 (schema version 2): filled in by evidence.finalise()
+    schema_version: str = "1"
+    confidence: dict = field(default_factory=dict)
+    upstream_sources: list[dict] = field(default_factory=list)
+    inputs_archive: list[dict] = field(default_factory=list)
+    outputs: list[dict] = field(default_factory=list)
 
     def missing_fields(self) -> list[str]:
         d = asdict(self)

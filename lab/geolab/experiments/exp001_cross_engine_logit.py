@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .. import provenance
+from .. import evidence, provenance
 from ..config import LAB_DIR, REPO_DIR, Config
 from ..datasets import freeze
 from ..engines.base import EngineError, EngineUnavailable
@@ -31,6 +31,14 @@ MODEL_VERSION = "lab-logit-xeng-0.1.0"
 TOLERANCE_COEF = 1e-4
 TOLERANCE_SE = 1e-3
 SCRIPTS = LAB_DIR / "scripts"
+
+
+def scope_from_panel(panel: pd.DataFrame) -> dict:
+    iso = sorted(panel["iso3"].unique())
+    return {"description": f"{len(iso)} countries (V2 forecast universe), country-months "
+                           f"{panel['month'].min()} to {panel['month'].max()}",
+            "unit": "country-month", "iso3_count": len(iso), "iso3": iso,
+            "period": [panel["month"].min(), panel["month"].max()]}
 
 
 def fit_python(panel: pd.DataFrame) -> pd.DataFrame:
@@ -158,7 +166,7 @@ def run(cfg: Config, engines: list[str] | None = None) -> Path:
         }
         manifest.status = "validated" if all_agree else "experimental"
         meta = snap.meta()
-        manifest.sources = [snap.source_record("history.json"), snap.source_record("meta.json")]
+        manifest.sources = [snap.source_record(f) for f in ("history.json", "forecasts.json", "meta.json")]
         manifest.collection_date = f"V2 snapshot generated {meta.get('generated_at')} (data cutoff {meta.get('data_cutoff')})"
         manifest.processing = (f"Country-month panel from UCDP GED counts in history.json; features {FEATURES}; "
                                f"target {TARGET_LABEL}. Pooled logistic regression by maximum likelihood, "
@@ -177,8 +185,14 @@ def run(cfg: Config, engines: list[str] | None = None) -> Path:
             "Recent months rely partly on provisional UCDP Candidate data.",
         ]
         manifest.git_commit = provenance.git_commit(cfg.engine("git").get("executable"), REPO_DIR)
-        manifest.write(run_.folder)
         _report(run_.folder, manifest, table)
+        confidence = (("high", f"{len(compared) + 1} independent implementations agree within "
+                               f"{manifest.results['max_abs_diff_estimate']:.1e} on identical frozen data.")
+                      if all_agree else
+                      ("low", "Engines disagree or fewer than three engines ran; numerical validity is not established."))
+        evidence.finalise(cfg, run_, manifest,
+                          [snap.folder / f for f in ("history.json", "forecasts.json", "meta.json")],
+                          confidence, scope_from_panel(panel))
         run_.step("finish", "ok", status=manifest.status)
     except Exception as exc:
         run_.fail("exp001", exc)
