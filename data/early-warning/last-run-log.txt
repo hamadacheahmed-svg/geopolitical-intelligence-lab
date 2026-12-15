@@ -1,9 +1,9 @@
-Run d7ce66c4-2c80-4ef2-9f69-4ab76c46dad2 on 2026-12-14; model ew-cm-sb-1.0.0
+Run c0677605-2a07-4925-9dbf-821c5c8f25af on 2026-12-15; model ew-cm-sb-1.0.0
 [worldbank-countries] success valid=217 rejected=0 dupes=0 
 [ucdp-ged] success valid=435863 rejected=0 dupes=139 
 [worldbank-wdi] success valid=25275 rejected=6076 dupes=0 
 [vdem] success valid=57722 rejected=9553 dupes=0 
-[gdelt-events] partial valid=1261111 rejected=54919 dupes=0 1 of 14 daily files unavailable. 
+[gdelt-events] success valid=1325539 rejected=58541 dupes=0 
 [acled] needs_credentials valid=0 rejected=0 dupes=0 ACLED needs your myACLED e-mail and password as GitHub secrets (see docs/v2/INSTALLATION.md). Not supplied.
 [views] success valid=6840 rejected=0 dupes=0 
 Data cutoff: 2026-10-31
@@ -55,8 +55,9 @@ Validating 180-day horizon
   h=180d test 2024: climatology 0.1435, history 0.0279, logit 0.0234, xgb 0.0227
   h=180d test 2025: climatology 0.1632, history 0.0555, logit 0.0470, xgb 0.0462
   h=180d test 2026: climatology 0.1898, history 0.0748, logit 0.0651, xgb 0.0640
-[gdelt-news] partial valid=10 rejected=0 dupes=0 News requests failed for AFG, ETH, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). 
-[supabase-publish] skipped valid=0 rejected=0 dupes=0 The database keys are not set in GitHub secrets: wrote the public snapshot only.
+[gdelt-news] partial valid=9 rejected=0 dupes=0 News requests failed for AFG, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). 
+[supabase-publish] failed valid=0 rejected=0 dupes=0 RuntimeError: Supabase upsert into ew_sources failed (HTTP 403): {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, INSERT, UPDATE ON public.ew_sources TO service_role;","message":"permission denied for table ew_sources"}
+Could not store the run log: Supabase upsert into ew_ingestion_runs failed (HTTP 403): {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, INSERT, UPDATE ON public.ew_ingestion_runs TO service_role;","message":"permission denied for table ew_ingestion_runs"}
 [
  {
   "source_id": "worldbank-countries",
@@ -84,9 +85,9 @@ Validating 180-day horizon
  },
  {
   "source_id": "gdelt-events",
-  "status": "partial",
-  "rows_valid": 1261111,
-  "message": "1 of 14 daily files unavailable. "
+  "status": "success",
+  "rows_valid": 1325539,
+  "message": ""
  },
  {
   "source_id": "acled",
@@ -103,13 +104,13 @@ Validating 180-day horizon
  {
   "source_id": "gdelt-news",
   "status": "partial",
-  "rows_valid": 10,
-  "message": "News requests failed for AFG, ETH, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). "
+  "rows_valid": 9,
+  "message": "News requests failed for AFG, COD, MMR, IRN, NGA, YEM, SYR, MLI, SOM, BFA, UKR, NER (rate limit or service error). "
  },
  {
   "source_id": "supabase-publish",
-  "status": "skipped",
+  "status": "failed",
   "rows_valid": 0,
-  "message": "The database keys are not set in GitHub secrets: wrote the public snapshot only."
+  "message": "RuntimeError: Supabase upsert into ew_sources failed (HTTP 403): {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT, UPDATE ON public.ew_sources TO service_role;\",\"message\":\"permission denied for table ew_sources\"}\nTraceback (most recent call last):\n  File \"/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/pipeline/ewlab/runlog.py\", line 53, in source\n    yield rec\n  File \"/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/pipeline/ewlab/cli.py\", line 118, in run\n    n += store.upsert(\"ew_sources\", catalog.SOURCES)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/pipeline/ewlab/store.py\", line 90, in upsert\n    raise RuntimeError(f\"Supabase upsert into {table} failed (HTTP {r.status_code}): {r.text[:300]}\")\nRuntimeError: Supabase upsert into ew_sources failed (HTTP 403): {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT, UPDATE ON public.ew_sources TO service_role;\",\"message\":\"permission denied for table ew_sources\"}\n"
  }
 ]
