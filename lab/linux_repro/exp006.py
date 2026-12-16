@@ -472,13 +472,25 @@ def main():
     if sklearn.__version__ != SKLEARN_PIN or "alpha" not in inspect.signature(LogisticRegression).parameters:
         stop(f"scikit-learn {sklearn.__version__} is not the pinned {SKLEARN_PIN}: unpenalised-logit API unverified")
     # 2. Gate A (P5.1): UCDP, auxiliary inputs, forecasts.json/meta.json (run_repro), plus backtest-90d.csv
-    rr.verify_inputs()
+    # run_repro keeps its own detailed diagnostic report (unchanged); the main report records the outcome
+    detail = str(rr.OUT / "report.json")
+    try:
+        rr.verify_inputs()          # on failure run_repro writes its report, then calls sys.exit(1)
+    except SystemExit:
+        reason = rr.report.get("stop_reason", "unknown")
+        R["gate_A"] = {"result": "FAIL", "failure_reason": reason, "failed_in": "run_repro.verify_inputs",
+                       "diagnostic_report": detail, "inputs": rr.report.get("input_checks")}
+        stop(f"Gate A failed: {reason} (details: {detail})")
     bt_path = rr.REPO / "data/early-warning/backtest-90d.csv"
     got = hashlib.sha256(bt_path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-    R["gate_A"] = {"inputs": rr.report.get("input_checks"), "backtest_90d_sha256": got, "result": "PASS"}
+    R["gate_A"] = {"result": "PASS", "failure_reason": None, "diagnostic_report": detail,
+                   "inputs": rr.report.get("input_checks"),
+                   "backtest_90d_sha256": {"expected": BACKTEST_SHA, "got": got, "ok": got == BACKTEST_SHA}}
     if got != BACKTEST_SHA:
-        R["gate_A"]["result"] = "FAIL"
-        stop("Gate A: backtest-90d.csv checksum mismatch")
+        R["gate_A"].update({"result": "FAIL", "failure_reason": "backtest-90d.csv checksum mismatch",
+                            "failed_in": "exp006 backtest checksum"})
+        stop("Gate A failed: backtest-90d.csv checksum mismatch")
+    save()
     # 3. panel, 4. Gate B (P5.2, unchanged)
     P = rr.build_panel()
     pubj = json.loads((rr.REPO / "data/early-warning/forecasts.json").read_text(encoding="utf-8"))
