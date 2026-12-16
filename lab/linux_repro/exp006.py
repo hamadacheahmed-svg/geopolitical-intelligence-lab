@@ -15,6 +15,7 @@ import json
 import math
 import sys
 import time
+import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -287,132 +288,235 @@ def pct(a, q):
     return float(np.percentile(a, q)) if len(a) else np.nan
 
 
+# Decision rules exactly as in P3.2, P3.4, P3.5. If no replicate gives a finite value the bounds are NaN;
+# the verdict then says so instead of defaulting to "INCONCLUSIVE" (no rule is changed where it is defined).
+NO_FINITE = "NOT ESTIMABLE (no finite bootstrap replicate)"
+
+
 def verdict_e1(lo, hi):
+    if not (np.isfinite(lo) and np.isfinite(hi)):
+        return NO_FINITE
     return "SUPPORTED" if hi < 0 else ("CONTRADICTED" if lo > 0 else "INCONCLUSIVE")
 
 
 def verdict_e3(L5, U95):
+    if not (np.isfinite(L5) and np.isfinite(U95)):
+        return NO_FINITE
     return "SUPPORT" if U95 < 0.05 else ("EVIDENCE AGAINST" if L5 > 0.05 else "INCONCLUSIVE")
 
 
 def verdict_e4(lo, hi):
+    if not (np.isfinite(lo) and np.isfinite(hi)):
+        return NO_FINITE
     return "SUPPORTED" if hi < 1 else ("CONTRADICTED" if lo > 1 else "INCONCLUSIVE")
 
 
-def sufficient(sub: pd.DataFrame, ep_col: str) -> tuple[bool, int, int]:
-    eps = int(sub[ep_col].nunique())
-    ctry = int(sub.loc[sub["y"] == 1, "iso3"].nunique())
+def sufficient(y: np.ndarray, iso: np.ndarray, ep: np.ndarray) -> tuple[bool, int, int]:
+    """P1.4 / D4 sufficiency rule on one group's rows: >= 20 episodes and >= 15 countries with a positive.
+    `ep` holds the episode ids of the SAME sample's rows (see sample_episodes)."""
+    eps = int(pd.Series(ep).dropna().nunique())
+    ctry = int(pd.Series(iso[y == 1]).nunique())
     return (eps >= 20 and ctry >= 15), eps, ctry
 
 
-def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, pcol="p_xgb", b1col="r_b1",
-            b2col="r_b2", e1=True, extra_refs=("r_b3", "r_b4", "p_climatology")) -> dict:
-    """Primary-style analysis of one sample (P3.2-P3.5), with bootstrap intervals."""
+def sample_episodes(D: pd.DataFrame, mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """P1.3 applied to ONE sample's own rows: episodes (and their first months) are formed only from
+    the rows inside `mask`. For Primary, S1, S2 and X1 this gives the same episodes as the full backtest
+    (they drop only trailing months or whole countries); for R1, which starts in 2020-01, an episode
+    already running in December 2019 starts, within R1, at its first R1 month. Returns
+    (episode id per row of D, NaN outside the sample or for y = 0; first-month flag per row of D)."""
+    pos = np.flatnonzero(mask)
+    sub = D.iloc[pos][["iso3", "month", "y", "band_inf"]].reset_index(drop=True)
+    ep = episode_ids(sub, "band_inf").values.astype(float)
+    srt = sub.assign(ep=ep).sort_values(["iso3", "month"])
+    first_sub = np.zeros(len(sub), dtype=bool)
+    first_sub[srt.dropna(subset=["ep"]).groupby("ep").head(1).index.values] = True
+    ep_full = np.full(len(D), np.nan)
+    ep_full[pos] = ep
+    first = np.zeros(len(D), dtype=bool)
+    first[pos] = first_sub
+    return ep_full, first
+
+
+# Statistics reported per band, by analysis scope.
+#  "full": every P2.2 / P2.3 metric and paired difference (Primary, S1, S2, X1).
+#  "R1": P4.2 asks for E1 theta and E3 BSS (24-239, 240) only.
+#  "R2": P4.2 asks for E1 theta, E3 and AP lift only.
+# Episode recall, alert share/burden, calibration, CITL and DM are deliberately NOT computed for R1/R2,
+# so that no full-sample episode metric can be read as an R1/R2 robustness result.
+SCOPES = {"full": None, "R1": ("bss_vs_b2",), "R2": ("prevalence", "ap_xgb", "ap_lift", "bss_vs_b2")}
+REFS_90 = {"b1": "r_b1", "b2": "r_b2", "b3": "r_b3", "b4": "r_b4", "climatology": "p_climatology"}
+
+
+def band_stats(y, p, refs: dict, mcode, first, scope: str = "full") -> dict:
+    """Every statistic of one group (P2.2, P2.3). The SAME function produces the point estimate (the
+    group's rows) and every bootstrap replicate (the resampled rows), so P3.6 item 4 ('recomputed in
+    every replicate: every metric, every paired difference ... and the episode lists') holds by
+    construction and the definitions cannot drift apart. A statistic that is undefined on the given rows
+    is NaN (never dropped silently); the caller counts NaNs per statistic.
+
+    Definitions (unchanged from the protocol):
+      AP = sklearn average_precision_score; undefined (NaN) without a positive and a negative row (P3.6.5).
+      AP lift = AP / prevalence.  Paired AP difference = AP(XGB) - AP(reference), same rows.
+      BSS(ref) = 1 - sum (p-y)^2 / sum (r-y)^2 on pooled rows; NaN if the denominator is 0.
+      Calibration slope b / intercept a: unpenalised logit of y on logit(p); CITL intercept: a with b = 1
+      (offset); CITL ratio = mean(p) / mean(y). Undefined if the rows are all 0 or all 1.
+      Episode recall (top 10%) = caught first months / episodes; alert share = flagged rows / rows;
+      alert burden = flagged rows / caught episodes. Thresholds per calendar month, within these rows."""
+    keep = SCOPES[scope]
+    want = (lambda k: True) if keep is None else (lambda k: k in keep)
+    n = len(y)
+    pos = float(y.sum()) if n else 0.0
+    pi = float(y.mean()) if n else np.nan
+    s = {}
+    if want("prevalence"):
+        s["prevalence"] = pi
+    a_x = ap(y, p) if (want("ap_xgb") or want("ap_lift") or keep is None) else np.nan
+    if want("ap_xgb"):
+        s["ap_xgb"] = a_x
+    if want("ap_lift"):
+        s["ap_lift"] = a_x / pi if pos > 0 else np.nan
+    for k, r in refs.items():
+        if want(f"ap_diff_vs_{k}"):               # P2.2: paired AP difference against EVERY baseline
+            a_r = ap(y, r)
+            s[f"ap_{k}"] = a_r
+            s[f"ap_diff_vs_{k}"] = a_x - a_r
+        if want(f"bss_vs_{k}"):                   # P2.2: BSS against EVERY reference
+            s[f"bss_vs_{k}"] = bss(y, p, r)
+    if keep is None:
+        s.update(calib(y, p))                     # P2.3: slope, intercept, CITL intercept
+        s["citl_ratio"] = float(p.mean() / pi) if pos > 0 else np.nan
+        if n:
+            fl, _ = top10_flags(mcode, p)         # thresholds recalculated on THESE rows (P2.3, P3.6.4)
+            s["alert_share"] = float(fl.mean())
+            s["episode_recall_top10"], s["alert_burden"] = recall_burden(fl, first)
+        else:
+            s["alert_share"] = s["episode_recall_top10"] = s["alert_burden"] = np.nan
+    return {k: float(v) for k, v in s.items()}
+
+
+AP_KEYS = ("ap_xgb", "ap_lift", "ap_b1", "ap_b2", "ap_b3", "ap_b4", "ap_climatology",
+           "ap_diff_vs_b1", "ap_diff_vs_b2", "ap_diff_vs_b3", "ap_diff_vs_b4", "ap_diff_vs_climatology")
+
+
+def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, pcol="p_xgb", refs: dict = REFS_90,
+            e1=True, scope: str = "full") -> dict:
+    """Analysis of one sample (P3.2-P3.5) with country-cluster bootstrap intervals (P3.6) for every
+    statistic band_stats returns in this scope. The bootstrap is specific to the sample: its own
+    countries, its own rows and its own episodes."""
     boot = Boot(D, mask)
-    y_all, p_all, b1_all, b2_all = (D[c].values.astype(float) for c in ("y", pcol, b1col, b2col))
-    m_all, inf_all = D["m"].values, D["band_inf"].values
-    mcode, first_any = D["mcode"].values, D["first_of_ep"].values
-    out = {"sample": name, "rows": int(mask.sum()), "countries": int(D.loc[mask, "iso3"].nunique()),
-           "positives": int(y_all[mask].sum())}
+    y_all, p_all = D["y"].values.astype(float), D[pcol].values.astype(float)
+    ref_all = {k: D[c].values.astype(float) for k, c in refs.items()}
+    b2_all = ref_all["b2"]
+    m_all, inf_all, iso_all = D["m"].values, D["band_inf"].values, D["iso3"].values
+    mcode = D["mcode"].values
+    ep_s, first_s = sample_episodes(D, mask)      # episodes formed within THIS sample's rows
+    out = {"sample": name, "scope": scope, "rows": int(mask.sum()), "countries": int(pd.Series(iso_all[mask]).nunique()),
+           "positives": int(y_all[mask].sum()), "episodes_formed_within_sample": True}
+    if scope != "full":
+        out["scope_note"] = (f"{name}: only the statistics protocol 4.2 specifies are computed "
+                             f"({', '.join(SCOPES[scope])} per band, plus E1 theta). Episode recall, alert "
+                             "share/burden, calibration and CITL are not computed for this design.")
     groups = {g: mask & (inf_all == g) for _, _, g in BANDS_INF}
+
+    def stats_on(ix):
+        return band_stats(y_all[ix], p_all[ix], {k: v[ix] for k, v in ref_all.items()}, mcode[ix], first_s[ix], scope)
+
     # Point estimates (P2.2, P2.3)
-    pts = {}
+    pts, keys = {}, {}
     for g, gm in groups.items():
-        y, p, r1, r2 = y_all[gm], p_all[gm], b1_all[gm], b2_all[gm]
-        suff, eps, ctry = sufficient(D[gm], "ep_inf")
-        pi = float(y.mean()) if len(y) else np.nan
-        e = {"rows": int(gm.sum()), "positives": int(y.sum()), "prevalence": pi, "episodes": eps,
-             "countries_with_positive": ctry, "sufficient": suff,
-             "ap_xgb": ap(y, p), "ap_b2": ap(y, r2), "bss_vs_b1": bss(y, p, r1), "bss_vs_b2": bss(y, p, r2),
-             "citl_ratio": float(p.mean() / y.mean()) if y.sum() else np.nan, **calib(y, p),
-             "dm_vs_b2": dm_test(y, p, r2, D.loc[gm, "iso3"].values) if len(y) else None}
-        e["ap_lift"] = e["ap_xgb"] / pi if pi else np.nan
-        e["ap_diff_vs_b2"] = e["ap_xgb"] - e["ap_b2"]
-        for rc in (b1col, *extra_refs):    # P2.2: paired AP difference against each baseline
-            if rc in D:
-                rv = D[rc].values[gm].astype(float)
-                e[f"bss_vs_{rc}"] = bss(y, p, rv)
-                e[f"ap_{rc}"] = ap(y, rv)
-                e[f"ap_diff_vs_{rc}"] = e["ap_xgb"] - e[f"ap_{rc}"]
-        if "p_climatology" in extra_refs:
-            e["climatology_note"] = "reported for continuity only; misspecified reference (protocol 2.1)"
-        # P2.3 episode recall / alert burden: thresholds from this band's scored rows, month by month
         gi0 = np.flatnonzero(gm)
-        fl, ties = top10_flags(mcode[gi0], p_all[gi0])
-        e["episode_recall_top10"], e["alert_burden"] = recall_burden(fl, first_any[gi0])
-        e["alerts"] = {"rows_flagged": int(fl.sum()), "actual_alert_share": float(fl.mean()) if len(fl) else np.nan,
-                       "rows_tied_at_threshold": ties, "band_months": int(len(np.unique(mcode[gi0]))),
-                       "nominal_share": 0.10}
+        suff, eps, ctry = sufficient(y_all[gi0], iso_all[gi0], ep_s[gi0])
+        st0 = stats_on(gi0)
+        keys[g] = list(st0)                       # the statistics that get a bootstrap interval
+        e = {"rows": int(len(gi0)), "positives": int(y_all[gi0].sum()), "episodes": eps,
+             "countries_with_positive": ctry, "sufficient": suff, **st0}
+        if scope == "full":
+            e["dm_vs_b2"] = dm_test(y_all[gi0], p_all[gi0], b2_all[gi0], iso_all[gi0]) if len(gi0) else None
+            fl, ties = top10_flags(mcode[gi0], p_all[gi0]) if len(gi0) else (np.zeros(0, bool), 0)
+            e["alerts"] = {"rows_flagged": int(fl.sum()), "actual_alert_share": float(fl.mean()) if len(fl) else np.nan,
+                           "rows_tied_at_threshold": ties, "band_months": int(len(np.unique(mcode[gi0]))),
+                           "nominal_share": 0.10}
+        if "climatology" in refs and scope == "full":
+            e["climatology_note"] = "reported for continuity only; misspecified reference (protocol 2.1)"
         pts[g] = e
     out["bands"] = pts
-    out["dm_vs_b2_overall"] = dm_test(y_all[mask], p_all[mask], b2_all[mask], D["iso3"].values[mask])  # P2.4
+    if scope == "full":
+        out["dm_vs_b2_overall"] = dm_test(y_all[mask], p_all[mask], b2_all[mask], iso_all[mask])  # P2.4
     # E1 (P3.2): rows with 0 <= m <= 239
     curve = mask & (m_all <= 239)
     d_all = (b2_all - y_all) ** 2 - (p_all - y_all) ** 2
     X_all = rcs_basis(np.log1p(np.minimum(m_all, 239).astype(float)))
     if e1:
         th = theta(X_all[curve], d_all[curve])
-        out["E1"] = {"theta": th, "delta_6_to_120": th * (X_HI - X_LO), "rows": int(curve.sum())}
-    # Bootstrap (P3.6): same replicates for every statistic
-    bs = {g: {k: [] for k in ("ap_lift", "ap_diff_vs_b2", "bss_vs_b1", "bss_vs_b2", "citl_ratio", "recall",
-                              "alert_share")}
-          for g in groups}
-    th_bs, degenerate, bss_den0 = [], {g: 0 for g in groups}, {g: 0 for g in groups}
-    e1_rank_deficient = 0
+        out["E1"] = {"theta": th, "rows": int(curve.sum()),
+                     # P3.2: Delta = f(ln 121) - f(ln 7) = ln(121/7) x theta. Reported as the protocol
+                     # specifies: a point estimate only, with no interval, test or verdict of its own.
+                     "delta_6_to_120": th * (X_HI - X_LO), "delta_multiplier_ln_121_over_7": X_HI - X_LO,
+                     "delta_note": "point estimate only (protocol 3.2); the E1 decision rule uses theta's interval"}
+    # Bootstrap (P3.6): the same replicates for every statistic of this sample
+    bs = {g: {k: [] for k in keys[g]} for g in groups}
+    th_bs, rank_def = [], []
+    degenerate = {g: 0 for g in groups}       # P3.6.5: no positive (or no row) in the group
+    all_positive = {g: 0 for g in groups}     # recorded for transparency: AP is also undefined then
     for b in range(B):
         idx = boot.replicate(b)
         if e1:
             ci = idx[curve[idx]]
             if np.linalg.matrix_rank(X_all[ci]) < X_all.shape[1]:
-                e1_rank_deficient += 1   # recorded only; the estimate itself is not altered
+                rank_def.append(b)          # recorded only; theta is computed exactly as specified
             th_bs.append(theta(X_all[ci], d_all[ci]))
         for g, gm in groups.items():
             gi = idx[gm[idx]]
-            if len(gi) == 0:
+            if len(gi) == 0 or y_all[gi].sum() == 0:
                 degenerate[g] += 1
-                continue
-            y, p, r1, r2 = y_all[gi], p_all[gi], b1_all[gi], b2_all[gi]
-            if y.sum() == 0:
-                degenerate[g] += 1
-            else:
-                a_x, a_2 = ap(y, p), ap(y, r2)
-                bs[g]["ap_lift"].append(a_x / y.mean())
-                bs[g]["ap_diff_vs_b2"].append(a_x - a_2)
-                bs[g]["citl_ratio"].append(p.mean() / y.mean())
-                # thresholds RECALCULATED in this replicate, per month, within this band (forecasts fixed)
-                fl, _ = top10_flags(mcode[gi], p)
-                bs[g]["recall"].append(recall_burden(fl, first_any[gi])[0])
-                bs[g]["alert_share"].append(float(fl.mean()))
-            v1, v2 = bss(y, p, r1), bss(y, p, r2)
-            bs[g]["bss_vs_b1"].append(v1)
-            bs[g]["bss_vs_b2"].append(v2)
-            if not np.isfinite(v2):
-                bss_den0[g] += 1   # P3.4: replicate dropped (denominator 0), counted and reported
+            elif y_all[gi].sum() == len(gi):
+                all_positive[g] += 1
+            st = stats_on(gi) if len(gi) else {}
+            for k in keys[g]:
+                bs[g][k].append(st.get(k, np.nan))   # NaN kept, so every replicate is accounted for
     if e1:
-        lo, hi = pct(th_bs, 2.5), pct(th_bs, 97.5)
-        out["E1"].update({"ci95": [lo, hi], "verdict": verdict_e1(lo, hi), "replicates": len(th_bs),
-                          "replicates_non_finite": int(np.sum(~np.isfinite(th_bs))),
-                          "replicates_rank_deficient_design": e1_rank_deficient})
+        th_arr = np.asarray(th_bs, dtype=float)
+        fin = np.isfinite(th_arr)
+        lo, hi = pct(th_arr, 2.5), pct(th_arr, 97.5)
+        out["E1"].update({
+            "ci95": [lo, hi], "verdict": verdict_e1(lo, hi), "replicates": B,
+            "replicates_used_in_interval": int(fin.sum()),
+            "replicates_non_finite": int((~fin).sum()),
+            "non_finite_replicate_indices": np.flatnonzero(~fin).tolist(),
+            "replicates_rank_deficient_design": len(rank_def),
+            "rank_deficient_replicate_indices": rank_def,
+            "rank_deficient_replicates_with_finite_theta": int(fin[rank_def].sum()) if rank_def else 0,
+            "handling": ("percentiles use every replicate with a finite theta (non-finite ones are excluded "
+                         "and counted above). Rank-deficient replicates are not excluded, because the protocol "
+                         "specifies no exclusion; numpy lstsq returns its minimum-norm solution for them. "
+                         "They are listed so that their influence can be judged.")})
     for g in groups:
         e = pts[g]
+        e["bootstrap_replicates"] = B
         e["degenerate_replicates"] = degenerate[g]
-        e["bss_vs_b2_replicates_dropped_den0"] = bss_den0[g]
-        e["ap_interval_unreliable"] = degenerate[g] > 0.05 * B
+        e["all_positive_replicates"] = all_positive[g]
+        e["ap_interval_unreliable"] = degenerate[g] > 0.05 * B          # P3.6.5 threshold, unchanged
+        e["ap_interval_unreliable_applies_to"] = [k for k in AP_KEYS if k in bs[g]]
         for k, v in bs[g].items():
+            v = np.asarray(v, dtype=float)
             e[f"{k}_ci95"] = [pct(v, 2.5), pct(v, 97.5)]
-            # every replicate is accounted for: B = used + recorded-but-invalid (NaN) + skipped (degenerate)
-            e[f"{k}_replicates_used"] = int(np.sum(np.isfinite(v)))
-            e[f"{k}_replicates_invalid_nan"] = int(np.sum(~np.isfinite(v)))
-        v = bs[g]["bss_vs_b2"]
-        e["bss_vs_b2_L5"], e["bss_vs_b2_U95"] = pct(v, 5), pct(v, 95)
-        if g in ("24-239", "240"):   # E3 (P3.4)
-            e["E3"] = verdict_e3(e["bss_vs_b2_L5"], e["bss_vs_b2_U95"]) if e["sufficient"] else "INSUFFICIENT FOR INFERENCE"
-        if g in ("12-23", "24-239", "240"):  # E4 (P3.5)
+            # every replicate is accounted for: B = used + invalid (statistic undefined: NaN)
+            e[f"{k}_replicates_used"] = int(np.isfinite(v).sum())
+            e[f"{k}_replicates_invalid_nan"] = int((~np.isfinite(v)).sum())
+        if "bss_vs_b2" in bs[g]:
+            v = np.asarray(bs[g]["bss_vs_b2"], dtype=float)
+            e["bss_vs_b2_L5"], e["bss_vs_b2_U95"] = pct(v, 5), pct(v, 95)
+            e["bss_vs_b2_replicates_dropped_den0"] = int((~np.isfinite(v)).sum())   # P3.4
+            if g in ("24-239", "240"):   # E3 (P3.4)
+                e["E3"] = verdict_e3(e["bss_vs_b2_L5"], e["bss_vs_b2_U95"]) if e["sufficient"] else "INSUFFICIENT FOR INFERENCE"
+        if scope == "full" and g in ("12-23", "24-239", "240"):  # E4 (P3.5)
             lo, hi = e["citl_ratio_ci95"]
             e["E4"] = verdict_e4(lo, hi) if e["sufficient"] else "INSUFFICIENT FOR INFERENCE"
-    # E2 (P3.3): consistency check on point estimates
-    L = {g: pts[g]["ap_lift"] for g in groups}
-    out["E2_consistent"] = bool(min(L["6-11"], L["12-23"]) > max(L["24-239"], L["240"]))
+    if scope == "full":
+        # E2 (P3.3): consistency check on point estimates
+        L = {g: pts[g]["ap_lift"] for g in groups}
+        out["E2_consistent"] = bool(min(L["6-11"], L["12-23"]) > max(L["24-239"], L["240"]))
     return out
 
 
@@ -452,13 +556,52 @@ def check_counts(D: pd.DataFrame, mask: np.ndarray):
     """P5.4 validation: the primary sample must match protocol section 1.4 exactly."""
     got = {"rows": int(mask.sum()), "countries": int(D.loc[mask, "iso3"].nunique()),
            "positives": int(D.loc[mask, "y"].sum()), "bands": {}}
+    ep_s, _ = sample_episodes(D, mask)            # the episodes analyse() uses for this sample
     for _, _, g in BANDS_INF:
         gm = mask & (D["band_inf"].values == g)
-        got["bands"][g] = (int(gm.sum()), int(D.loc[gm, "y"].sum()), int(D.loc[gm, "ep_inf"].nunique()),
+        got["bands"][g] = (int(gm.sum()), int(D.loc[gm, "y"].sum()), int(pd.Series(ep_s[gm]).dropna().nunique()),
                            int(D.loc[gm & (D["y"].values == 1), "iso3"].nunique()))
     R["primary_counts"] = got
     if got != EXPECTED_PRIMARY:
         stop(f"primary-sample counts differ from protocol 1.4: {got}")
+
+
+# ---------------------------------------------------------------- Gate B key checks (P5.2)
+GATE_B_COUNTRIES, GATE_B_HORIZONS = 217, ("30", "90", "180")   # P5.2: 217 countries x 3 horizons = 651
+GATE_C_ROWS = 37975                                             # P5.3: published backtest-90d.csv rows
+
+
+def gate_b_inputs(P: pd.DataFrame, pubj: dict) -> dict:
+    """Before Gate B compares anything: the panel's (iso3, month) keys are unique, and the published
+    forecasts.json lists each country exactly once, with a finite p for every horizon."""
+    iso = [c.get("iso3") for c in pubj["countries"]]
+    dup = sorted({c for c in iso if iso.count(c) > 1})
+    bad = [(c.get("iso3"), h) for c in pubj["countries"] for h in GATE_B_HORIZONS
+           if not (isinstance(c.get("forecasts", {}).get(h, {}).get("p"), (int, float))
+                   and math.isfinite(c["forecasts"][h]["p"]))]
+    chk = {"panel_duplicate_country_month_keys": int(P.duplicated(["iso3", "month"]).sum()),
+           "published_country_entries": len(iso), "published_unique_countries": len(set(iso)),
+           "published_duplicate_countries": dup, "published_missing_or_non_finite": bad,
+           "expected_countries": GATE_B_COUNTRIES}
+    chk["ok"] = (chk["panel_duplicate_country_month_keys"] == 0 and not dup and not bad
+                 and len(iso) == GATE_B_COUNTRIES and len(set(iso)) == GATE_B_COUNTRIES)
+    return chk
+
+
+def gate_b_match(lab: pd.DataFrame, pub: pd.DataFrame) -> dict:
+    """P5.2 exact country matching: the rebuilt forecasts cover exactly the published countries (none
+    missing, none extra, each once), so that all 651 values are compared and none can pass unseen."""
+    miss = sorted(set(pub.index) - set(lab.index))
+    extra = sorted(set(lab.index) - set(pub.index))
+    chk = {"rebuilt_countries": len(lab), "rebuilt_duplicate_countries": sorted(lab.index[lab.index.duplicated()].unique()),
+           "published_index_unique": bool(pub.index.is_unique), "missing_in_rebuild": miss, "extra_in_rebuild": extra,
+           "rebuilt_non_finite": int((~np.isfinite(lab[[30, 90, 180]].to_numpy(dtype=float))).sum()),
+           "published_non_finite": int((~np.isfinite(pub[[30, 90, 180]].to_numpy(dtype=float))).sum()),
+           "values_expected": GATE_B_COUNTRIES * len(GATE_B_HORIZONS)}
+    chk["ok"] = (not miss and not extra and not chk["rebuilt_duplicate_countries"] and chk["published_index_unique"]
+                 and chk["rebuilt_non_finite"] == 0 and chk["published_non_finite"] == 0
+                 and len(lab) == len(pub) == GATE_B_COUNTRIES)
+    return chk
 
 
 # ---------------------------------------------------------------- main sequence (P5.5)
@@ -471,31 +614,60 @@ def main():
     import sklearn
     if sklearn.__version__ != SKLEARN_PIN or "alpha" not in inspect.signature(LogisticRegression).parameters:
         stop(f"scikit-learn {sklearn.__version__} is not the pinned {SKLEARN_PIN}: unpenalised-logit API unverified")
+    if (B, SEED) != (2000, 20261216):              # P5.4 validation: seed and B as in P3.6
+        stop(f"bootstrap settings B={B}, seed={SEED} differ from protocol 3.6")
     # 2. Gate A (P5.1): UCDP, auxiliary inputs, forecasts.json/meta.json (run_repro), plus backtest-90d.csv
     # run_repro keeps its own detailed diagnostic report (unchanged); the main report records the outcome
     detail = str(rr.OUT / "report.json")
-    try:
-        rr.verify_inputs()          # on failure run_repro writes its report, then calls sys.exit(1)
-    except SystemExit:
-        reason = rr.report.get("stop_reason", "unknown")
-        R["gate_A"] = {"result": "FAIL", "failure_reason": reason, "failed_in": "run_repro.verify_inputs",
-                       "diagnostic_report": detail, "inputs": rr.report.get("input_checks")}
-        stop(f"Gate A failed: {reason} (details: {detail})")
     bt_path = rr.REPO / "data/early-warning/backtest-90d.csv"
-    got = hashlib.sha256(bt_path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    stage = "run_repro.verify_inputs"
+    try:
+        rr.verify_inputs()          # on a checksum/download failure run_repro writes its report, then sys.exit(1)
+        stage = "exp006 backtest-90d.csv checksum"
+        got = hashlib.sha256(bt_path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    except SystemExit as ex:        # an anticipated failure reported by run_repro.stop()
+        reason = rr.report.get("stop_reason", "unknown")
+        R["gate_A"] = {"result": "FAIL", "failure_reason": reason, "failed_in": stage, "exit_code": ex.code,
+                       "diagnostic_report": detail, "diagnostic_report_exists": Path(detail).exists(),
+                       "inputs": rr.report.get("input_checks")}
+        stop(f"Gate A failed: {reason} (details: {detail})")
+    except Exception as ex:         # anything unexpected: record the ORIGINAL error in full, then stop
+        tb = traceback.format_exc()
+        print(tb, file=sys.stderr, flush=True)
+        R["gate_A"] = {"result": "FAIL", "failure_reason": f"unexpected exception: {type(ex).__name__}: {ex}",
+                       "failed_in": stage, "exception_type": f"{type(ex).__module__}.{type(ex).__qualname__}",
+                       "exception_message": str(ex), "traceback": tb.splitlines(),
+                       "diagnostic_report": detail, "diagnostic_report_exists": Path(detail).exists(),
+                       "inputs": rr.report.get("input_checks")}
+        stop(f"Gate A failed with an unexpected {type(ex).__name__} in {stage}: {ex}")
     R["gate_A"] = {"result": "PASS", "failure_reason": None, "diagnostic_report": detail,
                    "inputs": rr.report.get("input_checks"),
                    "backtest_90d_sha256": {"expected": BACKTEST_SHA, "got": got, "ok": got == BACKTEST_SHA}}
     if got != BACKTEST_SHA:
         R["gate_A"].update({"result": "FAIL", "failure_reason": "backtest-90d.csv checksum mismatch",
-                            "failed_in": "exp006 backtest checksum"})
+                            "failed_in": "exp006 backtest-90d.csv checksum"})
         stop("Gate A failed: backtest-90d.csv checksum mismatch")
     save()
-    # 3. panel, 4. Gate B (P5.2, unchanged)
+    # 3. panel, 4. Gate B (P5.2): the original comparison (run_repro.gate, tolerance 0.01, inversion
+    #    set; unchanged) plus explicit key checks, all of which must pass
     P = rr.build_panel()
     pubj = json.loads((rr.REPO / "data/early-warning/forecasts.json").read_text(encoding="utf-8"))
-    pub = pd.DataFrame({int(h): {c["iso3"]: c["forecasts"][h]["p"] for c in pubj["countries"]} for h in ("30", "90", "180")})
-    R["gate_B"] = rr.gate(rr.forecasts(P, XGB_THREADS), pub)
+    keys_in = gate_b_inputs(P, pubj)
+    R["gate_B_key_checks"] = {"inputs": keys_in}
+    if not keys_in["ok"]:
+        R["gate_B"] = {"result": "FAIL", "failure_reason": "duplicate or incomplete keys before comparison"}
+        save()
+        stop("Gate B failed: duplicate or incomplete country keys (see gate_B_key_checks)")
+    pub = pd.DataFrame({int(h): {c["iso3"]: c["forecasts"][h]["p"] for c in pubj["countries"]} for h in GATE_B_HORIZONS})
+    lab = rr.forecasts(P, XGB_THREADS)
+    match = gate_b_match(lab, pub)
+    R["gate_B_key_checks"]["country_match"] = match
+    R["gate_B"] = rr.gate(lab, pub)
+    R["gate_B"]["original_gate_result"] = R["gate_B"]["result"]
+    if R["gate_B"]["values"] != match["values_expected"]:
+        match["ok"] = False
+    match["values_compared"] = R["gate_B"]["values"]
+    R["gate_B"]["result"] = "PASS" if (R["gate_B"]["original_gate_result"] == "PASS" and match["ok"]) else "FAIL"
     save()
     if R["gate_B"]["result"] != "PASS":
         stop("Gate B (point-forecast reproduction) failed")
@@ -507,12 +679,25 @@ def main():
     pb = pd.read_csv(bt_path)
     m_v2 = np.concatenate([P.loc[te, "sb_months_since"].values for _, _, te in model.folds(P, 90)])  # same row order as validate
     mine = V.rename(columns={"month": "month_s", "outcome": "y"}).assign(m=m_v2)
+    # Key checks BEFORE merging: each (country, month) must occur once on each side
+    gc = {"published_rows": len(pb), "published_rows_expected": GATE_C_ROWS, "rebuilt_rows": len(V),
+          "published_duplicate_keys": int(pb.duplicated(["iso3", "month"]).sum()),
+          "rebuilt_duplicate_keys": int(V.duplicated(["iso3", "month"]).sum())}
+    if gc["published_duplicate_keys"] or gc["rebuilt_duplicate_keys"]:
+        gc["result"] = "FAIL"
+        R["gate_C"] = gc
+        save()
+        pd.concat([pb[pb.duplicated(["iso3", "month"], keep=False)].assign(side="published"),
+                   V[V.duplicated(["iso3", "month"], keep=False)].assign(side="rebuilt")]
+                  ).to_csv(OUTDIR / "gate_C_duplicate_keys.csv", index=False)
+        stop("Gate C failed: duplicate (country, month) keys before merging")
     j = pb.merge(mine, left_on=["iso3", "month"], right_on=["iso3", "month_s"], how="outer",
-                 suffixes=("_pub", ""), indicator=True)
-    gc = {"published_rows": len(pb), "rebuilt_rows": len(V), "p_comparisons": 4 * len(pb),
-          "missing_in_rebuild": int((j["_merge"] == "left_only").sum()),
-          "extra_in_rebuild": int((j["_merge"] == "right_only").sum())}
+                 suffixes=("_pub", ""), indicator=True, validate="one_to_one")   # cardinality enforced
+    gc.update({"missing_in_rebuild": int((j["_merge"] == "left_only").sum()),
+               "extra_in_rebuild": int((j["_merge"] == "right_only").sum())})
     jb = j[j["_merge"] == "both"]
+    gc["merge_cardinality"] = {"validate": "one_to_one", "rows_after_merge": len(j), "rows_matched": len(jb),
+                               "ok": bool(len(jb) == len(pb) == len(V) == len(j))}
     gc["test_year_mismatch"] = int((jb["test_year_pub"] != jb["test_year"]).sum())
     # columns ending "_pub" are the published file; unsuffixed ones are the model.validate rebuild
     gc["outcome_mismatch"] = int((jb["outcome"] != jb["y"]).sum())
@@ -521,14 +706,26 @@ def main():
     gc["sb_events_last_12m_maxdiff"] = float((jb["sb_events_last_12m_pub"].astype(float)
                                               - jb["sb_events_last_12m"].astype(float)).abs().max())
     gc["m_consistency_mismatch"] = int(((jb["m"] >= 12) != onset).sum())   # internal check: m >= 12 <=> onset
+    n_cmp = 0
     for mname in ("climatology", "history", "logit", "xgb"):
-        diff = (jb[f"p_{mname}"] - jb[f"p_{mname}_pub"]).abs()
-        gc[f"p_{mname}"] = {"max_abs_diff": float(diff.max()), "mean_abs_diff": float(diff.mean()),
+        a = pd.to_numeric(jb[f"p_{mname}"], errors="coerce").to_numpy(dtype=float)
+        b = pd.to_numeric(jb[f"p_{mname}_pub"], errors="coerce").to_numpy(dtype=float)
+        fin = np.isfinite(a) & np.isfinite(b)          # a pair is "compared" only if both values exist
+        diff = np.abs(a[fin] - b[fin])
+        gc[f"p_{mname}"] = {"rows_compared": int(fin.sum()), "rows_not_comparable": int((~fin).sum()),
+                            "max_abs_diff": float(diff.max()) if len(diff) else np.nan,
+                            "mean_abs_diff": float(diff.mean()) if len(diff) else np.nan,
                             "outside_tol": int((diff > TOL).sum())}
-    ok = (gc["missing_in_rebuild"] == 0 and gc["extra_in_rebuild"] == 0 and gc["test_year_mismatch"] == 0
+        n_cmp += int(fin.sum())
+    gc["p_comparisons"] = n_cmp                        # rows actually compared, summed over the 4 models
+    gc["p_comparisons_expected"] = 4 * GATE_C_ROWS     # P5.3: 4 x 37,975 = 151,900
+    ok = (gc["published_rows"] == GATE_C_ROWS and gc["merge_cardinality"]["ok"]
+          and gc["missing_in_rebuild"] == 0 and gc["extra_in_rebuild"] == 0 and gc["test_year_mismatch"] == 0
           and gc["outcome_mismatch"] == 0 and gc["onset_subset_mismatch"] == 0
           and gc["sb_events_last_12m_maxdiff"] <= 1e-9 and gc["m_consistency_mismatch"] == 0
-          and all(gc[f"p_{m}"]["outside_tol"] == 0 for m in ("climatology", "history", "logit", "xgb")))
+          and gc["p_comparisons"] == gc["p_comparisons_expected"]
+          and all(gc[f"p_{m}"]["outside_tol"] == 0 and gc[f"p_{m}"]["rows_not_comparable"] == 0
+                  for m in ("climatology", "history", "logit", "xgb")))
     gc["result"] = "PASS" if ok else "FAIL"
     R["gate_C"] = gc
     save()
@@ -544,8 +741,11 @@ def main():
     R["b1_fallback_rows_90d"] = fb
     # the analysis forecasts must be the Gate C forecasts: same rows, same order, identical to 5 dp
     link = {"rows_equal": len(V) == len(D),
+            "analysis_duplicate_keys": int(D.duplicated(["iso3", "month"]).sum()),
+            "analysis_index_unique": bool(D.index.is_unique),     # sample masks and episodes rely on it
             "keys_equal": bool(len(V) == len(D) and (V["iso3"].values == D["iso3"].values).all()
                                and (V["month"].values == D["month"].astype(str).values).all())}
+    link["keys_equal"] = bool(link["keys_equal"] and link["analysis_duplicate_keys"] == 0 and link["analysis_index_unique"])
     if link["keys_equal"]:
         for mname in ("climatology", "history", "logit", "xgb"):
             link[f"p_{mname}_rows_differing_at_5dp"] = int((np.round(D[f"p_{mname}"].values, 5)
@@ -603,10 +803,14 @@ def main():
     D["r_b2_r1"] = clip(fit_b2(train).predict_proba(b2_design(D["m"].values))[:, 1])
     D["r_b3_r1"] = clip(fit_b3(train).predict_proba(test[ANNUAL])[:, 1])               # P4.2: B1-B4 once
     D["r_b4_r1"] = model.fit_predict("history", train, test, "y_90")
-    R["R1_single_split"] = analyse("R1", D, r1mask, pcol="p_xgb_r1", b1col="r_b1_r1", b2col="r_b2_r1",
-                                   extra_refs=("r_b3_r1", "r_b4_r1"))
-    r2mask = primary & ((D["y"].values == 0) | D["first_of_ep"].values)
-    R["R2_episode_level"] = analyse("R2", D, r2mask)
+    # R1 reports only E1 theta and E3 BSS (P4.2); its episodes are formed within its own 2020-01..2026-06 rows
+    R["R1_single_split"] = analyse("R1", D, r1mask, pcol="p_xgb_r1", scope="R1",
+                                   refs={"b1": "r_b1_r1", "b2": "r_b2_r1", "b3": "r_b3_r1", "b4": "r_b4_r1"})
+    # R2: first month of every PRIMARY-sample episode plus every y = 0 row (P4.2); reports E1, E3, AP lift only
+    _, first_primary = sample_episodes(D, primary)
+    D["first_of_ep_primary"] = first_primary
+    r2mask = primary & ((D["y"].values == 0) | first_primary)
+    R["R2_episode_level"] = analyse("R2", D, r2mask, scope="R2")
     for k in ("R1_single_split", "R2_episode_level"):
         e1 = R[k]["E1"]
         R[k]["E5_E1_holds"] = bool(e1["theta"] < 0 and e1["ci95"][1] < 0)
@@ -643,7 +847,7 @@ def main():
                                   for _, _, g in BANDS_INF}
     R["exploratory"] = ex
     # 15. outputs
-    keep = ["iso3", "month", "test_year", "y", "m", "band6", "band_inf", "ep_inf", "first_of_ep",
+    keep = ["iso3", "month", "test_year", "y", "m", "band6", "band_inf", "ep_inf", "first_of_ep", "first_of_ep_primary",
             "p_climatology", "p_history", "p_logit", "p_xgb", "r_b1", "r_b1_audit", "r_b2", "r_b3", "r_b4",
             "p_xgb_r1", "r_b1_r1", "r_b2_r1", "r_b3_r1", "r_b4_r1"]
     out = D[keep].copy()
@@ -659,11 +863,26 @@ def main():
              f"* E1 (primary): theta {pr['E1']['theta']:.6f}, 95% CI {pr['E1']['ci95']}, verdict **{pr['E1']['verdict']}**",
              *[f"* E3 {g}: {pr['bands'][g]['E3']} (BSS vs B2 {pr['bands'][g]['bss_vs_b2']:.4f}, "
                f"L5 {pr['bands'][g]['bss_vs_b2_L5']:.4f}, U95 {pr['bands'][g]['bss_vs_b2_U95']:.4f})" for g in ("24-239", "240")],
+             f"* E1 bootstrap: {pr['E1']['replicates_used_in_interval']} of {B} replicates finite; "
+             f"{pr['E1']['replicates_rank_deficient_design']} rank-deficient (listed in the JSON report)",
+             f"* E1 Delta (6 to 120 months, point estimate only): {pr['E1']['delta_6_to_120']:.6f}",
              f"* E2 consistent: {pr['E2_consistent']}",
-             f"* E5: R1 E1 holds {R['R1_single_split']['E5_E1_holds']}, R2 E1 holds {R['R2_episode_level']['E5_E1_holds']}"]
+             "* E5 robustness (R1: single split; R2: episode first months + non-event rows; each reports only "
+             "E1, E3 and, for R2, AP lift):",
+             f"  * R1: E1 holds {R['R1_single_split']['E5_E1_holds']}; E3 same as Primary {R['R1_single_split']['E5_E3_same_as_primary']}",
+             f"  * R2: E1 holds {R['R2_episode_level']['E5_E1_holds']}; E3 same as Primary {R['R2_episode_level']['E5_E3_same_as_primary']}"]
     (OUTDIR / "summary.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit:
+        raise                          # stop() has already recorded the reason
+    except BaseException as exc:       # record any unexpected error, then re-raise it unchanged
+        R["status"] = "ERROR"
+        R["error"] = {"type": f"{type(exc).__module__}.{type(exc).__qualname__}", "message": str(exc),
+                      "traceback": traceback.format_exc().splitlines()}
+        save()
+        raise
