@@ -485,22 +485,8 @@ def main():
     model.validate(P, 90, rows_out=v2_rows)                  # P5.3: Version 2's own code path
     V = pd.concat(v2_rows, ignore_index=True)
     pb = pd.read_csv(bt_path)
-    print("Re-running the same folds with the protocol baselines attached", flush=True)
-    D, fb = backtest(P, 90, with_all=True)
-    R["b1_fallback_rows_90d"] = fb
-    # the analysis forecasts must be the Gate C forecasts: same rows, same order, identical to 5 dp
-    link = {"rows_equal": len(V) == len(D),
-            "keys_equal": bool(len(V) == len(D) and (V["iso3"].values == D["iso3"].values).all()
-                               and (V["month"].values == D["month"].astype(str).values).all())}
-    if link["keys_equal"]:
-        for mname in ("climatology", "history", "logit", "xgb"):
-            link[f"p_{mname}_rows_differing_at_5dp"] = int((np.round(D[f"p_{mname}"].values, 5)
-                                                           != V[f"p_{mname}"].values).sum())
-    R["analysis_forecasts_equal_gate_C"] = link
-    if not link["keys_equal"] or any(v for k, v in link.items() if k.endswith("_5dp")):
-        save()
-        stop("analysis forecasts differ from the model.validate rebuild used for Gate C")
-    mine = V.rename(columns={"month": "month_s", "outcome": "y"}).assign(m=D["m"].values)
+    m_v2 = np.concatenate([P.loc[te, "sb_months_since"].values for _, _, te in model.folds(P, 90)])  # same row order as validate
+    mine = V.rename(columns={"month": "month_s", "outcome": "y"}).assign(m=m_v2)
     j = pb.merge(mine, left_on=["iso3", "month"], right_on=["iso3", "month_s"], how="outer",
                  suffixes=("_pub", ""), indicator=True)
     gc = {"published_rows": len(pb), "rebuilt_rows": len(V), "p_comparisons": 4 * len(pb),
@@ -531,7 +517,25 @@ def main():
         stop("Gate C (90-day backtest reproduction) failed")
     print("Gates A, B and C passed", flush=True)
 
-    # 7. baselines done per fold above; B1-audit (comparison only)
+    # 7. baselines: only now, after all three gates, re-run the same Version 2 folds with the protocol
+    #    baselines (P2.1) fitted on each fold's training rows
+    print("Re-running the same folds with the protocol baselines attached", flush=True)
+    D, fb = backtest(P, 90, with_all=True)
+    R["b1_fallback_rows_90d"] = fb
+    # the analysis forecasts must be the Gate C forecasts: same rows, same order, identical to 5 dp
+    link = {"rows_equal": len(V) == len(D),
+            "keys_equal": bool(len(V) == len(D) and (V["iso3"].values == D["iso3"].values).all()
+                               and (V["month"].values == D["month"].astype(str).values).all())}
+    if link["keys_equal"]:
+        for mname in ("climatology", "history", "logit", "xgb"):
+            link[f"p_{mname}_rows_differing_at_5dp"] = int((np.round(D[f"p_{mname}"].values, 5)
+                                                           != V[f"p_{mname}"].values).sum())
+    R["analysis_forecasts_equal_gate_C"] = link
+    if not link["keys_equal"] or any(v for k, v in link.items() if k.endswith("_5dp")):
+        save()
+        stop("analysis forecasts differ from the model.validate rebuild used for Gate C")
+
+    # B1-audit (comparison only)
     D["r_b1_audit"] = add_b1_audit(D)
     # 8. bands, episodes, samples; validate counts
     D = prepare(D)
