@@ -25,8 +25,7 @@ OUTDIR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().pa
 sys.argv = [sys.argv[0], str(OUTDIR / "gate_ab")]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_repro as rr  # noqa: E402  (Gate A/B helpers; puts Version 2's pipeline on the path)
-from ewlab import model, panel as v2panel  # noqa: E402
-from ewlab.panel import FEATURES  # noqa: E402
+from ewlab import model  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
 from sklearn.metrics import average_precision_score  # noqa: E402
 
@@ -220,7 +219,9 @@ def top10_flags(mcode: np.ndarray, p: np.ndarray) -> np.ndarray:
     h = 0.9 (n - 1), threshold = v_floor(h) + (h - floor(h)) (v_ceil(h) - v_floor(h)).
     A row is flagged if its forecast is AT OR ABOVE the threshold, so ties at the threshold are all
     flagged. Rows passed more than once (a country drawn twice in a bootstrap replicate) count as
-    separate rows, as in every other bootstrap statistic."""
+    separate rows, as in every other bootstrap statistic.
+    Returns (flags, number of rows whose forecast equals its month's threshold exactly). Because ties
+    are all flagged, the ACTUAL share of rows flagged can exceed 10%; it is reported, not forced."""
     order = np.lexsort((p, mcode))
     ms, ps = mcode[order], p[order]
     starts = np.r_[0, np.flatnonzero(ms[1:] != ms[:-1]) + 1]
@@ -232,7 +233,7 @@ def top10_flags(mcode: np.ndarray, p: np.ndarray) -> np.ndarray:
     thr_g = np.minimum(v_lo + (h - lo) * (v_hi - v_lo), v_hi)  # guard: never above v_ceil(h) by rounding
     thr = np.empty(len(p))
     thr[order] = np.repeat(thr_g, sizes)
-    return p >= thr
+    return p >= thr, int(np.sum(p == thr))
 
 
 def recall_burden(flags: np.ndarray, first: np.ndarray) -> tuple[float, float]:
@@ -265,10 +266,15 @@ def theta(X: np.ndarray, d: np.ndarray) -> float:
 
 # ---------------------------------------------------------------- bootstrap engine (P3.6)
 class Boot:
-    def __init__(self, D: pd.DataFrame):
-        self.countries = np.array(sorted(D["iso3"].unique()))
-        pos = pd.Series(np.arange(len(D)), index=D.index)
-        self.rows = {c: pos[D["iso3"] == c].values for c in self.countries}
+    """Country-cluster bootstrap (P3.6): each replicate draws, with replacement, as many countries as
+    the sample has, from the sample's own countries; a drawn country brings ALL its rows (positions in
+    D), so clusters stay whole. Draws come from numpy default_rng(20261216); samples with the same
+    country set (Primary, S1, S2, R1, R2 all have the same 217 countries if the counts hold) get the
+    identical replicates."""
+    def __init__(self, D: pd.DataFrame, mask: np.ndarray):
+        self.countries = np.array(sorted(D.loc[mask, "iso3"].unique()))
+        iso = D["iso3"].values
+        self.rows = {c: np.flatnonzero(iso == c) for c in self.countries}
         rng = np.random.default_rng(SEED)
         self.draws = [rng.choice(self.countries, size=len(self.countries), replace=True) for _ in range(B)]
 
@@ -299,9 +305,10 @@ def sufficient(sub: pd.DataFrame, ep_col: str) -> tuple[bool, int, int]:
     return (eps >= 20 and ctry >= 15), eps, ctry
 
 
-def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, boot: Boot, pcol="p_xgb", b1col="r_b1",
+def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, pcol="p_xgb", b1col="r_b1",
             b2col="r_b2", e1=True, extra_refs=("r_b3", "r_b4", "p_climatology")) -> dict:
     """Primary-style analysis of one sample (P3.2-P3.5), with bootstrap intervals."""
+    boot = Boot(D, mask)
     y_all, p_all, b1_all, b2_all = (D[c].values.astype(float) for c in ("y", pcol, b1col, b2col))
     m_all, inf_all = D["m"].values, D["band_inf"].values
     mcode, first_any = D["mcode"].values, D["first_of_ep"].values
@@ -321,16 +328,24 @@ def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, boot: Boot, pcol="p_xg
              "dm_vs_b2": dm_test(y, p, r2, D.loc[gm, "iso3"].values) if len(y) else None}
         e["ap_lift"] = e["ap_xgb"] / pi if pi else np.nan
         e["ap_diff_vs_b2"] = e["ap_xgb"] - e["ap_b2"]
-        for rc in extra_refs:
+        for rc in (b1col, *extra_refs):    # P2.2: paired AP difference against each baseline
             if rc in D:
-                e[f"bss_vs_{rc}"] = bss(y, p, D.loc[gm, rc].values.astype(float))
-                e[f"ap_{rc}"] = ap(y, D.loc[gm, rc].values.astype(float))
+                rv = D[rc].values[gm].astype(float)
+                e[f"bss_vs_{rc}"] = bss(y, p, rv)
+                e[f"ap_{rc}"] = ap(y, rv)
+                e[f"ap_diff_vs_{rc}"] = e["ap_xgb"] - e[f"ap_{rc}"]
+        if "p_climatology" in extra_refs:
+            e["climatology_note"] = "reported for continuity only; misspecified reference (protocol 2.1)"
         # P2.3 episode recall / alert burden: thresholds from this band's scored rows, month by month
         gi0 = np.flatnonzero(gm)
-        e["episode_recall_top10"], e["alert_burden"] = recall_burden(top10_flags(mcode[gi0], p_all[gi0]),
-                                                                     first_any[gi0])
+        fl, ties = top10_flags(mcode[gi0], p_all[gi0])
+        e["episode_recall_top10"], e["alert_burden"] = recall_burden(fl, first_any[gi0])
+        e["alerts"] = {"rows_flagged": int(fl.sum()), "actual_alert_share": float(fl.mean()) if len(fl) else np.nan,
+                       "rows_tied_at_threshold": ties, "band_months": int(len(np.unique(mcode[gi0]))),
+                       "nominal_share": 0.10}
         pts[g] = e
     out["bands"] = pts
+    out["dm_vs_b2_overall"] = dm_test(y_all[mask], p_all[mask], b2_all[mask], D["iso3"].values[mask])  # P2.4
     # E1 (P3.2): rows with 0 <= m <= 239
     curve = mask & (m_all <= 239)
     d_all = (b2_all - y_all) ** 2 - (p_all - y_all) ** 2
@@ -339,9 +354,10 @@ def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, boot: Boot, pcol="p_xg
         th = theta(X_all[curve], d_all[curve])
         out["E1"] = {"theta": th, "delta_6_to_120": th * (X_HI - X_LO), "rows": int(curve.sum())}
     # Bootstrap (P3.6): same replicates for every statistic
-    bs = {g: {k: [] for k in ("ap_lift", "ap_diff_vs_b2", "bss_vs_b1", "bss_vs_b2", "citl_ratio", "recall")}
+    bs = {g: {k: [] for k in ("ap_lift", "ap_diff_vs_b2", "bss_vs_b1", "bss_vs_b2", "citl_ratio", "recall",
+                              "alert_share")}
           for g in groups}
-    th_bs, degenerate = [], {g: 0 for g in groups}
+    th_bs, degenerate, bss_den0 = [], {g: 0 for g in groups}, {g: 0 for g in groups}
     for b in range(B):
         idx = boot.replicate(b)
         if e1:
@@ -361,15 +377,21 @@ def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, boot: Boot, pcol="p_xg
                 bs[g]["ap_diff_vs_b2"].append(a_x - a_2)
                 bs[g]["citl_ratio"].append(p.mean() / y.mean())
                 # thresholds RECALCULATED in this replicate, per month, within this band (forecasts fixed)
-                bs[g]["recall"].append(recall_burden(top10_flags(mcode[gi], p), first_any[gi])[0])
-            bs[g]["bss_vs_b1"].append(bss(y, p, r1))
-            bs[g]["bss_vs_b2"].append(bss(y, p, r2))
+                fl, _ = top10_flags(mcode[gi], p)
+                bs[g]["recall"].append(recall_burden(fl, first_any[gi])[0])
+                bs[g]["alert_share"].append(float(fl.mean()))
+            v1, v2 = bss(y, p, r1), bss(y, p, r2)
+            bs[g]["bss_vs_b1"].append(v1)
+            bs[g]["bss_vs_b2"].append(v2)
+            if not np.isfinite(v2):
+                bss_den0[g] += 1   # P3.4: replicate dropped (denominator 0), counted and reported
     if e1:
         lo, hi = pct(th_bs, 2.5), pct(th_bs, 97.5)
         out["E1"].update({"ci95": [lo, hi], "verdict": verdict_e1(lo, hi)})
     for g in groups:
         e = pts[g]
         e["degenerate_replicates"] = degenerate[g]
+        e["bss_vs_b2_replicates_dropped_den0"] = bss_den0[g]
         e["ap_interval_unreliable"] = degenerate[g] > 0.05 * B
         for k, v in bs[g].items():
             e[f"{k}_ci95"] = [pct(v, 2.5), pct(v, 97.5)]
@@ -458,24 +480,41 @@ def main():
     if R["gate_B"]["result"] != "PASS":
         stop("Gate B (point-forecast reproduction) failed")
     # 5. rebuild the 90-day backtest, 6. Gate C (P5.3)
-    print("Rebuilding the 90-day backtest", flush=True)
+    print("Rebuilding the 90-day backtest with Version 2's model.validate (Gate C)", flush=True)
+    v2_rows: list = []
+    model.validate(P, 90, rows_out=v2_rows)                  # P5.3: Version 2's own code path
+    V = pd.concat(v2_rows, ignore_index=True)
+    pb = pd.read_csv(bt_path)
+    print("Re-running the same folds with the protocol baselines attached", flush=True)
     D, fb = backtest(P, 90, with_all=True)
     R["b1_fallback_rows_90d"] = fb
-    pb = pd.read_csv(bt_path)
-    mine = D.assign(month_s=D["month"].astype(str))
+    # the analysis forecasts must be the Gate C forecasts: same rows, same order, identical to 5 dp
+    link = {"rows_equal": len(V) == len(D),
+            "keys_equal": bool(len(V) == len(D) and (V["iso3"].values == D["iso3"].values).all()
+                               and (V["month"].values == D["month"].astype(str).values).all())}
+    if link["keys_equal"]:
+        for mname in ("climatology", "history", "logit", "xgb"):
+            link[f"p_{mname}_rows_differing_at_5dp"] = int((np.round(D[f"p_{mname}"].values, 5)
+                                                           != V[f"p_{mname}"].values).sum())
+    R["analysis_forecasts_equal_gate_C"] = link
+    if not link["keys_equal"] or any(v for k, v in link.items() if k.endswith("_5dp")):
+        save()
+        stop("analysis forecasts differ from the model.validate rebuild used for Gate C")
+    mine = V.rename(columns={"month": "month_s", "outcome": "y"}).assign(m=D["m"].values)
     j = pb.merge(mine, left_on=["iso3", "month"], right_on=["iso3", "month_s"], how="outer",
                  suffixes=("_pub", ""), indicator=True)
-    gc = {"published_rows": len(pb), "rebuilt_rows": len(D),
+    gc = {"published_rows": len(pb), "rebuilt_rows": len(V), "p_comparisons": 4 * len(pb),
           "missing_in_rebuild": int((j["_merge"] == "left_only").sum()),
           "extra_in_rebuild": int((j["_merge"] == "right_only").sum())}
     jb = j[j["_merge"] == "both"]
     gc["test_year_mismatch"] = int((jb["test_year_pub"] != jb["test_year"]).sum())
+    # columns ending "_pub" are the published file; unsuffixed ones are the model.validate rebuild
     gc["outcome_mismatch"] = int((jb["outcome"] != jb["y"]).sum())
-    onset = jb["onset_subset"].astype(str).str.lower().eq("true")
-    gc["onset_subset_mismatch"] = int((onset != (jb["sb_any_12"] == 0)).sum())
-    gc["sb_events_last_12m_maxdiff"] = float((jb["sb_events_last_12m"]
-                                              - np.expm1(jb["sb_events_12"]).round()).abs().max())
-    gc["m_consistency_mismatch"] = int(((jb["m"] >= 12) != onset).sum())
+    onset = jb["onset_subset_pub"].astype(str).str.lower().eq("true")
+    gc["onset_subset_mismatch"] = int((onset != jb["onset_subset"].astype(bool)).sum())
+    gc["sb_events_last_12m_maxdiff"] = float((jb["sb_events_last_12m_pub"].astype(float)
+                                              - jb["sb_events_last_12m"].astype(float)).abs().max())
+    gc["m_consistency_mismatch"] = int(((jb["m"] >= 12) != onset).sum())   # internal check: m >= 12 <=> onset
     for mname in ("climatology", "history", "logit", "xgb"):
         diff = (jb[f"p_{mname}"] - jb[f"p_{mname}_pub"]).abs()
         gc[f"p_{mname}"] = {"max_abs_diff": float(diff.max()), "mean_abs_diff": float(diff.mean()),
@@ -511,17 +550,18 @@ def main():
     X1 = primary & D["iso3"].isin(complete[complete].index).values
     R["X1_countries"] = int(complete.sum())
     save()
-    boot = Boot(D)
     # 9. descriptive tables
     R["descriptive_primary"] = descriptive(D, primary)
     # 10-11. E1 (primary, confirmatory) and E2-E4 (secondary)
     print("Primary analysis", flush=True)
-    R["primary"] = analyse("Primary", D, primary, boot)
+    R["primary"] = analyse("Primary", D, primary)
     save()
     # 12. sensitivity (P4.1)
     print("Sensitivity analyses", flush=True)
-    R["S1_incl_2026_07"] = analyse("S1", D, S1, boot)
-    R["S2_excl_candidate"] = analyse("S2", D, S2, boot)
+    R["S1_incl_2026_07"] = analyse("S1", D, S1)
+    R["S1_incl_2026_07"]["descriptive"] = descriptive(D, S1)
+    R["S2_excl_candidate"] = analyse("S2", D, S2)
+    R["S2_excl_candidate"]["descriptive"] = descriptive(D, S2)
     R["S3_both"] = {"identical_to": "S2", "rows": int(S3.sum()), "note": "J is a subset of C (protocol 4.1)"}
     save()
     # 13. robustness (P4.2)
@@ -533,17 +573,16 @@ def main():
     train["band6"] = band_of(train["m"].values, BANDS6)
     r1mask = primary & (D["month"].values >= pd.Period("2020-01", "M"))
     test = P.loc[D.index]
-    xgb = model.make("xgb", XGB_SEED)
-    xgb.set_params(n_jobs=XGB_THREADS)
-    xgb.fit(train[FEATURES], train["y"])
-    D["p_xgb_r1"] = clip(xgb.predict_proba(test[FEATURES])[:, 1])
+    D["p_xgb_r1"] = model.fit_predict("xgb", train, test, "y_90", seed=XGB_SEED)  # Version 2's XGB, fitted once
     rates, overall = b1_rates(train)
     D["r_b1_r1"] = clip([rates.get(b, overall) for b in D["band6"].values])
     D["r_b2_r1"] = clip(fit_b2(train).predict_proba(b2_design(D["m"].values))[:, 1])
-    R["R1_single_split"] = analyse("R1", D, r1mask, boot, pcol="p_xgb_r1", b1col="r_b1_r1", b2col="r_b2_r1",
-                                   extra_refs=())
+    D["r_b3_r1"] = clip(fit_b3(train).predict_proba(test[ANNUAL])[:, 1])               # P4.2: B1-B4 once
+    D["r_b4_r1"] = model.fit_predict("history", train, test, "y_90")
+    R["R1_single_split"] = analyse("R1", D, r1mask, pcol="p_xgb_r1", b1col="r_b1_r1", b2col="r_b2_r1",
+                                   extra_refs=("r_b3_r1", "r_b4_r1"))
     r2mask = primary & ((D["y"].values == 0) | D["first_of_ep"].values)
-    R["R2_episode_level"] = analyse("R2", D, r2mask, boot)
+    R["R2_episode_level"] = analyse("R2", D, r2mask)
     for k in ("R1_single_split", "R2_episode_level"):
         e1 = R[k]["E1"]
         R[k]["E5_E1_holds"] = bool(e1["theta"] < 0 and e1["ci95"][1] < 0)
@@ -553,7 +592,7 @@ def main():
     # 14. exploratory (P4.3) - labelled exploratory; no verdicts are drawn from these
     print("Exploratory analyses", flush=True)
     ex = {"label": "EXPLORATORY - no verdicts"}
-    ex["X1_complete_structural_data"] = analyse("X1", D, X1, boot, e1=True)
+    ex["X1_complete_structural_data"] = analyse("X1", D, X1, e1=True)
     ex["logit_instead_of_xgb"] = descriptive(D.assign(p_xgb=D["p_logit"]), primary)
     q = primary & D["r_b1_audit"].notna().values
     yq, pq = D["y"].values[q], D["p_xgb"].values[q]
@@ -582,7 +621,7 @@ def main():
     # 15. outputs
     keep = ["iso3", "month", "test_year", "y", "m", "band6", "band_inf", "ep_inf", "first_of_ep",
             "p_climatology", "p_history", "p_logit", "p_xgb", "r_b1", "r_b1_audit", "r_b2", "r_b3", "r_b4",
-            "p_xgb_r1", "r_b1_r1", "r_b2_r1"]
+            "p_xgb_r1", "r_b1_r1", "r_b2_r1", "r_b3_r1", "r_b4_r1"]
     out = D[keep].copy()
     out["month"] = out["month"].astype(str)
     out.to_csv(OUTDIR / "exp006_rows_90d.csv", index=False)
