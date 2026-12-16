@@ -39,9 +39,16 @@ jobs:
       - name: Verify checksums and run the reproduction test
         run: python lab/linux_repro/run_repro.py "$RUNNER_TEMP/repro"
 
+      # EXP007 (approved by Med 2026-12-15 23:58). It re-checks the checksums and the unchanged
+      # reproduction gate itself and stops unless the gate passes. No correction is applied.
+      - name: EXP007 horizon experiment (lab only)
+        run: python lab/linux_repro/exp007.py "$RUNNER_TEMP/repro/exp007"
+
       - name: Summary
         if: always()
-        run: cat "$RUNNER_TEMP/repro/summary.md" >> "$GITHUB_STEP_SUMMARY" || echo "No summary (see report.json)" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          cat "$RUNNER_TEMP/repro/summary.md" >> "$GITHUB_STEP_SUMMARY" || echo "No summary (see report.json)" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/repro/exp007/summary.md" >> "$GITHUB_STEP_SUMMARY" || echo "No EXP007 summary" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload results (no raw UCDP files)
         if: always()
@@ -52,4 +59,7 @@ jobs:
             ${{ runner.temp }}/repro/*.json
             ${{ runner.temp }}/repro/*.csv
             ${{ runner.temp }}/repro/*.md
+            ${{ runner.temp }}/repro/exp007/*.json
+            ${{ runner.temp }}/repro/exp007/*.csv
+            ${{ runner.temp }}/repro/exp007/*.md
           retention-days: 30
