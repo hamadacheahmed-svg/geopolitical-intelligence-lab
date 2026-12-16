@@ -1,0 +1,550 @@
+"""EXP006: does Version 2's predictive skill depend on time since the last state-based violence?
+
+Implements the FROZEN protocol v1.1 (approved for scripting by Med, 2026-12-16 00:47 UTC):
+https://claude.ai/artifact/2pFvEBR1eqvLYcGbwiYDw6
+Section numbers in comments (e.g. "P3.2") refer to that protocol.
+
+Lab only. Imports Version 2's code read-only; writes only to the output folder given as the first
+argument; no secrets; never clamps, corrects or fixes any model. Stops (exit code 1) if any gate or
+validation check fails (P5.4). Do not run without Med's separate explicit approval.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+OUTDIR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "exp006_results"
+sys.argv = [sys.argv[0], str(OUTDIR / "gate_ab")]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import run_repro as rr  # noqa: E402  (Gate A/B helpers; puts Version 2's pipeline on the path)
+from ewlab import model, panel as v2panel  # noqa: E402
+from ewlab.panel import FEATURES  # noqa: E402
+from sklearn.linear_model import LogisticRegression  # noqa: E402
+from sklearn.metrics import average_precision_score  # noqa: E402
+
+OUTDIR.mkdir(parents=True, exist_ok=True)
+PROTOCOL = {"version": "1.1", "url": "https://claude.ai/artifact/2pFvEBR1eqvLYcGbwiYDw6"}
+EPS = model.EPS                      # P2: Version 2's clipping, [1e-6, 1 - 1e-6]
+TOL = 0.01                           # P5.2, P5.3
+BACKTEST_SHA = "cc47deb0933ec693ec303000200a47161b8efadee1b3ee284fa3169918fd9455"  # P5.1 (LF-normalised)
+B, SEED = 2000, 20261216             # P3.6
+XGB_SEED, XGB_THREADS = 0, 4         # P1.1, P5.6
+JUL26 = pd.Period("2026-07", "M")    # D2
+CAND_FROM = pd.Period("2025-10", "M")  # D7: outcome window includes a 2026 month
+ANNUAL = ["wb_log_pop", "wb_log_gdppc", "wb_gdp_growth", "wb_infant_mort", "vdem_polyarchy", "vdem_libdem"]
+BANDS6 = [(0, 5, "0-5"), (6, 11, "6-11"), (12, 23, "12-23"), (24, 35, "24-35"), (36, 239, "36-239"), (240, 240, "240")]
+BANDS_INF = [(0, 5, "0-5"), (6, 11, "6-11"), (12, 23, "12-23"), (24, 239, "24-239"), (240, 240, "240")]  # D4
+KNOTS = np.log1p(np.array([0, 6, 12, 24, 60, 239], dtype=float))  # P3.2: ln 1, ln 7, ..., ln 240
+X_LO, X_HI = math.log(7), math.log(121)                            # 6 and 120 months
+# P1.4: primary-sample counts that must be reproduced before any metric (P5.4)
+EXPECTED_PRIMARY = {"rows": 37758, "countries": 217, "positives": 6377,
+                    "bands": {"0-5": (7010, 5867, 261, 69), "6-11": (771, 175, 84, 36), "12-23": (772, 129, 52, 25),
+                              "24-239": (5507, 137, 48, 34), "240": (23698, 69, 24, 24)}}
+R: dict = {"protocol": PROTOCOL, "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+           "status": "RUNNING", "deviations": []}
+
+
+# ---------------------------------------------------------------- utilities
+def save():
+    (OUTDIR / "exp006_report.json").write_text(json.dumps(R, indent=1, default=str), encoding="utf-8")
+
+
+def stop(reason: str):
+    R["status"] = "STOPPED"
+    R["stop_reason"] = reason
+    save()
+    print("STOPPED:", reason, flush=True)
+    sys.exit(1)
+
+
+def clip(p):
+    return np.clip(np.asarray(p, dtype=float), EPS, 1 - EPS)
+
+
+def band_of(m: np.ndarray, bands) -> np.ndarray:
+    out = np.empty(len(m), dtype=object)
+    for lo, hi, name in bands:
+        out[(m >= lo) & (m <= hi)] = name
+    return out
+
+
+def episode_ids(df: pd.DataFrame, band_col: str) -> pd.Series:
+    """P1.3: maximal run of consecutive months, same country, y_90 = 1, same band. Returns an id for
+    every positive row (NaN otherwise) and is computed only within the rows given."""
+    d = df.sort_values(["iso3", "month"])
+    g = d.groupby("iso3")
+    cont = ((g["y"].shift(1) == 1) & (g[band_col].shift(1) == d[band_col])
+            & (g["month"].shift(1) == d["month"] - 1))
+    start = (d["y"] == 1) & ~cont
+    ids = start.cumsum().where(d["y"] == 1)
+    return ids.reindex(df.index)
+
+
+# ---------------------------------------------------------------- baselines (P2.1), fitted per fold
+def b1_rates(train: pd.DataFrame) -> tuple[dict, float]:
+    return train.groupby("band6")["y"].mean().to_dict(), float(train["y"].mean())
+
+
+def b2_design(m: np.ndarray) -> np.ndarray:
+    m = np.asarray(m, dtype=float)
+    cens = m == 240
+    x = np.where(cens, 0.0, np.log1p(m))
+    return np.column_stack([x, x ** 2, (m == 0).astype(float), cens.astype(float)])
+
+
+def fit_b2(train):
+    # alpha=0.0 is unpenalised logistic regression in scikit-learn 1.10 (P2.1 "unpenalised")
+    return LogisticRegression(alpha=0.0, max_iter=10000).fit(b2_design(train["m"].values), train["y"].values)
+
+
+def fit_b3(train):
+    mdl = model.make("logit")  # Version 2's logit pipeline, structural features only
+    return mdl.fit(train[ANNUAL], train["y"].values)
+
+
+def backtest(P: pd.DataFrame, days: int, with_all: bool):
+    """Version 2's rolling-origin folds (model.folds), Version 2's models (model.fit_predict), plus the
+    protocol baselines. Returns one row per test country-month with UNROUNDED forecasts."""
+    ycol = f"y_{days}"
+    out, b1_fallback = [], 0
+    for Y, tr, te in model.folds(P, days):
+        train, test = P[tr].copy(), P[te].copy()
+        train["y"] = train[ycol].astype(int)
+        res = pd.DataFrame({"iso3": test["iso3"].values, "month": test["month"].values, "test_year": int(Y),
+                            "y": test[ycol].astype(int).values, "m": test["sb_months_since"].values,
+                            "sb_any_12": test["sb_any_12"].values,
+                            "sb_events_12": test["sb_events_12"].values}, index=test.index)
+        for name in (("climatology", "history", "logit", "xgb") if with_all else ("logit", "xgb")):
+            res[f"p_{name}"] = model.fit_predict(name, train, test, ycol)   # Version 2 code path
+        train["m"] = train["sb_months_since"].values
+        train["band6"] = band_of(train["m"].values, BANDS6)
+        rates, overall = b1_rates(train)
+        b6 = band_of(res["m"].values, BANDS6)
+        missing = ~pd.Series(b6).isin(rates.keys()).values
+        b1_fallback += int(missing.sum())
+        res["r_b1"] = clip([rates.get(b, overall) for b in b6])
+        res["r_b2"] = clip(fit_b2(train).predict_proba(b2_design(res["m"].values))[:, 1])
+        if with_all:
+            res["r_b3"] = clip(fit_b3(train).predict_proba(test[ANNUAL])[:, 1])
+            res["r_b4"] = res["p_history"].values  # B4 = Version 2's history model (P2.1)
+        out.append(res)
+        print(f"  {days}d fold {Y}: train {int(tr.sum())}, test {int(te.sum())}", flush=True)
+    return pd.concat(out), b1_fallback
+
+
+def add_b1_audit(D: pd.DataFrame) -> np.ndarray:
+    """P2.1 B1-audit (comparison only): mean outcome of quiet rows (m >= 12) in all EARLIER test years
+    (whole years), defined from 2013. NaN where undefined."""
+    q = D[D["m"] >= 12]
+    yr = q.groupby("test_year")["y"].agg(["sum", "size"]).sort_index().cumsum().shift(1)
+    rate = (yr["sum"] / yr["size"]).to_dict()
+    return np.where(D["m"] >= 12, D["test_year"].map(rate).astype(float), np.nan)
+
+
+# ---------------------------------------------------------------- metrics (P2.2, P2.3, P2.4)
+def bss(y, p, r):
+    den = np.sum((r - y) ** 2)
+    return float(1 - np.sum((p - y) ** 2) / den) if den > 0 else np.nan
+
+
+def ap(y, p):
+    return float(average_precision_score(y, p)) if 0 < y.sum() < len(y) else np.nan
+
+
+def calib(y, p):
+    lp = np.log(p / (1 - p))
+    if y.sum() in (0, len(y)):
+        return {"slope": np.nan, "intercept": np.nan, "citl_intercept": np.nan}
+    lr = LogisticRegression(alpha=0.0, max_iter=10000).fit(lp.reshape(-1, 1), y)
+    a = 0.0                                   # intercept with logit(p) as offset: Newton-Raphson
+    for _ in range(100):
+        mu = 1 / (1 + np.exp(-(a + lp)))
+        step = np.sum(y - mu) / np.sum(mu * (1 - mu))
+        a += step
+        if abs(step) < 1e-10:
+            break
+    return {"slope": float(lr.coef_[0, 0]), "intercept": float(lr.intercept_[0]), "citl_intercept": float(a)}
+
+
+def dm_test(y, p, r, iso):
+    d = (r - y) ** 2 - (p - y) ** 2
+    n, dbar = len(d), d.mean()
+    s = pd.Series(d - dbar).groupby(np.asarray(iso)).sum().values
+    G = len(s)
+    se = math.sqrt(G / (G - 1) * np.sum(s ** 2)) / n
+    z = dbar / se if se > 0 else np.nan
+    pval = math.erfc(abs(z) / math.sqrt(2)) if np.isfinite(z) else np.nan
+    return {"mean_d": float(dbar), "se_cr1": se, "z": z, "p_two_sided": pval, "clusters": G}
+
+
+def topdecile_thresholds(df: pd.DataFrame, band_col: str, pcol: str) -> pd.Series:
+    """P2.3: 90th percentile of forecasts among rows of the same band in the same calendar month."""
+    return df.groupby([band_col, "month"])[pcol].transform(lambda s: np.quantile(s.values, 0.9))
+
+
+# ---------------------------------------------------------------- E1 spline (P3.2)
+def rcs_basis(x: np.ndarray) -> np.ndarray:
+    k = KNOTS
+    pos = lambda u: np.maximum(u, 0.0) ** 3
+    cols = [np.ones_like(x), x]
+    for j in range(4):
+        cols.append(pos(x - k[j]) - pos(x - k[4]) * (k[5] - k[j]) / (k[5] - k[4])
+                    + pos(x - k[5]) * (k[4] - k[j]) / (k[5] - k[4]))
+    return np.column_stack(cols)
+
+
+BASIS_LO, BASIS_HI = rcs_basis(np.array([X_LO]))[0], rcs_basis(np.array([X_HI]))[0]
+
+
+def theta(X: np.ndarray, d: np.ndarray) -> float:
+    beta, *_ = np.linalg.lstsq(X, d, rcond=None)
+    return float((BASIS_HI - BASIS_LO) @ beta / (X_HI - X_LO))
+
+
+# ---------------------------------------------------------------- bootstrap engine (P3.6)
+class Boot:
+    def __init__(self, D: pd.DataFrame):
+        self.countries = np.array(sorted(D["iso3"].unique()))
+        pos = pd.Series(np.arange(len(D)), index=D.index)
+        self.rows = {c: pos[D["iso3"] == c].values for c in self.countries}
+        rng = np.random.default_rng(SEED)
+        self.draws = [rng.choice(self.countries, size=len(self.countries), replace=True) for _ in range(B)]
+
+    def replicate(self, b: int) -> np.ndarray:
+        return np.concatenate([self.rows[c] for c in self.draws[b]])
+
+
+def pct(a, q):
+    a = np.asarray([v for v in a if np.isfinite(v)])
+    return float(np.percentile(a, q)) if len(a) else np.nan
+
+
+def verdict_e1(lo, hi):
+    return "SUPPORTED" if hi < 0 else ("CONTRADICTED" if lo > 0 else "INCONCLUSIVE")
+
+
+def verdict_e3(L5, U95):
+    return "SUPPORT" if U95 < 0.05 else ("EVIDENCE AGAINST" if L5 > 0.05 else "INCONCLUSIVE")
+
+
+def verdict_e4(lo, hi):
+    return "SUPPORTED" if hi < 1 else ("CONTRADICTED" if lo > 1 else "INCONCLUSIVE")
+
+
+def sufficient(sub: pd.DataFrame, ep_col: str) -> tuple[bool, int, int]:
+    eps = int(sub[ep_col].nunique())
+    ctry = int(sub.loc[sub["y"] == 1, "iso3"].nunique())
+    return (eps >= 20 and ctry >= 15), eps, ctry
+
+
+def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, boot: Boot, pcol="p_xgb", b1col="r_b1",
+            b2col="r_b2", e1=True, extra_refs=("r_b3", "r_b4", "p_climatology")) -> dict:
+    """Primary-style analysis of one sample (P3.2-P3.5), with bootstrap intervals."""
+    D = D.assign(flag10=(D[pcol] >= topdecile_thresholds(D, "band_inf", pcol)).values)  # P2.3, for this forecast
+    y_all, p_all, b1_all, b2_all = (D[c].values.astype(float) for c in ("y", pcol, b1col, b2col))
+    m_all, inf_all = D["m"].values, D["band_inf"].values
+    out = {"sample": name, "rows": int(mask.sum()), "countries": int(D.loc[mask, "iso3"].nunique()),
+           "positives": int(y_all[mask].sum())}
+    groups = {g: mask & (inf_all == g) for _, _, g in BANDS_INF}
+    # Point estimates (P2.2, P2.3)
+    pts = {}
+    for g, gm in groups.items():
+        y, p, r1, r2 = y_all[gm], p_all[gm], b1_all[gm], b2_all[gm]
+        suff, eps, ctry = sufficient(D[gm], "ep_inf")
+        pi = float(y.mean()) if len(y) else np.nan
+        e = {"rows": int(gm.sum()), "positives": int(y.sum()), "prevalence": pi, "episodes": eps,
+             "countries_with_positive": ctry, "sufficient": suff,
+             "ap_xgb": ap(y, p), "ap_b2": ap(y, r2), "bss_vs_b1": bss(y, p, r1), "bss_vs_b2": bss(y, p, r2),
+             "citl_ratio": float(p.mean() / y.mean()) if y.sum() else np.nan, **calib(y, p),
+             "dm_vs_b2": dm_test(y, p, r2, D.loc[gm, "iso3"].values) if len(y) else None}
+        e["ap_lift"] = e["ap_xgb"] / pi if pi else np.nan
+        e["ap_diff_vs_b2"] = e["ap_xgb"] - e["ap_b2"]
+        for rc in extra_refs:
+            if rc in D:
+                e[f"bss_vs_{rc}"] = bss(y, p, D.loc[gm, rc].values.astype(float))
+                e[f"ap_{rc}"] = ap(y, D.loc[gm, rc].values.astype(float))
+        # P2.3 episode recall / alert burden (top-decile rule within band and month)
+        sub = D[gm]
+        firsts = sub[sub["y"] == 1].sort_values("month").groupby("ep_inf").head(1)
+        e["episode_recall_top10"] = float(firsts["flag10"].mean()) if len(firsts) else np.nan
+        e["alert_burden"] = float(sub["flag10"].sum() / firsts["flag10"].sum()) if firsts["flag10"].sum() else np.nan
+        pts[g] = e
+    out["bands"] = pts
+    # E1 (P3.2): rows with 0 <= m <= 239
+    curve = mask & (m_all <= 239)
+    d_all = (b2_all - y_all) ** 2 - (p_all - y_all) ** 2
+    X_all = rcs_basis(np.log1p(np.minimum(m_all, 239).astype(float)))
+    if e1:
+        th = theta(X_all[curve], d_all[curve])
+        out["E1"] = {"theta": th, "delta_6_to_120": th * (X_HI - X_LO), "rows": int(curve.sum())}
+    # Bootstrap (P3.6): same replicates for every statistic
+    bs = {g: {k: [] for k in ("ap_lift", "ap_diff_vs_b2", "bss_vs_b1", "bss_vs_b2", "citl_ratio", "recall")}
+          for g in groups}
+    th_bs, degenerate = [], {g: 0 for g in groups}
+    first_flag = D["first_of_ep"].values & D["flag10"].values
+    first_any = D["first_of_ep"].values
+    for b in range(B):
+        idx = boot.replicate(b)
+        if e1:
+            ci = idx[curve[idx]]
+            th_bs.append(theta(X_all[ci], d_all[ci]))
+        for g, gm in groups.items():
+            gi = idx[gm[idx]]
+            if len(gi) == 0:
+                degenerate[g] += 1
+                continue
+            y, p, r1, r2 = y_all[gi], p_all[gi], b1_all[gi], b2_all[gi]
+            if y.sum() == 0:
+                degenerate[g] += 1
+            else:
+                a_x, a_2 = ap(y, p), ap(y, r2)
+                bs[g]["ap_lift"].append(a_x / y.mean())
+                bs[g]["ap_diff_vs_b2"].append(a_x - a_2)
+                bs[g]["citl_ratio"].append(p.mean() / y.mean())
+                nf = first_any[gi].sum()
+                bs[g]["recall"].append(first_flag[gi].sum() / nf if nf else np.nan)
+            bs[g]["bss_vs_b1"].append(bss(y, p, r1))
+            bs[g]["bss_vs_b2"].append(bss(y, p, r2))
+    if e1:
+        lo, hi = pct(th_bs, 2.5), pct(th_bs, 97.5)
+        out["E1"].update({"ci95": [lo, hi], "verdict": verdict_e1(lo, hi)})
+    for g in groups:
+        e = pts[g]
+        e["degenerate_replicates"] = degenerate[g]
+        e["ap_interval_unreliable"] = degenerate[g] > 0.05 * B
+        for k, v in bs[g].items():
+            e[f"{k}_ci95"] = [pct(v, 2.5), pct(v, 97.5)]
+        v = bs[g]["bss_vs_b2"]
+        e["bss_vs_b2_L5"], e["bss_vs_b2_U95"] = pct(v, 5), pct(v, 95)
+        if g in ("24-239", "240"):   # E3 (P3.4)
+            e["E3"] = verdict_e3(e["bss_vs_b2_L5"], e["bss_vs_b2_U95"]) if e["sufficient"] else "INSUFFICIENT FOR INFERENCE"
+        if g in ("12-23", "24-239", "240"):  # E4 (P3.5)
+            lo, hi = e["citl_ratio_ci95"]
+            e["E4"] = verdict_e4(lo, hi) if e["sufficient"] else "INSUFFICIENT FOR INFERENCE"
+    # E2 (P3.3): consistency check on point estimates
+    L = {g: pts[g]["ap_lift"] for g in groups}
+    out["E2_consistent"] = bool(min(L["6-11"], L["12-23"]) > max(L["24-239"], L["240"]))
+    return out
+
+
+def descriptive(D: pd.DataFrame, mask: np.ndarray, pcol="p_xgb") -> dict:
+    """P1.2 descriptive tables: six bands and overlapping thresholds (point estimates)."""
+    out = {"bands6": {}, "thresholds_excl_240": {}, "thresholds_incl_240": {}}
+    def block(gm, ep_col):
+        y, p = D["y"].values[gm], D[pcol].values[gm]
+        pi = float(y.mean()) if gm.sum() else np.nan
+        return {"rows": int(gm.sum()), "positives": int(y.sum()), "prevalence": pi,
+                "episodes": int(D.loc[gm, ep_col].nunique()),
+                "countries_with_positive": int(D.loc[gm & (D["y"].values == 1), "iso3"].nunique()),
+                "ap_xgb": ap(y, p), "ap_lift": ap(y, p) / pi if pi else np.nan,
+                "bss_vs_b1": bss(y, p, D["r_b1"].values[gm]), "bss_vs_b2": bss(y, p, D["r_b2"].values[gm])}
+    for _, _, g in BANDS6:
+        out["bands6"][g] = block(mask & (D["band6"].values == g), "ep6")
+    for th in (6, 12, 24, 36):
+        out["thresholds_excl_240"][th] = block(mask & (D["m"].values >= th) & (D["m"].values < 240), "ep_inf")
+        out["thresholds_incl_240"][th] = block(mask & (D["m"].values >= th), "ep_inf")
+    return out
+
+
+def prepare(D: pd.DataFrame, pcol="p_xgb") -> pd.DataFrame:
+    D = D.copy()
+    D["band6"] = band_of(D["m"].values, BANDS6)
+    D["band_inf"] = band_of(D["m"].values, BANDS_INF)
+    D["ep_inf"] = episode_ids(D, "band_inf")
+    D["ep6"] = episode_ids(D, "band6")
+    order = D.sort_values(["iso3", "month"]).index
+    first = D.loc[order].groupby("ep_inf").head(1).index
+    D["first_of_ep"] = D.index.isin(first)
+    D["flag10"] = D[pcol] >= topdecile_thresholds(D, "band_inf", pcol)
+    return D
+
+
+def check_counts(D: pd.DataFrame, mask: np.ndarray):
+    """P5.4 validation: the primary sample must match protocol section 1.4 exactly."""
+    got = {"rows": int(mask.sum()), "countries": int(D.loc[mask, "iso3"].nunique()),
+           "positives": int(D.loc[mask, "y"].sum()), "bands": {}}
+    for _, _, g in BANDS_INF:
+        gm = mask & (D["band_inf"].values == g)
+        got["bands"][g] = (int(gm.sum()), int(D.loc[gm, "y"].sum()), int(D.loc[gm, "ep_inf"].nunique()),
+                           int(D.loc[gm & (D["y"].values == 1), "iso3"].nunique()))
+    R["primary_counts"] = got
+    if got != EXPECTED_PRIMARY:
+        stop(f"primary-sample counts differ from protocol 1.4: {got}")
+
+
+# ---------------------------------------------------------------- main sequence (P5.5)
+def main():
+    t0 = time.time()
+    # 1. environment
+    R["environment"] = rr.environment()
+    save()
+    # 2. Gate A (P5.1): UCDP, auxiliary inputs, forecasts.json/meta.json (run_repro), plus backtest-90d.csv
+    rr.verify_inputs()
+    bt_path = rr.REPO / "data/early-warning/backtest-90d.csv"
+    got = hashlib.sha256(bt_path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    R["gate_A"] = {"inputs": rr.report.get("input_checks"), "backtest_90d_sha256": got, "result": "PASS"}
+    if got != BACKTEST_SHA:
+        R["gate_A"]["result"] = "FAIL"
+        stop("Gate A: backtest-90d.csv checksum mismatch")
+    # 3. panel, 4. Gate B (P5.2, unchanged)
+    P = rr.build_panel()
+    pubj = json.loads((rr.REPO / "data/early-warning/forecasts.json").read_text(encoding="utf-8"))
+    pub = pd.DataFrame({int(h): {c["iso3"]: c["forecasts"][h]["p"] for c in pubj["countries"]} for h in ("30", "90", "180")})
+    R["gate_B"] = rr.gate(rr.forecasts(P, XGB_THREADS), pub)
+    save()
+    if R["gate_B"]["result"] != "PASS":
+        stop("Gate B (point-forecast reproduction) failed")
+    # 5. rebuild the 90-day backtest, 6. Gate C (P5.3)
+    print("Rebuilding the 90-day backtest", flush=True)
+    D, fb = backtest(P, 90, with_all=True)
+    R["b1_fallback_rows_90d"] = fb
+    pb = pd.read_csv(bt_path)
+    mine = D.assign(month_s=D["month"].astype(str))
+    j = pb.merge(mine, left_on=["iso3", "month"], right_on=["iso3", "month_s"], how="outer",
+                 suffixes=("_pub", ""), indicator=True)
+    gc = {"published_rows": len(pb), "rebuilt_rows": len(D),
+          "missing_in_rebuild": int((j["_merge"] == "left_only").sum()),
+          "extra_in_rebuild": int((j["_merge"] == "right_only").sum())}
+    jb = j[j["_merge"] == "both"]
+    gc["test_year_mismatch"] = int((jb["test_year_pub"] != jb["test_year"]).sum())
+    gc["outcome_mismatch"] = int((jb["outcome"] != jb["y"]).sum())
+    onset = jb["onset_subset"].astype(str).str.lower().eq("true")
+    gc["onset_subset_mismatch"] = int((onset != (jb["sb_any_12"] == 0)).sum())
+    gc["sb_events_last_12m_maxdiff"] = float((jb["sb_events_last_12m"]
+                                              - np.expm1(jb["sb_events_12"]).round()).abs().max())
+    gc["m_consistency_mismatch"] = int(((jb["m"] >= 12) != onset).sum())
+    for mname in ("climatology", "history", "logit", "xgb"):
+        diff = (jb[f"p_{mname}"] - jb[f"p_{mname}_pub"]).abs()
+        gc[f"p_{mname}"] = {"max_abs_diff": float(diff.max()), "mean_abs_diff": float(diff.mean()),
+                            "outside_tol": int((diff > TOL).sum())}
+    ok = (gc["missing_in_rebuild"] == 0 and gc["extra_in_rebuild"] == 0 and gc["test_year_mismatch"] == 0
+          and gc["outcome_mismatch"] == 0 and gc["onset_subset_mismatch"] == 0
+          and gc["sb_events_last_12m_maxdiff"] <= 1e-9 and gc["m_consistency_mismatch"] == 0
+          and all(gc[f"p_{m}"]["outside_tol"] == 0 for m in ("climatology", "history", "logit", "xgb")))
+    gc["result"] = "PASS" if ok else "FAIL"
+    R["gate_C"] = gc
+    save()
+    if not ok:
+        j.to_csv(OUTDIR / "gate_C_comparison.csv", index=False)
+        stop("Gate C (90-day backtest reproduction) failed")
+    print("Gates A, B and C passed", flush=True)
+
+    # 7. baselines done per fold above; B1-audit (comparison only)
+    D["r_b1_audit"] = add_b1_audit(D)
+    # 8. bands, episodes, samples; validate counts
+    D = prepare(D)
+    month = D["month"].values
+    primary = (month != JUL26)
+    S1 = np.ones(len(D), dtype=bool)
+    S2 = (month < CAND_FROM)
+    S3 = (month != JUL26) & (month < CAND_FROM)   # two separate filters (P4.1)
+    R["S3_equals_S2"] = bool(np.array_equal(S2, S3))
+    if not R["S3_equals_S2"]:
+        stop("S3 differs from S2, contradicting protocol 4.1")
+    check_counts(D, primary)
+    ann = D[["iso3"]].join(P[ANNUAL])
+    pre = D["month"].values <= pd.Period("2026-06", "M")
+    complete = ann[pre].groupby("iso3")[ANNUAL].apply(lambda x: bool(x.notna().all().all()))
+    X1 = primary & D["iso3"].isin(complete[complete].index).values
+    R["X1_countries"] = int(complete.sum())
+    save()
+    boot = Boot(D)
+    # 9. descriptive tables
+    R["descriptive_primary"] = descriptive(D, primary)
+    # 10-11. E1 (primary, confirmatory) and E2-E4 (secondary)
+    print("Primary analysis", flush=True)
+    R["primary"] = analyse("Primary", D, primary, boot)
+    save()
+    # 12. sensitivity (P4.1)
+    print("Sensitivity analyses", flush=True)
+    R["S1_incl_2026_07"] = analyse("S1", D, S1, boot)
+    R["S2_excl_candidate"] = analyse("S2", D, S2, boot)
+    R["S3_both"] = {"identical_to": "S2", "rows": int(S3.sum()), "note": "J is a subset of C (protocol 4.1)"}
+    save()
+    # 13. robustness (P4.2)
+    print("Robustness R1 and R2", flush=True)
+    tr1 = P["y_90"].notna() & (P["month"] <= pd.Period("2019-09", "M"))
+    train = P[tr1].copy()
+    train["y"] = train["y_90"].astype(int)
+    train["m"] = train["sb_months_since"].values
+    train["band6"] = band_of(train["m"].values, BANDS6)
+    r1mask = primary & (D["month"].values >= pd.Period("2020-01", "M"))
+    test = P.loc[D.index]
+    xgb = model.make("xgb", XGB_SEED)
+    xgb.set_params(n_jobs=XGB_THREADS)
+    xgb.fit(train[FEATURES], train["y"])
+    D["p_xgb_r1"] = clip(xgb.predict_proba(test[FEATURES])[:, 1])
+    rates, overall = b1_rates(train)
+    D["r_b1_r1"] = clip([rates.get(b, overall) for b in D["band6"].values])
+    D["r_b2_r1"] = clip(fit_b2(train).predict_proba(b2_design(D["m"].values))[:, 1])
+    R["R1_single_split"] = analyse("R1", D, r1mask, boot, pcol="p_xgb_r1", b1col="r_b1_r1", b2col="r_b2_r1",
+                                   extra_refs=())
+    r2mask = primary & ((D["y"].values == 0) | D["first_of_ep"].values)
+    R["R2_episode_level"] = analyse("R2", D, r2mask, boot)
+    for k in ("R1_single_split", "R2_episode_level"):
+        e1 = R[k]["E1"]
+        R[k]["E5_E1_holds"] = bool(e1["theta"] < 0 and e1["ci95"][1] < 0)
+        R[k]["E5_E3_same_as_primary"] = {g: R[k]["bands"][g].get("E3") == R["primary"]["bands"][g].get("E3")
+                                         for g in ("24-239", "240")}
+    save()
+    # 14. exploratory (P4.3) - labelled exploratory; no verdicts are drawn from these
+    print("Exploratory analyses", flush=True)
+    ex = {"label": "EXPLORATORY - no verdicts"}
+    ex["X1_complete_structural_data"] = analyse("X1", D, X1, boot, e1=True)
+    ex["logit_instead_of_xgb"] = descriptive(D.assign(p_xgb=D["p_logit"]), primary)
+    q = primary & D["r_b1_audit"].notna().values
+    yq, pq = D["y"].values[q], D["p_xgb"].values[q]
+    ex["B1_audit_vs_B1_quiet_rows"] = {"rows": int(q.sum()), "bss_vs_b1": bss(yq, pq, D["r_b1"].values[q]),
+                                       "bss_vs_b1_audit": bss(yq, pq, clip(D["r_b1_audit"].values[q]))}
+    curve = []
+    for m0 in range(6, 121, 6):
+        w = primary & (D["m"].values <= 239) & (np.abs(np.log1p(D["m"].values) - math.log1p(m0)) <= 0.25)
+        y = D["y"].values[w]
+        if y.sum() >= 10:
+            curve.append({"m0": m0, "rows": int(w.sum()), "positives": int(y.sum()),
+                          "ap_lift": ap(y, D["p_xgb"].values[w]) / y.mean()})
+    ex["rolling_ap_lift_curve"] = {"window": "|ln(1+m) - ln(1+m0)| <= 0.25, >= 10 positives", "points": curve}
+    for days in (30, 180):
+        H, _ = backtest(P, days, with_all=False)
+        H = H[H["month"].values < JUL26]  # no test month with all-missing infant mortality (cf. D2)
+        H["band6"] = band_of(H["m"].values, BANDS6)
+        H["band_inf"] = band_of(H["m"].values, BANDS_INF)
+        ex[f"horizon_{days}d"] = {g: {"rows": int((H["band_inf"] == g).sum()),
+                                      "ap_lift": (ap(H.loc[H["band_inf"] == g, "y"].values, H.loc[H["band_inf"] == g, "p_xgb"].values)
+                                                  / H.loc[H["band_inf"] == g, "y"].mean()) if H.loc[H["band_inf"] == g, "y"].sum() else None,
+                                      "bss_vs_b2": bss(H.loc[H["band_inf"] == g, "y"].values, H.loc[H["band_inf"] == g, "p_xgb"].values,
+                                                       H.loc[H["band_inf"] == g, "r_b2"].values)}
+                                  for _, _, g in BANDS_INF}
+    R["exploratory"] = ex
+    # 15. outputs
+    keep = ["iso3", "month", "test_year", "y", "m", "band6", "band_inf", "ep_inf", "first_of_ep", "flag10",
+            "p_climatology", "p_history", "p_logit", "p_xgb", "r_b1", "r_b1_audit", "r_b2", "r_b3", "r_b4",
+            "p_xgb_r1", "r_b1_r1", "r_b2_r1"]
+    out = D[keep].copy()
+    out["month"] = out["month"].astype(str)
+    out.to_csv(OUTDIR / "exp006_rows_90d.csv", index=False)
+    R["runtime_s"] = round(time.time() - t0)
+    R["status"] = "COMPLETED"
+    save()
+    pr = R["primary"]
+    lines = ["## EXP006 (lab-only) - protocol v1.1",
+             f"* Gates: A {R['gate_A']['result']}, B {R['gate_B']['result']}, C {R['gate_C']['result']}",
+             f"* E1 (primary): theta {pr['E1']['theta']:.6f}, 95% CI {pr['E1']['ci95']}, verdict **{pr['E1']['verdict']}**",
+             *[f"* E3 {g}: {pr['bands'][g]['E3']} (BSS vs B2 {pr['bands'][g]['bss_vs_b2']:.4f}, "
+               f"L5 {pr['bands'][g]['bss_vs_b2_L5']:.4f}, U95 {pr['bands'][g]['bss_vs_b2_U95']:.4f})" for g in ("24-239", "240")],
+             f"* E2 consistent: {pr['E2_consistent']}",
+             f"* E5: R1 E1 holds {R['R1_single_split']['E5_E1_holds']}, R2 E1 holds {R['R2_episode_level']['E5_E1_holds']}"]
+    (OUTDIR / "summary.md").write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()
