@@ -100,9 +100,36 @@ def b2_design(m: np.ndarray) -> np.ndarray:
     return np.column_stack([x, x ** 2, (m == 0).astype(float), cens.astype(float)])
 
 
+SKLEARN_PIN = "1.10.0"   # pipeline/requirements.txt
+LOGIT_MAX_ITER = 10000
+LOGIT_FITS = {"fits": 0, "not_converged": 0}
+
+
+def unpenalised_logit() -> LogisticRegression:
+    """P2.1 'unpenalised logistic regression' (B2, and the calibration slope in P2.3).
+
+    Verified against the pinned scikit-learn 1.10.0 (installed signature and source, 16 Dec 2026):
+    * LogisticRegression.__init__ has NO `penalty` argument in 1.10.0, so `penalty=None` is not
+      available there (it would be rejected as an unexpected keyword).
+    * `alpha` multiplies the penalty term; the 1.10.0 documentation states "alpha = 0 is equivalent
+      to unpenalized logistic regression".
+    * In fit(), alpha == 0 (with C left at its default) forces l1_ratio = 0, and the L2 strength
+      passed to the solver is alpha / sum(sample_weight) = 0: the objective is the plain negative
+      log-likelihood, i.e. the maximum-likelihood logistic regression the protocol specifies.
+    * solver is fixed to 'lbfgs' (liblinear refuses alpha = 0; 'auto' is avoided for transparency).
+    main() stops before any model is fitted if the installed version is not 1.10.0 (P5.4)."""
+    return LogisticRegression(alpha=0.0, solver="lbfgs", max_iter=LOGIT_MAX_ITER)
+
+
+def check_converged(lr: LogisticRegression) -> LogisticRegression:
+    LOGIT_FITS["fits"] += 1
+    if int(np.max(lr.n_iter_)) >= LOGIT_MAX_ITER:
+        LOGIT_FITS["not_converged"] += 1
+    return lr
+
+
 def fit_b2(train):
-    # alpha=0.0 is unpenalised logistic regression in scikit-learn 1.10 (P2.1 "unpenalised")
-    return LogisticRegression(alpha=0.0, max_iter=10000).fit(b2_design(train["m"].values), train["y"].values)
+    return check_converged(unpenalised_logit().fit(b2_design(train["m"].values), train["y"].values))
 
 
 def fit_b3(train):
@@ -163,7 +190,7 @@ def calib(y, p):
     lp = np.log(p / (1 - p))
     if y.sum() in (0, len(y)):
         return {"slope": np.nan, "intercept": np.nan, "citl_intercept": np.nan}
-    lr = LogisticRegression(alpha=0.0, max_iter=10000).fit(lp.reshape(-1, 1), y)
+    lr = check_converged(unpenalised_logit().fit(lp.reshape(-1, 1), y))
     a = 0.0                                   # intercept with logit(p) as offset: Newton-Raphson
     for _ in range(100):
         mu = 1 / (1 + np.exp(-(a + lp)))
@@ -185,9 +212,36 @@ def dm_test(y, p, r, iso):
     return {"mean_d": float(dbar), "se_cr1": se, "z": z, "p_two_sided": pval, "clusters": G}
 
 
-def topdecile_thresholds(df: pd.DataFrame, band_col: str, pcol: str) -> pd.Series:
-    """P2.3: 90th percentile of forecasts among rows of the same band in the same calendar month."""
-    return df.groupby([band_col, "month"])[pcol].transform(lambda s: np.quantile(s.values, 0.9))
+def top10_flags(mcode: np.ndarray, p: np.ndarray) -> np.ndarray:
+    """P2.3 top-10% rule, applied to the rows of ONE band of the scored set (called separately per band).
+
+    For each calendar month, the threshold is the 90th percentile of the forecasts of that month's
+    rows, by NumPy's default ('linear') definition: with the n values sorted v_0 <= ... <= v_{n-1},
+    h = 0.9 (n - 1), threshold = v_floor(h) + (h - floor(h)) (v_ceil(h) - v_floor(h)).
+    A row is flagged if its forecast is AT OR ABOVE the threshold, so ties at the threshold are all
+    flagged. Rows passed more than once (a country drawn twice in a bootstrap replicate) count as
+    separate rows, as in every other bootstrap statistic."""
+    order = np.lexsort((p, mcode))
+    ms, ps = mcode[order], p[order]
+    starts = np.r_[0, np.flatnonzero(ms[1:] != ms[:-1]) + 1]
+    sizes = np.diff(np.r_[starts, len(ms)])
+    h = 0.9 * (sizes - 1)
+    lo = np.floor(h).astype(int)
+    hi = np.minimum(lo + 1, sizes - 1)
+    v_lo, v_hi = ps[starts + lo], ps[starts + hi]
+    thr_g = np.minimum(v_lo + (h - lo) * (v_hi - v_lo), v_hi)  # guard: never above v_ceil(h) by rounding
+    thr = np.empty(len(p))
+    thr[order] = np.repeat(thr_g, sizes)
+    return p >= thr
+
+
+def recall_burden(flags: np.ndarray, first: np.ndarray) -> tuple[float, float]:
+    """P2.3: recall = caught first months / episodes; alert burden = flagged rows / caught episodes."""
+    n_ep = int(first.sum())
+    caught = int(flags[first].sum())
+    recall = caught / n_ep if n_ep else np.nan
+    burden = flags.sum() / caught if caught else np.nan
+    return recall, burden
 
 
 # ---------------------------------------------------------------- E1 spline (P3.2)
@@ -248,9 +302,9 @@ def sufficient(sub: pd.DataFrame, ep_col: str) -> tuple[bool, int, int]:
 def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, boot: Boot, pcol="p_xgb", b1col="r_b1",
             b2col="r_b2", e1=True, extra_refs=("r_b3", "r_b4", "p_climatology")) -> dict:
     """Primary-style analysis of one sample (P3.2-P3.5), with bootstrap intervals."""
-    D = D.assign(flag10=(D[pcol] >= topdecile_thresholds(D, "band_inf", pcol)).values)  # P2.3, for this forecast
     y_all, p_all, b1_all, b2_all = (D[c].values.astype(float) for c in ("y", pcol, b1col, b2col))
     m_all, inf_all = D["m"].values, D["band_inf"].values
+    mcode, first_any = D["mcode"].values, D["first_of_ep"].values
     out = {"sample": name, "rows": int(mask.sum()), "countries": int(D.loc[mask, "iso3"].nunique()),
            "positives": int(y_all[mask].sum())}
     groups = {g: mask & (inf_all == g) for _, _, g in BANDS_INF}
@@ -271,11 +325,10 @@ def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, boot: Boot, pcol="p_xg
             if rc in D:
                 e[f"bss_vs_{rc}"] = bss(y, p, D.loc[gm, rc].values.astype(float))
                 e[f"ap_{rc}"] = ap(y, D.loc[gm, rc].values.astype(float))
-        # P2.3 episode recall / alert burden (top-decile rule within band and month)
-        sub = D[gm]
-        firsts = sub[sub["y"] == 1].sort_values("month").groupby("ep_inf").head(1)
-        e["episode_recall_top10"] = float(firsts["flag10"].mean()) if len(firsts) else np.nan
-        e["alert_burden"] = float(sub["flag10"].sum() / firsts["flag10"].sum()) if firsts["flag10"].sum() else np.nan
+        # P2.3 episode recall / alert burden: thresholds from this band's scored rows, month by month
+        gi0 = np.flatnonzero(gm)
+        e["episode_recall_top10"], e["alert_burden"] = recall_burden(top10_flags(mcode[gi0], p_all[gi0]),
+                                                                     first_any[gi0])
         pts[g] = e
     out["bands"] = pts
     # E1 (P3.2): rows with 0 <= m <= 239
@@ -289,8 +342,6 @@ def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, boot: Boot, pcol="p_xg
     bs = {g: {k: [] for k in ("ap_lift", "ap_diff_vs_b2", "bss_vs_b1", "bss_vs_b2", "citl_ratio", "recall")}
           for g in groups}
     th_bs, degenerate = [], {g: 0 for g in groups}
-    first_flag = D["first_of_ep"].values & D["flag10"].values
-    first_any = D["first_of_ep"].values
     for b in range(B):
         idx = boot.replicate(b)
         if e1:
@@ -309,8 +360,8 @@ def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, boot: Boot, pcol="p_xg
                 bs[g]["ap_lift"].append(a_x / y.mean())
                 bs[g]["ap_diff_vs_b2"].append(a_x - a_2)
                 bs[g]["citl_ratio"].append(p.mean() / y.mean())
-                nf = first_any[gi].sum()
-                bs[g]["recall"].append(first_flag[gi].sum() / nf if nf else np.nan)
+                # thresholds RECALCULATED in this replicate, per month, within this band (forecasts fixed)
+                bs[g]["recall"].append(recall_burden(top10_flags(mcode[gi], p), first_any[gi])[0])
             bs[g]["bss_vs_b1"].append(bss(y, p, r1))
             bs[g]["bss_vs_b2"].append(bss(y, p, r2))
     if e1:
@@ -363,7 +414,7 @@ def prepare(D: pd.DataFrame, pcol="p_xgb") -> pd.DataFrame:
     order = D.sort_values(["iso3", "month"]).index
     first = D.loc[order].groupby("ep_inf").head(1).index
     D["first_of_ep"] = D.index.isin(first)
-    D["flag10"] = D[pcol] >= topdecile_thresholds(D, "band_inf", pcol)
+    D["mcode"] = pd.factorize(D["month"])[0]  # calendar-month code for the top-10% rule (P2.3)
     return D
 
 
@@ -386,6 +437,10 @@ def main():
     # 1. environment
     R["environment"] = rr.environment()
     save()
+    import inspect
+    import sklearn
+    if sklearn.__version__ != SKLEARN_PIN or "alpha" not in inspect.signature(LogisticRegression).parameters:
+        stop(f"scikit-learn {sklearn.__version__} is not the pinned {SKLEARN_PIN}: unpenalised-logit API unverified")
     # 2. Gate A (P5.1): UCDP, auxiliary inputs, forecasts.json/meta.json (run_repro), plus backtest-90d.csv
     rr.verify_inputs()
     bt_path = rr.REPO / "data/early-warning/backtest-90d.csv"
@@ -525,12 +580,13 @@ def main():
                                   for _, _, g in BANDS_INF}
     R["exploratory"] = ex
     # 15. outputs
-    keep = ["iso3", "month", "test_year", "y", "m", "band6", "band_inf", "ep_inf", "first_of_ep", "flag10",
+    keep = ["iso3", "month", "test_year", "y", "m", "band6", "band_inf", "ep_inf", "first_of_ep",
             "p_climatology", "p_history", "p_logit", "p_xgb", "r_b1", "r_b1_audit", "r_b2", "r_b3", "r_b4",
             "p_xgb_r1", "r_b1_r1", "r_b2_r1"]
     out = D[keep].copy()
     out["month"] = out["month"].astype(str)
     out.to_csv(OUTDIR / "exp006_rows_90d.csv", index=False)
+    R["unpenalised_logit_fits"] = dict(LOGIT_FITS)   # any non-converged fit is reported, not hidden
     R["runtime_s"] = round(time.time() - t0)
     R["status"] = "COMPLETED"
     save()
