@@ -358,10 +358,13 @@ def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, pcol="p_xgb", b1col="r
                               "alert_share")}
           for g in groups}
     th_bs, degenerate, bss_den0 = [], {g: 0 for g in groups}, {g: 0 for g in groups}
+    e1_rank_deficient = 0
     for b in range(B):
         idx = boot.replicate(b)
         if e1:
             ci = idx[curve[idx]]
+            if np.linalg.matrix_rank(X_all[ci]) < X_all.shape[1]:
+                e1_rank_deficient += 1   # recorded only; the estimate itself is not altered
             th_bs.append(theta(X_all[ci], d_all[ci]))
         for g, gm in groups.items():
             gi = idx[gm[idx]]
@@ -387,7 +390,9 @@ def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, pcol="p_xgb", b1col="r
                 bss_den0[g] += 1   # P3.4: replicate dropped (denominator 0), counted and reported
     if e1:
         lo, hi = pct(th_bs, 2.5), pct(th_bs, 97.5)
-        out["E1"].update({"ci95": [lo, hi], "verdict": verdict_e1(lo, hi)})
+        out["E1"].update({"ci95": [lo, hi], "verdict": verdict_e1(lo, hi), "replicates": len(th_bs),
+                          "replicates_non_finite": int(np.sum(~np.isfinite(th_bs))),
+                          "replicates_rank_deficient_design": e1_rank_deficient})
     for g in groups:
         e = pts[g]
         e["degenerate_replicates"] = degenerate[g]
@@ -395,6 +400,9 @@ def analyse(name: str, D: pd.DataFrame, mask: np.ndarray, pcol="p_xgb", b1col="r
         e["ap_interval_unreliable"] = degenerate[g] > 0.05 * B
         for k, v in bs[g].items():
             e[f"{k}_ci95"] = [pct(v, 2.5), pct(v, 97.5)]
+            # every replicate is accounted for: B = used + recorded-but-invalid (NaN) + skipped (degenerate)
+            e[f"{k}_replicates_used"] = int(np.sum(np.isfinite(v)))
+            e[f"{k}_replicates_invalid_nan"] = int(np.sum(~np.isfinite(v)))
         v = bs[g]["bss_vs_b2"]
         e["bss_vs_b2_L5"], e["bss_vs_b2_U95"] = pct(v, 5), pct(v, 95)
         if g in ("24-239", "240"):   # E3 (P3.4)
