@@ -1,0 +1,28 @@
+# REGISTRATION ONLY (main).
+# GitHub shows a "Run workflow" button only for workflows whose file exists on the default branch.
+# When the run is started on lab-linux-repro, GitHub uses THAT branch's version of this file,
+# which holds the real EXP006 job. This copy on main contains no research code, checks nothing out,
+# has no permissions and never executes EXP006: if it is started on main it only prints a message
+# and fails.
+name: Lab EXP006 (lab-linux-repro only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type RUN EXP006 to confirm Med has approved this run'
+        required: true
+        default: ''
+
+permissions: {}
+
+jobs:
+  refuse-on-main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Registration only
+        run: |
+          echo "This is the registration copy on ${GITHUB_REF}. It runs nothing."
+          echo "Select the branch lab-linux-repro when starting the workflow."
+          exit 1
