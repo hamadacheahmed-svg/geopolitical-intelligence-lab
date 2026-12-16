@@ -4,12 +4,8 @@
 # published data. Its only output is a downloadable artifact attached to the run.
 name: Lab Linux reproduction test
 
+# Manual start only (approved 2026-12-16): no push or schedule trigger, so pushing never runs it.
 on:
-  push:
-    branches: [lab-linux-repro]
-    paths:
-      - "lab/linux_repro/**"
-      - ".github/workflows/lab-linux-repro.yml"
   workflow_dispatch:
 
 permissions:

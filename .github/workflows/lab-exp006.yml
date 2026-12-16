@@ -1,0 +1,83 @@
+# EXP006 runner (lab-linux-repro only).
+# Manual start only: no push or schedule trigger, so committing or pushing never runs it.
+# It runs only when started on lab-linux-repro AND the confirmation text is typed exactly.
+# No secrets, read-only repository access; writes nothing to Supabase, the website or published data.
+name: Lab EXP006 (lab-linux-repro only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type RUN EXP006 to confirm Med has approved this run'
+        required: true
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-exp006
+  cancel-in-progress: false
+
+jobs:
+  # Visible refusal: if the branch or the confirmation text is wrong, this job fails with a message
+  # and the EXP006 job below is skipped.
+  guard:
+    if: github.ref != 'refs/heads/lab-linux-repro' || inputs.confirm != 'RUN EXP006'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Refuse
+        run: |
+          echo "Refused: EXP006 runs only on lab-linux-repro with the confirmation text RUN EXP006 (ref: ${GITHUB_REF})."
+          exit 1
+
+  exp006:
+    if: github.ref == 'refs/heads/lab-linux-repro' && inputs.confirm == 'RUN EXP006'
+    runs-on: ubuntu-latest          # same runner label as Version 2 and the earlier lab runs
+    timeout-minutes: 240            # bootstrap runtime is unmeasured (estimate 30-90 min)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Version 2's pinned dependencies
+        run: python -m pip install -r pipeline/requirements.txt
+
+      - name: Record commit
+        run: |
+          mkdir -p "$RUNNER_TEMP/exp006"
+          echo "commit ${GITHUB_SHA} ref ${GITHUB_REF} run ${GITHUB_RUN_ID}" | tee "$RUNNER_TEMP/exp006/run_context.txt"
+
+      # exp006.py itself runs Gates A, B and C before any baseline or metric and exits with code 1
+      # if any gate fails; pipefail makes that exit code fail this step despite the tee.
+      - name: EXP006 (gates A, B, C first; stops on any failure)
+        shell: bash
+        run: |
+          set -o pipefail
+          python -u lab/linux_repro/exp006.py "$RUNNER_TEMP/exp006" 2>&1 | tee "$RUNNER_TEMP/exp006/exp006_log.txt"
+
+      - name: Summary
+        if: always()
+        run: |
+          cat "$RUNNER_TEMP/exp006/summary.md" >> "$GITHUB_STEP_SUMMARY" || echo "No summary: see exp006_report.json and exp006_log.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload results and diagnostics (no raw UCDP files)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-exp006-results
+          path: |
+            ${{ runner.temp }}/exp006/*.json
+            ${{ runner.temp }}/exp006/*.csv
+            ${{ runner.temp }}/exp006/*.md
+            ${{ runner.temp }}/exp006/*.txt
+            ${{ runner.temp }}/exp006/gate_ab/*.json
+            ${{ runner.temp }}/exp006/gate_ab/*.csv
+            ${{ runner.temp }}/exp006/gate_ab/*.md
+          if-no-files-found: warn
+          retention-days: 90
