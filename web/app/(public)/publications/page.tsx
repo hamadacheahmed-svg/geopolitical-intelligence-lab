@@ -11,7 +11,7 @@ export default function Publications() {
     <>
       <PageTitle
         title="Publications"
-        lead="Original GIL analysis: intelligence briefings, country risk assessments, conflict and escalation assessments, early-warning reports, forecasting analysis and thematic research. Every publication is dated, sourced, archived and corrected in public."
+        lead="Original GIL analysis: weekly intelligence briefings, monthly global risk assessments and forecasting performance reports, country risk assessments, special reports on major crises, and research. Each is reviewed by an analyst before release, and is dated, sourced, archived and corrected in public."
       />
       {SHOW_DRAFTS && (
         <p role="note" className="border-warn/40 text-warn m-0 rounded-md border px-3 py-2 text-[13px]">

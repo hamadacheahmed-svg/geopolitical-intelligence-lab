@@ -229,7 +229,10 @@ def main(argv=None) -> int:
     x = sub.add_parser("news", help="test the GDELT news fetch for the current highest-risk countries (read-only)")
     x.add_argument("--snapshot", default=str(config.SNAPSHOT_DIR))
     x.add_argument("--json", default="")
-    x = sub.add_parser("brief", help="draft the monthly early-warning report (status: draft)")
+    x = sub.add_parser("brief", help="draft a GIL publication (status: draft; never published automatically)")
+    x.add_argument("kind", choices=["weekly", "monthly", "performance", "country", "special"])
+    x.add_argument("--iso3", default="", help="country code(s), comma-separated, for country and special reports")
+    x.add_argument("--title", default="", help="title of a special report")
     x.add_argument("--snapshot", default=str(config.SNAPSHOT_DIR))
     x.add_argument("--out", default=str(config.REPO_DIR / "web" / "content" / "publications"))
     a = ap.parse_args(argv)
@@ -238,8 +241,9 @@ def main(argv=None) -> int:
         from pathlib import Path
 
         from . import brief
-        out = brief.write(Path(a.snapshot), Path(a.out), config.REPO_DIR / "web" / "content" / "review" / "notes.json")
-        print(f"Draft written to {out}")
+        out = brief.write(a.kind, Path(a.snapshot), Path(a.out),
+                          config.REPO_DIR / "web" / "content" / "review" / "notes.json", iso3=a.iso3, title=a.title)
+        print(f"Draft written to {out}" if out else "A report for this period already exists; nothing written.")
         return 0
     if a.cmd == "news":
         return _news(a)

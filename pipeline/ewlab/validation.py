@@ -146,7 +146,7 @@ def build(snapshot: Path) -> dict:
     rep = {"generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
            "model_version": config.MODEL_VERSION, "horizon_days": config.PRIMARY_HORIZON_DAYS,
            "method": "Rolling-origin backtest: each test year predicted by models trained only on earlier years. "
-                     "Onsets = country-months with no state-based event in the previous 12 months.",
+                     "Onsets are country-months with no state-based event in the previous 12 months.",
            "thresholds": config.ALERT_THRESHOLDS}
     rep["backtest"] = evaluate(load_backtest(bt)) if bt.exists() else {"status": "missing"}
     rep["live"] = live_outcomes(snapshot / "archive" / "outcomes.csv")
