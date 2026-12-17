@@ -83,7 +83,12 @@ export function CountryTable({ rows, regions }: { rows: CountryRow[]; regions: s
           {shown.length} of {rows.length} countries
         </span>
       </div>
-      <div className="overflow-x-auto">
+      <div
+        className="overflow-x-auto"
+        tabIndex={0}
+        role="region"
+        aria-label="Table (scrolls sideways on small screens)"
+      >
         <table className="w-full min-w-[640px] text-[14px]">
           <caption className="sr-only">Armed-conflict forecasts by country</caption>
           <thead className="text-mut text-left text-[12px]">

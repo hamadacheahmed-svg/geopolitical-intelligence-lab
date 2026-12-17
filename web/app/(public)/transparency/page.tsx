@@ -39,7 +39,12 @@ export default function Transparency() {
               Declared by GIL&apos;s founder. Last reviewed {formatDate(reviewed)}. Entries are quoted as
               declared.
             </p>
-            <div className="overflow-x-auto">
+            <div
+              className="overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="Table (scrolls sideways on small screens)"
+            >
               <table className="w-full min-w-[560px] text-[14px]">
                 <thead className="text-mut text-left text-[12px]">
                   <tr>

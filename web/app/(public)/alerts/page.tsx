@@ -39,7 +39,12 @@ export default function AlertArchive() {
           <h2 id={`r-${cutoff}`} className="text-[20px] font-semibold">
             Round with data to {formatDate(cutoff)}
           </h2>
-          <div className="overflow-x-auto">
+          <div
+            className="overflow-x-auto"
+            tabIndex={0}
+            role="region"
+            aria-label="Table (scrolls sideways on small screens)"
+          >
             <table className="w-full min-w-[760px] text-[14px]">
               <thead className="text-mut text-left text-[12px]">
                 <tr>

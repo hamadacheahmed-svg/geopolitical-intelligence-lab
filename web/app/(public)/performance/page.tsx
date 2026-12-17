@@ -69,7 +69,12 @@ export default function Performance() {
             record.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div
+            className="overflow-x-auto"
+            tabIndex={0}
+            role="region"
+            aria-label="Table (scrolls sideways on small screens)"
+          >
             <table className="w-full min-w-[640px] text-[14px]">
               <thead className="text-mut text-left text-[12px]">
                 <tr>
@@ -112,7 +117,12 @@ export default function Performance() {
           are trained only on earlier data and scored on that year. Brier score: lower is better (0 is
           perfect). Country-months pooled across all test years.
         </p>
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label="Table (scrolls sideways on small screens)"
+        >
           <table className="w-full min-w-[640px] text-[14px]">
             <thead className="text-mut text-left text-[12px]">
               <tr>
@@ -155,7 +165,12 @@ export default function Performance() {
           Computed from {DATA.backtestRows.toLocaleString("en-GB")} out-of-sample country-month predictions
           published in the repository (data/early-warning/backtest-90d.csv), at GIL&apos;s alert thresholds.
         </p>
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label="Table (scrolls sideways on small screens)"
+        >
           <table className="w-full min-w-[720px] text-[14px]">
             <thead className="text-mut text-left text-[12px]">
               <tr>
@@ -253,7 +268,12 @@ export default function Performance() {
       </div>
 
       <Panel title="Year by year (90 days, Brier score)">
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label="Table (scrolls sideways on small screens)"
+        >
           <table className="w-full min-w-[560px] text-[14px]">
             <thead className="text-mut text-left text-[12px]">
               <tr>

@@ -83,7 +83,7 @@ export function WorldMap({
       </div>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        role="img"
+        role="group"
         aria-label={`World map of ${h}-day armed-conflict probabilities. The country list below gives the same figures as text.`}
         className="h-auto w-full rounded-md bg-[#0a1220]"
       >

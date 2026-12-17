@@ -48,10 +48,10 @@ test("observed events are labelled as preliminary reporting", async ({ page }) =
 
 test("the map links countries to their profiles and switches horizon", async ({ page }) => {
   await page.goto("/");
-  const map = page.getByRole("img", { name: /World map of 90-day/ });
+  const map = page.getByRole("group", { name: /World map of 90-day/ });
   await expect(map).toBeVisible();
   await page.getByRole("button", { name: "180 days" }).click();
-  await expect(page.getByRole("img", { name: /World map of 180-day/ })).toBeVisible();
+  await expect(page.getByRole("group", { name: /World map of 180-day/ })).toBeVisible();
   await page.locator('a[href="/countries/AFG"]').first().click();
   await expect(page).toHaveURL(/\/countries\/AFG$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Afghanistan");

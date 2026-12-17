@@ -25,7 +25,12 @@ export default function Sources() {
           every Monday on GitHub Actions; if a source fails, the previous data are kept and the failure is
           shown here.
         </p>
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          tabIndex={0}
+          role="region"
+          aria-label="Table (scrolls sideways on small screens)"
+        >
           <table className="w-full min-w-[620px] text-[14px]">
             <thead className="text-mut text-left text-[12px]">
               <tr>
