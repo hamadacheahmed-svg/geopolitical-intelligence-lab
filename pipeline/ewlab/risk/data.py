@@ -37,7 +37,10 @@ def fetch_worldbank(universe: set[str], start: int = 1985) -> pd.DataFrame:
 
 
 # ------------------------------------------------------- Powell and Thyne coups (free, cited)
-POWELL_THYNE_URL = "https://www.uky.edu/~clthyn2/coup_data/powell_thyne_coups_final.txt"
+# The authors moved the data from the University of Kentucky site to Jonathan Powell's site in 2026;
+# each update gets a new dated file name, so the page is read for the newest pt_YYYYMMDD.csv.
+POWELL_THYNE_PAGE = "https://jonathanmpowell.com/coups/"
+POWELL_THYNE_URL = "https://jonathanmpowell.com/wp-content/uploads/2026/08/pt_20260829.csv"  # fallback
 # Correlates of War state numbers that differ from Gleditsch-Ward, or name states with a successor.
 COW_OVERRIDES = {255: "DEU", 260: "DEU", 265: "DEU", 345: "SRB", 347: "XKX", 678: "YEM", 679: "YEM",
                  680: "YEM", 816: "VNM", 817: "VNM", 626: "SSD", 860: "TLS", 529: "ETH", 530: "ETH"}
@@ -45,8 +48,8 @@ COW_OVERRIDES = {255: "DEU", 260: "DEU", 265: "DEU", 345: "SRB", 347: "XKX", 678
 
 def parse_powell_thyne(text: str) -> pd.DataFrame:
     """One row per coup attempt: iso3, year, month, day, success (1) or failure (0)."""
-    raw = pd.read_csv(io.StringIO(text), sep="\t")
-    raw.columns = [c.strip().lower() for c in raw.columns]
+    raw = pd.read_csv(io.StringIO(text), sep=None, engine="python")
+    raw.columns = [str(c).strip().lstrip("\ufeff").lower() for c in raw.columns]
     need = {"country", "ccode", "year", "month", "day", "coup"}
     if not need <= set(raw.columns):
         raise ValueError(f"Powell and Thyne file lacks columns {sorted(need - set(raw.columns))}")
@@ -67,8 +70,21 @@ def parse_powell_thyne(text: str) -> pd.DataFrame:
     return out.sort_values(["year", "month", "day"]).reset_index(drop=True)
 
 
+def latest_powell_thyne_url(html: str) -> str | None:
+    full = re.findall(r"(https?://[^\s\"'<>]*/pt_\d{8}[^\s\"'<>/]*\.csv)", html)
+    if not full:
+        return None
+    return max(full, key=lambda u: re.search(r"pt_(\d{8})", u).group(1))
+
+
 def fetch_powell_thyne() -> tuple[pd.DataFrame, dict]:
-    d = download(POWELL_THYNE_URL, "powell_thyne_coups_final.txt", max_age_hours=24)
+    url = POWELL_THYNE_URL
+    try:
+        r = session().get(POWELL_THYNE_PAGE, timeout=config.HTTP_TIMEOUT)
+        url = latest_powell_thyne_url(r.text) or url
+    except Exception:
+        pass
+    d = download(url, url.rsplit("/", 1)[-1], max_age_hours=24)
     text = d.path.read_text(encoding="utf-8", errors="replace")
     df = parse_powell_thyne(text)
     return df, {"url": d.url, "sha256": d.sha256, "last_modified": d.last_modified, "rows": len(df),
@@ -131,6 +147,8 @@ def fetch_acd(version: str | None = None) -> tuple[pd.DataFrame, dict]:
 PROBES = [
     # (id, category, url, licence note)
     ("powell-thyne", "political-instability", POWELL_THYNE_URL, "Free academic data; cite Powell and Thyne (2011)"),
+    ("powell-elections", "elections-democracy", "https://jonathanmpowell.com/wp-content/uploads/2026/04/electionlist.xlsx",
+     "Free academic data (Powell); terms to confirm with the authors"),
     ("ucdp-acd", "interstate-tensions", ACD_URLS[0].format(v="261"), "CC BY 4.0"),
     ("ucdp-nonstate", "political-violence", "https://ucdp.uu.se/downloads/nsos/ucdp-nonstate-261-csv.zip", "CC BY 4.0"),
     ("ucdp-onesided", "political-violence", "https://ucdp.uu.se/downloads/nsos/ucdp-onesided-261-csv.zip", "CC BY 4.0"),
@@ -149,7 +167,7 @@ PROBES = [
     ("un-sanctions", "economic-crises", "https://scsanctions.un.org/resources/xml/en/consolidated.xml",
      "UN Security Council consolidated list (public)"),
     ("eu-sanctions", "economic-crises",
-     "https://webgate.ec.europa.eu/fsd/fsf/public/files/csvFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw",
+     "https://data.europa.eu/api/hub/search/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions",
      "EU open data (reuse allowed with attribution)"),
     ("owid-energy", "economic-crises", "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv",
      "CC BY 4.0"),

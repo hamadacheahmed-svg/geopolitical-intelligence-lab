@@ -91,9 +91,13 @@ def validate(panel: pd.DataFrame, spec: TargetSpec, folds, ycol: str = "y") -> t
                          **{m: round(float(np.mean((d[f"p_{m}"] - d["y"]) ** 2)), 5) for m in MODELS}})
         print(f"  {spec.id} {Y}: n={len(d)} events={int(d['y'].sum())} " +
               " ".join(f"{m}={per_year[-1][m]:.4f}" for m in MODELS), flush=True)
+    if not parts:
+        return {"target": spec.id, "definition": spec.definition, "unit": spec.unit, "status": "not run",
+                "reason": "no fold had both outcomes in training (outcome data missing)", "passed": False,
+                "checks": {}, "best_model": None, "relative_calibration_error": None}, pd.DataFrame()
     oos = pd.concat(parts, ignore_index=True)
     y = oos["y"].values
-    rep = {"target": spec.id, "definition": spec.definition, "unit": spec.unit,
+    rep = {"target": spec.id, "definition": spec.definition, "unit": spec.unit, "status": "run",
            "test_years": [r["test_year"] for r in per_year], "per_year": per_year, "pooled": {}, "onset": {}}
     for m in MODELS:
         p = oos[f"p_{m}"].values

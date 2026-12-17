@@ -136,3 +136,11 @@ def test_lab_run_end_to_end_offline(tmp_path, monkeypatch):
     assert mli["political-violence"]["model_ns"]["probability"] is not None
     assert mli["interstate-tensions"]["model"] is None
     assert mon["status"] == "lab only - not published"
+
+
+def test_latest_powell_thyne_url_picks_newest_file():
+    html = ('<a href="https://jonathanmpowell.com/wp-content/uploads/2026/08/pt_20260829.csv">csv</a>'
+            '<a href="https://jonathanmpowell.com/wp-content/uploads/2026/07/pt_20260708.csv">old</a>')
+    assert data.latest_powell_thyne_url(html).endswith("pt_20260829.csv")
+    assert data.latest_powell_thyne_url("<p>none</p>") is None
+    assert len(data.parse_powell_thyne(PT.replace("\t", ","))) == 5

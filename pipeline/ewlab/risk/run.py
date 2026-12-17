@@ -88,8 +88,16 @@ def lab(out: Path) -> int:
             folds = evaluate.annual_folds(panel, 2000)
         else:
             continue
-        rep, oos = evaluate.validate(panel, spec, folds)
+        src_missing = (spec.id == "PI-COUP" and coups is None) or (spec.id == "IS-WAR" and acd is None)
+        if src_missing:
+            rep, oos = {"target": spec.id, "status": "not run", "reason": "source unavailable this run",
+                        "passed": False, "checks": {}, "best_model": None,
+                        "relative_calibration_error": None}, pd.DataFrame()
+        else:
+            rep, oos = evaluate.validate(panel, spec, folds)
         res["targets"][spec.id] = {"category": cat.id, **rep}
+        if rep["status"] != "run":
+            continue
         oos_all.append(oos.assign(target=spec.id))
         if spec.id != "IS-WAR":  # ACD has no data for the current year yet
             cur = panel[panel["year"] == this_year]
@@ -105,12 +113,15 @@ def lab(out: Path) -> int:
         panel = mp.assign(y=mp[f"y_{spec.id}"])
         rep, oos = evaluate.validate(panel, spec, evaluate.monthly_folds(panel, 2012, monthly.H))
         res["targets"][spec.id] = {"category": cat.id, **rep}
+        if rep["status"] != "run":
+            continue
         oos_all.append(oos.assign(target=spec.id))
         cur = panel[panel["month"] == panel["month"].max()]
         p = evaluate.fit_current(panel, spec, rep["best_model"], cur)
         current[spec.id] = dict(zip(cur["iso3"], p))
         res["targets"][spec.id]["current_origin"] = f"data cutoff {cutoff.date()}"
-    pd.concat(oos_all, ignore_index=True).to_csv(out / "oos_predictions.csv.gz", index=False)
+    if oos_all:
+        pd.concat(oos_all, ignore_index=True).to_csv(out / "oos_predictions.csv.gz", index=False)
 
     # ------------------------------------------------------------------- monitor
     last_m = mp[mp["month"] == mp["month"].max()].set_index("iso3")
@@ -121,7 +132,7 @@ def lab(out: Path) -> int:
     passed = {k: v.get("passed", False) for k, v in res["targets"].items()}
     countries_out = []
     for iso in sorted(universe):
-        cps = coups[coups["iso3"] == iso] if coups is not None else pd.DataFrame()
+        cps = coups[coups["iso3"] == iso] if coups is not None else pd.DataFrame(columns=["year"])
         recent = cps[cps["year"] >= this_year - 4]
         lc = cps.iloc[-1] if len(cps) else None
         row = last_m.loc[iso] if iso in last_m.index else None
@@ -177,12 +188,13 @@ def lab(out: Path) -> int:
                                "targets": [{"id": t.id, "definition": t.definition, "unit": t.unit,
                                             "validated": bool(passed.get(t.id))} for t in c.targets]}
                               for c in CATEGORIES],
-               "validation": {k: {kk: v[kk] for kk in ("passed", "checks", "best_model", "relative_calibration_error")}
-                              | {"pooled": {m: {x: v["pooled"][m][x] for x in ("n", "events", "brier", "auc",
+               "validation": {k: ({kk: v.get(kk) for kk in ("status", "reason", "passed", "checks", "best_model",
+                                                                      "relative_calibration_error")}
+                              | ({"pooled": {m: {x: v["pooled"][m][x] for x in ("n", "events", "brier", "auc",
                                                                                  "skill_vs_climatology")}
                                             for m in v["pooled"]},
                                  "onset": {m: {x: v["onset"][m][x] for x in ("n", "events", "brier", "auc")}
-                                           for m in v["onset"]}}
+                                           for m in v["onset"]}} if v.get("status") == "run" else {}))
                               for k, v in res["targets"].items()},
                "countries": countries_out}
     (out / "results.json").write_text(json.dumps(res, indent=1, default=str))
