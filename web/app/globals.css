@@ -1,26 +1,150 @@
 @import "tailwindcss";
 
-/* Colours carried over from version 1 (styles.css at the repository root). */
-@theme {
-  --color-bg: #0d1420;
-  --color-panel: #141d2b;
-  --color-panel2: #1a2536;
-  --color-side: #0a0f18;
-  --color-line: #26344a;
-  --color-line2: #33445e;
-  --color-ink: #e6ebf2;
-  --color-mut: #93a1b5;
-  --color-dim: #8492a7;
-  --color-acc: #5aa9ff;
-  --color-accink: #8ec5ff;
-  --color-acc2: #2a6fcc;
-  --color-ok: #4fc3a1;
-  --color-warn: #f0b34a;
-  --color-bad: #ff6b7a;
-  --color-vio: #b59cff;
+/*
+ * Colour tokens. Utilities (bg-panel, text-mut, border-line…) read CSS variables, so a theme is a set of
+ * variable values. The private workspace keeps the original dark values (:root). The public website
+ * (.gil-public, app/(public)/layout.tsx) uses the "Day" briefing theme, and its "Night" version when the
+ * device asks for dark mode. Colour has fixed meanings there: red = warning, amber = watch,
+ * blue = model probability; ok/violet are kept for evidence labels.
+ */
+@theme inline {
+  --color-bg: var(--gil-bg);
+  --color-panel: var(--gil-panel);
+  --color-panel2: var(--gil-panel2);
+  --color-side: var(--gil-side);
+  --color-line: var(--gil-line);
+  --color-line2: var(--gil-line2);
+  --color-ink: var(--gil-ink);
+  --color-mut: var(--gil-mut);
+  --color-dim: var(--gil-dim);
+  --color-acc: var(--gil-acc);
+  --color-accink: var(--gil-accink);
+  --color-acc2: var(--gil-acc2);
+  --color-ok: var(--gil-ok);
+  --color-warn: var(--gil-warn);
+  --color-bad: var(--gil-bad);
+  --color-vio: var(--gil-vio);
+  /* Public-site extras */
+  --color-band: var(--gil-band);
+  --color-bandink: var(--gil-bandink);
+  --color-bandmut: var(--gil-bandmut);
+  --color-watchfill: var(--gil-watchfill);
+  --color-watchbg: var(--gil-watchbg);
+  --color-badbg: var(--gil-badbg);
+  --color-r0: var(--gil-r0);
+  --color-r1: var(--gil-r1);
+  --color-r2: var(--gil-r2);
+  --color-r3: var(--gil-r3);
+  --color-r4: var(--gil-r4);
+  --color-bar: var(--gil-bar);
 
   --font-sans: var(--font-plex-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-archivo), var(--font-plex-sans), system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
+}
+
+/* Original dark values (version 1 colours), used by the private workspace. */
+:root {
+  --gil-bg: #0d1420;
+  --gil-panel: #141d2b;
+  --gil-panel2: #1a2536;
+  --gil-side: #0a0f18;
+  --gil-line: #26344a;
+  --gil-line2: #33445e;
+  --gil-ink: #e6ebf2;
+  --gil-mut: #93a1b5;
+  --gil-dim: #8492a7;
+  --gil-acc: #5aa9ff;
+  --gil-accink: #8ec5ff;
+  --gil-acc2: #2a6fcc;
+  --gil-ok: #4fc3a1;
+  --gil-warn: #f0b34a;
+  --gil-bad: #ff6b7a;
+  --gil-vio: #b59cff;
+  --gil-band: #0a0f18;
+  --gil-bandink: #e6ebf2;
+  --gil-bandmut: #93a1b5;
+  --gil-watchfill: #f0b34a;
+  --gil-watchbg: #2b2412;
+  --gil-badbg: #2f1519;
+  --gil-r0: #1f2b3e;
+  --gil-r1: #0f4a96;
+  --gil-r2: #2370cd;
+  --gil-r3: #519ced;
+  --gil-r4: #9dc8f7;
+  --gil-bar: #338ced;
+}
+
+/* Public website, "Day" (default). */
+.gil-public {
+  color-scheme: light;
+  --gil-bg: #ffffff;
+  --gil-panel: #f4f5f6;
+  --gil-panel2: #eceef0;
+  --gil-side: #0d0f12;
+  --gil-line: #d8dbde;
+  --gil-line2: #b4b9be;
+  --gil-ink: #0d0f12;
+  --gil-mut: #41474e;
+  --gil-dim: #5c636a;
+  --gil-acc: #1757ac;
+  --gil-accink: #1757ac;
+  --gil-acc2: #1757ac;
+  --gil-ok: #00703c;
+  --gil-warn: #8a5200;
+  --gil-bad: #c8102e;
+  --gil-vio: #5b3cc4;
+  --gil-band: #0d0f12;
+  --gil-bandink: #f3f4f5;
+  --gil-bandmut: #aab0b6;
+  --gil-watchfill: #e89a00;
+  --gil-watchbg: #fdf3e0;
+  --gil-badbg: #fbe9eb;
+  /* Sequential single-hue ramp for probabilities (dataviz reference blue): pale = low, deep = high. */
+  --gil-r0: #e3e6e9;
+  --gil-r1: #b6d5f8;
+  --gil-r2: #6aabf1;
+  --gil-r3: #2370cd;
+  --gil-r4: #0e3d7e;
+  --gil-bar: #2370cd;
+  background: var(--gil-bg);
+  color: var(--gil-ink);
+}
+
+/* Public website, "Night": same design, selected steps for a dark surface (light = high on the map). */
+@media (prefers-color-scheme: dark) {
+  .gil-public {
+    color-scheme: dark;
+    --gil-bg: #0e0f11;
+    --gil-panel: #16181b;
+    --gil-panel2: #1e2125;
+    --gil-side: #000000;
+    --gil-line: #2b2e33;
+    --gil-line2: #454a51;
+    --gil-ink: #eceef0;
+    --gil-mut: #b9bec4;
+    --gil-dim: #9aa0a7;
+    --gil-acc: #84b9f3;
+    --gil-accink: #84b9f3;
+    --gil-acc2: #2370cd;
+    --gil-ok: #3ccf7c;
+    --gil-warn: #f2b13a;
+    --gil-bad: #ff6b6e;
+    --gil-vio: #b3a3f5;
+    --gil-band: #000000;
+    --gil-bandink: #eceef0;
+    --gil-bandmut: #9aa0a7;
+    --gil-watchfill: #e89a00;
+    --gil-watchbg: #2e230d;
+    --gil-badbg: #36161a;
+    --gil-r0: #25292e;
+    --gil-r1: #0f4a96;
+    --gil-r2: #1b64be;
+    --gil-r3: #519ced;
+    --gil-r4: #b6d5f8;
+    --gil-bar: #519ced;
+  }
 }
 
 /* Base styles go in the base layer so Tailwind utility classes can override them. */
@@ -35,13 +159,13 @@
   }
 
   body {
-    background: var(--color-bg);
-    color: var(--color-ink);
+    background: var(--gil-bg);
+    color: var(--gil-ink);
     overflow-x: clip;
   }
 
   a {
-    color: var(--color-accink);
+    color: var(--gil-accink);
   }
 
   /* Links inside running text are underlined so they are not identified by colour alone (WCAG 1.4.1). */
@@ -51,16 +175,37 @@
     text-decoration-thickness: 1px;
   }
 
+  /* Public-site tables: quiet headers over a black rule. */
+  .gil-public thead th {
+    color: var(--gil-dim);
+    font-weight: 500;
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+  }
+  .gil-public thead tr {
+    border-bottom: 1px solid var(--gil-ink);
+  }
+  .gil-public h2,
+  .gil-public h3 {
+    text-wrap: balance;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-acc);
+    outline: 2px solid var(--gil-acc);
     outline-offset: 2px;
   }
 }
 
 /* Long-form text of GIL publications (HTML generated from Markdown at build time). */
 .gil-prose {
-  font-size: 16px;
+  font-family: var(--font-serif);
+  font-size: 18px;
   line-height: 1.65;
+  max-width: 70ch;
+}
+.gil-prose h2,
+.gil-prose h3 {
+  font-family: var(--font-display);
 }
 .gil-prose h2 {
   margin: 1.6em 0 0.5em;
@@ -97,16 +242,29 @@
 }
 .gil-prose th,
 .gil-prose td {
-  border-top: 1px solid var(--color-line);
+  border-top: 1px solid var(--gil-line);
   padding: 6px 8px;
   text-align: left;
 }
 .gil-prose blockquote {
-  border-left: 3px solid var(--color-line2);
+  border-left: 3px solid var(--gil-line2);
   padding-left: 1em;
-  color: var(--color-mut);
+  color: var(--gil-mut);
 }
 .gil-prose code {
   font-family: var(--font-mono);
   font-size: 0.9em;
+}
+
+.gil-prose table,
+.gil-prose code {
+  font-family: var(--font-sans);
+}
+.gil-prose a {
+  color: var(--gil-acc);
+}
+
+/* Display type: Archivo slightly widened, for headings and large figures on the public site. */
+.font-display {
+  font-stretch: 108%;
 }

@@ -24,7 +24,7 @@ export default function AlertArchive() {
         title="Alert archive"
         lead="Every alert GIL has issued, kept unchanged with the data it was based on, and its outcome once known. Alerts are never deleted or edited after publication."
       />
-      <Panel>
+      <Panel boxed>
         <p className="m-0 text-[14px]">
           {alerts.length} alerts from {cutoffs.length} forecast round{cutoffs.length === 1 ? "" : "s"}.
           Forecast alerts refer to the 90-day window after the data cutoff. Their outcome is recorded as{" "}
@@ -36,7 +36,10 @@ export default function AlertArchive() {
       </Panel>
       {cutoffs.map((cutoff) => (
         <section key={cutoff} className="flex flex-col gap-2" aria-labelledby={`r-${cutoff}`}>
-          <h2 id={`r-${cutoff}`} className="text-[20px] font-semibold">
+          <h2
+            id={`r-${cutoff}`}
+            className="font-display border-ink m-0 border-t-[3px] pt-3 text-[21px] leading-tight font-bold"
+          >
             Round with data to {formatDate(cutoff)}
           </h2>
           <div
@@ -46,13 +49,13 @@ export default function AlertArchive() {
             aria-label="Table (scrolls sideways on small screens)"
           >
             <table className="w-full min-w-[760px] text-[14px]">
-              <thead className="text-mut text-left text-[12px]">
-                <tr>
-                  <th className="py-1 font-normal">Country</th>
-                  <th className="py-1 font-normal">Type</th>
-                  <th className="py-1 font-normal">Level</th>
-                  <th className="py-1 font-normal">Alert as issued</th>
-                  <th className="py-1 font-normal">Outcome</th>
+              <thead className="text-dim text-left text-[12.5px]">
+                <tr className="border-ink border-b">
+                  <th className="py-2.5 font-medium">Country</th>
+                  <th className="py-2.5 font-medium">Type</th>
+                  <th className="py-2.5 font-medium">Level</th>
+                  <th className="py-2.5 font-medium">Alert as issued</th>
+                  <th className="py-2.5 font-medium">Outcome</th>
                 </tr>
               </thead>
               <tbody>
@@ -61,21 +64,21 @@ export default function AlertArchive() {
                   .map((a) => {
                     const end = windowEnd(cutoff, 3);
                     return (
-                      <tr key={a.alert_id} id={a.alert_id} className="border-line border-t align-top">
-                        <td className="py-1.5">
+                      <tr key={a.alert_id} id={a.alert_id} className="border-line border-b align-top">
+                        <td className="py-2.5">
                           <Link href={`/countries/${a.iso3}`}>{a.name}</Link>
                         </td>
-                        <td className="py-1.5">
+                        <td className="py-2.5">
                           <EvidenceTag kind={a.kind === "observed_onset" ? "reported" : "model"} />
                         </td>
-                        <td className="py-1.5">
+                        <td className="py-2.5">
                           {a.kind === "observed_onset" ? (
                             <span className="text-[12px]">Observed onset</span>
                           ) : (
                             <LevelBadge level={levelFor(a.evidence.probability)} />
                           )}
                         </td>
-                        <td className="py-1.5">
+                        <td className="py-2.5">
                           {a.message}
                           {a.issued_at && (
                             <span className="text-dim block text-[12px]">
@@ -83,7 +86,7 @@ export default function AlertArchive() {
                             </span>
                           )}
                         </td>
-                        <td className="text-mut py-1.5 text-[13px]">
+                        <td className="text-mut py-2.5 text-[13px]">
                           {a.kind === "observed_onset"
                             ? "Observation (no forecast to score)"
                             : a.outcome

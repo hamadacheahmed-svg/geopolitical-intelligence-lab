@@ -19,7 +19,7 @@ export default function Coverage() {
             <span className="flex flex-wrap items-center gap-2">
               {d.title}
               <span
-                className={`rounded-full border px-2 text-[12px] font-normal ${
+                className={`rounded-[2px] border px-2 text-[12px] font-medium ${
                   d.status === "live"
                     ? "border-ok/60 text-ok"
                     : d.status === "partial"

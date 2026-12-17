@@ -49,7 +49,10 @@ export default function Contact() {
         lead="How to reach the Geopolitical Intelligence Lab by email. GIL publishes no postal address or telephone number."
       />
       {!any && (
-        <p role="note" className="border-warn/40 text-warn m-0 rounded-md border px-3 py-2 text-[14px]">
+        <p
+          role="note"
+          className="border-watchfill bg-watchbg text-ink m-0 border-l-[3px] px-4 py-2.5 text-[14px]"
+        >
           GIL&apos;s contact addresses have not been published yet. They will appear here once the editor has
           set them up.
         </p>

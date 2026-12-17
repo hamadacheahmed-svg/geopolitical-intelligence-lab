@@ -24,7 +24,10 @@ export default function Transparency() {
       />
       <Panel title="Register">
         {reviewed == null ? (
-          <p role="note" className="border-warn/40 text-warn m-0 rounded-md border px-3 py-2 text-[14px]">
+          <p
+            role="note"
+            className="border-watchfill bg-watchbg text-ink m-0 border-l-[3px] px-4 py-2.5 text-[14px]"
+          >
             The register has not yet been completed and published by GIL&apos;s editor. Until it is, GIL makes
             no statement about its funding or affiliations.
           </p>
