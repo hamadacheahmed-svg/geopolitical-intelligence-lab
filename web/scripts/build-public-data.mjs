@@ -359,6 +359,10 @@ const publications = existsSync(pubDir)
             `${f}: scripts, frames, forms and inline event handlers are not allowed in publications.`,
           );
         }
+        if (!/^[a-z0-9]+(-[a-z0-9]+)*\.md$/.test(f))
+          throw new Error(
+            `${f}: publication file names may use only lower-case letters, digits and hyphens.`,
+          );
         for (const k of ["title", "type", "date", "status", "summary"]) {
           if (!data[k]) throw new Error(`${f}: front matter needs "${k}".`);
         }

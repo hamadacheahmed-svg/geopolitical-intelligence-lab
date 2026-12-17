@@ -91,3 +91,13 @@ test("transparency and contact pages invent nothing while they are empty", async
   await expect(page.getByRole("note")).toContainText("have not been published yet");
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
 });
+
+test("every page is sent with baseline security headers", async ({ request }) => {
+  for (const path of ["/", "/countries/SDN", "/login", "/feed.xml"]) {
+    const h = (await request.get(path)).headers();
+    expect(h["x-content-type-options"], path).toBe("nosniff");
+    expect(h["x-frame-options"], path).toBe("DENY");
+    expect(h["content-security-policy"], path).toContain("frame-ancestors 'none'");
+    expect(h["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
+  }
+});
