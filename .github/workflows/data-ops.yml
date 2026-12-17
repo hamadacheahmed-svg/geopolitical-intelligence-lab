@@ -21,6 +21,7 @@ on:
       - "pipeline/ewlab/validation.py"
       - "pipeline/ewlab/sources/gdelt.py"
       - ".github/workflows/data-ops.yml"
+      - ".github/NOTIFY_TEST"
 
 permissions:
   contents: read
@@ -64,6 +65,12 @@ jobs:
           name: data-ops-reports
           path: pipeline/build/*.json
           retention-days: 90
+      - name: Notification test (fails on purpose while .github/NOTIFY_TEST exists)
+        if: hashFiles('.github/NOTIFY_TEST') != ''
+        working-directory: .
+        run: |
+          echo "::error::Deliberate failure to test that failure e-mails reach the repository owner. Not a real problem."
+          exit 1
       - name: Fail visibly if a required check failed
         if: steps.health.outcome == 'failure' || steps.qc.outcome == 'failure'
         run: |
