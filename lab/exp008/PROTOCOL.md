@@ -68,3 +68,16 @@ deployed without Med's explicit approval. Deployment would mean a new model vers
 a changelog entry on the public methodology page, and keeping every forecast already issued by
 `ew-cm-sb-1.0.0` unchanged in the archive. If any check fails, the result is reported as it is and the
 correction is revised under a new protocol version.
+
+## 7. Amendment v1.1 (2026-12-17, after run 1)
+
+Run 1 (Actions run 50093321519, protocol v1.0) passed V1 to V4 and **failed V6**: scikit-learn gave a
+Brier score of 0.026120712980628 and plain NumPy 0.026120712782895, a difference of 2e-10 against a
+tolerance of 1e-12. Cause, checked by hand: XGBoost returns 32-bit probabilities and scikit-learn
+computes the score in 32-bit arithmetic when given 32-bit input, while the NumPy check used 64-bit.
+Given the same 64-bit input the two agree exactly. The failure is therefore in the design of the check,
+not in the correction. Under v1.0's decision rule run 1's verdict stands as "NOT ALL PASS".
+
+v1.1 changes V6 only: both calculations receive the same 64-bit copy of the probabilities (tolerance
+still 1e-12), and the 32-bit difference is reported alongside. Every other check, threshold and input is
+unchanged, and the run is repeated in full, which also shows whether V1 to V5 reproduce exactly.

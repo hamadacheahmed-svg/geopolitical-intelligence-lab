@@ -38,7 +38,7 @@ CUT = pd.Timestamp(2026, 10, 31)
 CM = pd.Period(CUT, "M")
 TOL = 0.01
 LEVELS = config.ALERT_THRESHOLDS
-R: dict = {"experiment": "EXP008", "protocol": "lab/exp008/PROTOCOL.md",
+R: dict = {"experiment": "EXP008", "protocol": "lab/exp008/PROTOCOL.md v1.1",
            "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "checks": {}}
 
 
@@ -230,8 +230,11 @@ def main():
 
     # V6 independent arithmetic.
     from sklearn.metrics import brier_score_loss
-    y, p = rows["B"][90]["outcome"].values, rows["B"][90]["p_xgb"].values
-    v6 = {"sklearn": float(brier_score_loss(y, p)), "numpy": np_brier(y, p)}
+    # Protocol v1.1: both calculations get the same 64-bit copy (XGBoost returns 32-bit values).
+    y, p32 = rows["B"][90]["outcome"].values, rows["B"][90]["p_xgb"].values
+    p = np.asarray(p32, dtype=np.float64)
+    v6 = {"protocol": "v1.1", "sklearn": float(brier_score_loss(y, p)), "numpy": np_brier(y, p),
+          "input_dtype": str(np.asarray(p32).dtype), "sklearn_on_original_dtype": float(brier_score_loss(y, p32))}
     v6["pass"] = abs(v6["sklearn"] - v6["numpy"]) < 1e-12
     R["checks"]["V6_arithmetic"] = v6
 
