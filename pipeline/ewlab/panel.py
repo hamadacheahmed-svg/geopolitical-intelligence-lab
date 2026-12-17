@@ -78,6 +78,17 @@ def _asof_year(months: pd.Series, publish_month: int) -> pd.Series:
     return np.where(m >= publish_month, y - 1, y - 2)
 
 
+def forward_any(p: pd.DataFrame, column: str, h: int, cutoff_m: pd.Period) -> pd.Series:
+    """1.0 if the monthly count `column` is above zero in any of months t+1 .. t+h, 0.0 if not,
+    NaN where that window is not fully observed by the cutoff. Any count column in the panel
+    (sb_n, ns_n, os_n) can define a target this way (see ewlab/domains.py)."""
+    fwd = p.groupby("iso3")[column].transform(
+        lambda x: x[::-1].rolling(h, min_periods=h).sum()[::-1].shift(-1))
+    y = (fwd > 0).astype(float)
+    y[p["month"] > cutoff_m - h] = np.nan  # outcome window not yet observed
+    return y
+
+
 def build(events: pd.DataFrame, countries: pd.DataFrame, wb: pd.DataFrame | None,
           vdem: pd.DataFrame | None, cutoff: pd.Timestamp) -> pd.DataFrame:
     cutoff_m = pd.Period(cutoff, "M")
@@ -122,11 +133,7 @@ def build(events: pd.DataFrame, countries: pd.DataFrame, wb: pd.DataFrame | None
 
     # Targets: any state-based event in months t+1 .. t+H.
     for days, h in config.HORIZONS.items():
-        fwd = p.groupby("iso3")["sb_n"].transform(
-            lambda x: x[::-1].rolling(h, min_periods=h).sum()[::-1].shift(-1))
-        y = (fwd > 0).astype(float)
-        y[p["month"] > cutoff_m - h] = np.nan  # outcome window not yet observed
-        p[f"y_{days}"] = y
+        p[f"y_{days}"] = forward_any(p, "sb_n", h, cutoff_m)
 
     p = p[p["month"] >= pd.Period(config.PANEL_START, "M")].reset_index(drop=True)
     return p

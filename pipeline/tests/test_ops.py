@@ -332,6 +332,19 @@ def test_domain_ids_match_the_website():
     assert web_status == [d.status for d in domains.DOMAINS]
 
 
+def test_forward_any_works_for_any_count_column():
+    import pandas as pd
+
+    from ewlab.panel import forward_any
+
+    months = pd.period_range("2020-01", "2020-06", freq="M")
+    p = pd.DataFrame({"iso3": ["A"] * 6, "month": months, "sb_n": [0, 0, 1, 0, 0, 0], "ns_n": [0, 0, 0, 0, 2, 0]})
+    y = forward_any(p, "sb_n", 1, pd.Period("2020-06", "M"))
+    assert list(y.fillna(-1)) == [0, 1, 0, 0, 0, -1]
+    y = forward_any(p, "ns_n", 3, pd.Period("2020-06", "M"))
+    assert list(y.fillna(-1)) == [0, 1, 1, -1, -1, -1]
+
+
 def test_candidate_targets_have_panel_columns():
     from ewlab import domains, panel
 
