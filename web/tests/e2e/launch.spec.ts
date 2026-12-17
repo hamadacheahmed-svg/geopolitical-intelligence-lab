@@ -70,3 +70,17 @@ for (const path of A11Y_PAGES) {
     expect(serious).toEqual([]);
   });
 }
+
+test("Jamaica is shown as under review, never as an alert, and the candidate 46% is not published", async ({
+  page,
+}) => {
+  await page.goto("/countries/JAM");
+  await expect(page.getByRole("note", { name: "Under editorial review" })).toContainText(
+    "preliminary record",
+  );
+  await expect(page.locator("body")).not.toContainText("46%");
+  await page.goto("/alerts");
+  await expect(page.locator('[id*="|JAM|"]')).toHaveCount(0);
+  await page.goto("/early-warning");
+  await expect(page.locator('a[href="/countries/JAM"]')).toHaveCount(0);
+});

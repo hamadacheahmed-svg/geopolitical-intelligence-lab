@@ -60,6 +60,7 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
   const months = DATA.meta.historyMonths;
   const pubs = visiblePublications().filter((p) => p.countries.includes(c.iso3));
   const i = c.indicators;
+  const reviews = DATA.reviewNotes.filter((n) => n.iso3 === c.iso3);
 
   return (
     <>
@@ -72,6 +73,20 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
           <Freshness />
         </div>
       </PageTitle>
+      {reviews.map((n) => (
+        <div
+          key={n.added + n.status}
+          role="note"
+          aria-label={n.status === "under-review" ? "Under editorial review" : "Editorial review note"}
+          className="border-warn/50 rounded-md border px-3 py-2 text-[14px]"
+        >
+          <p className="text-warn m-0 font-semibold">
+            {n.status === "under-review" ? "Under editorial review" : "Review completed"} ·{" "}
+            {formatDate(n.added)}
+          </p>
+          <p className="mt-1 mb-0">{n.note}</p>
+        </div>
+      ))}
 
       <Panel
         title={

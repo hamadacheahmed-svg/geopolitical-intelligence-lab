@@ -408,6 +408,17 @@ for (const [k, v] of Object.entries(contact)) {
   if (!EMAIL.test(v)) throw new Error(`contact.json: "${k}" must be an email address or null.`);
 }
 
+// Editorial review notes (e.g. a forecast resting on a single preliminary event). Shown on country pages.
+const review = readJson(join(web, "content", "review", "notes.json"), { notes: [] });
+const known = new Set(countries.map((c) => c.iso3));
+for (const n of review.notes) {
+  if (!known.has(n.iso3)) throw new Error(`review/notes.json: unknown country ${n.iso3}.`);
+  if (!["under-review", "resolved"].includes(n.status))
+    throw new Error(`review/notes.json: status must be under-review or resolved.`);
+  if (!n.note || !/^\d{4}-\d{2}-\d{2}$/.test(n.added ?? ""))
+    throw new Error(`review/notes.json: every note needs text and an added date (YYYY-MM-DD).`);
+}
+
 // ---------------------------------------------------------------- write
 const out = {
   builtFrom: "data/early-warning snapshot in this repository commit",
@@ -451,6 +462,7 @@ const out = {
   live,
   outcomesCount: outcomes.length,
   register: { reviewed: register.reviewed ?? null, entries: register.entries },
+  reviewNotes: review.notes,
   contact: Object.fromEntries(Object.entries(contact).filter(([k]) => !k.startsWith("_"))),
   forecastArchives,
   performance,

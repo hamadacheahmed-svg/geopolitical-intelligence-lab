@@ -197,5 +197,6 @@ export interface GilData {
     }[];
   };
   contact: Record<string, string | null>;
+  reviewNotes: { iso3: string; status: "under-review" | "resolved"; added: string; note: string }[];
   outcomesCount: number;
 }

@@ -22,7 +22,7 @@ No technical, security or accessibility issue blocks launch.
 | Automatic scoring of closed forecasts | Done (code) | pipeline test; first scores appear once UCDP publishes November 2026 data |
 | Model labelled provisional; limits published (GIL-FA-2026-001) | Done | |
 | 180-day fault still in production forecasts, disclosed on every relevant page | Open (disclosed) | correction validated in lab, not deployed |
-| Jamaica's alert under the correction | **Med** | flagged for human review (below) |
+| Jamaica | Done (under review) | no alert under v1.0.0; review note on its page; candidate 46% not published; see `JAMAICA_REVIEW.md` |
 | GDELT news rate-limited; ACLED needs credentials | Open (known) | labelled on `/sources` |
 | UCDP codes Gaza/West Bank events to Israel | Open (known) | noted in audit |
 
