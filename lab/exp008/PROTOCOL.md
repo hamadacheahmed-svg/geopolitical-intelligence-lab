@@ -81,3 +81,41 @@ not in the correction. Under v1.0's decision rule run 1's verdict stands as "NOT
 v1.1 changes V6 only: both calculations receive the same 64-bit copy of the probabilities (tolerance
 still 1e-12), and the 32-bit difference is reported alongside. Every other check, threshold and input is
 unchanged, and the run is repeated in full, which also shows whether V1 to V5 reproduce exactly.
+
+## 8. Amendment v1.2 (2026-12-17): Jamaica and full validation, requested by Med
+
+Med supports the correction in principle but asked, before any deployment, for: an explanation of
+Jamaica's alert change and whether it is justified; validation across every affected forecast,
+including calibration and alert-level changes; and preservation of version 1.0.0 and every issued
+forecast. These analyses (`exp008b.py`) are fixed here before they run. They use the same frozen
+inputs; nothing is deployed.
+
+**Jamaica (90-day probability 26% to 46%).** Reported: its live feature values under both versions and
+which were filled by C1 (and from which year); the model's per-feature contributions (XGBoost SHAP
+values, log-odds) under both versions; its UCDP state-based event history; and its 90-day forecasts at
+the seven previous October cutoffs (2019 to 2025), when the World Bank data were not missing.
+The change is judged **justified** only if all three hold:
+J1 the change is driven mainly by the carried-forward indicators (their summed contribution change is
+larger than that of all other features together);
+J2 the candidate value lies within 10 percentage points of the median of the seven earlier October
+forecasts (it restores the model's usual view rather than creating a new one);
+J3 in the backtest, candidate forecasts between 0.3 and 0.5 are not worse calibrated than baseline ones
+(absolute gap between mean forecast and observed rate not larger by more than 0.02).
+Otherwise the Jamaica alert is flagged for human review before any deployment, and the report says so.
+
+**All affected forecasts.** For all 651 live forecasts: distribution of changes (C1, then C1+C2), the
+20 largest, and the same contribution breakdown for every country whose alert level changes.
+
+**Calibration.** For each horizon and for the onset subset: reliability tables (10 bins), expected
+calibration error (bin-weighted absolute gap) and calibration-in-the-large (mean forecast minus
+observed rate), baseline vs candidate (C1, and C1+C2 on paired rows). Pass rule K1: the candidate's
+expected calibration error is not more than 10% (relative) or 0.002 (absolute, whichever is larger)
+above baseline for any horizon.
+
+**Alert levels in the backtest.** For the 90-day horizon over 2012 to 2026: a level-by-level table of
+baseline against candidate, the observed event rate in each cell, and precision and recall at the watch
+and warning thresholds for both. Pass rule K2: at each threshold, the candidate's F1 score is not lower
+than baseline's by more than 0.01.
+
+**Preservation.** Pass rule K3: the published 15 December snapshot and every file in
+`data/early-warning/archive/` are byte-identical before and after the experiment.
