@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { MODULES } from "../../lib/modules";
 
-test("home page shows the dashboard and the sidebar", async ({ page }, info) => {
-  await page.goto("/");
+test("workspace home shows the dashboard and the sidebar", async ({ page }, info) => {
+  await page.goto("/dashboard");
   await expect(page).toHaveTitle("Geopolitical Intelligence Lab");
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
   if (info.project.name === "mobile") await page.getByRole("button", { name: "Open menu" }).click();
@@ -47,7 +47,7 @@ test("unknown addresses show a not-found page", async ({ page }) => {
 });
 
 test("no horizontal scrolling", async ({ page }) => {
-  for (const path of ["/", "/status", "/assistant"]) {
+  for (const path of ["/dashboard", "/status", "/assistant"]) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
@@ -56,7 +56,7 @@ test("no horizontal scrolling", async ({ page }) => {
 
 test("mobile menu opens and closes", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "mobile only");
-  await page.goto("/");
+  await page.goto("/dashboard");
   const sidebar = page.locator("#sidebar");
   await expect(sidebar).toHaveAttribute("data-open", "false");
   await page.getByRole("button", { name: "Open menu" }).click();

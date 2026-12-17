@@ -65,7 +65,7 @@ export function Sidebar() {
         <nav aria-label="Modules" className="flex flex-col gap-1">
           {MODULES.map((m) => {
             const href = `/${m.slug}`;
-            const current = pathname === href || (pathname === "/" && m.slug === "dashboard");
+            const current = pathname === href;
             return (
               <div key={m.slug}>
                 {m.separatorBefore && <div className="bg-line mx-2 my-2.5 h-px" />}
