@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 // labelling rather than particular numbers.
 
 const PAGES = [
-  ["/", "Global situation overview"],
+  ["/", /countries are at warning level for armed conflict/],
   ["/early-warning", "Early warning"],
   ["/countries", "Country intelligence"],
   ["/countries/SDN", "Sudan"],

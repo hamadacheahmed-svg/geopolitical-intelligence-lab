@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CalibrationChart, YearChart } from "@/components/gil/EvalCharts";
 import { EvidenceTag, PageTitle, Panel, Stat } from "@/components/gil/ui";
 import { DATA, daysSince, formatDate, pct } from "@/lib/gil/data";
 import type { Confusion } from "@/lib/gil/types";
@@ -219,12 +220,17 @@ export default function Performance() {
         </p>
       </Panel>
 
-      <div className="grid gap-4 min-[1000px]:grid-cols-2">
+      <div className="grid gap-x-12 gap-y-10 min-[1000px]:grid-cols-2">
         <Panel title="Calibration (90 days, GIL model)">
           <p className="text-mut mt-0 text-[14px]">
             When the model says X%, how often did conflict follow? Well-calibrated forecasts have similar
             numbers in both columns.
           </p>
+          {p90?.calibration && (
+            <div className="mb-4">
+              <CalibrationChart bins={p90.calibration} />
+            </div>
+          )}
           <table className="w-full text-[14px]">
             <thead className="text-mut text-left text-[12px]">
               <tr>
@@ -268,6 +274,11 @@ export default function Performance() {
       </div>
 
       <Panel title="Year by year (90 days, Brier score)">
+        {p90?.byYear && (
+          <div className="mb-5">
+            <YearChart years={p90.byYear} />
+          </div>
+        )}
         <div
           className="overflow-x-auto"
           tabIndex={0}

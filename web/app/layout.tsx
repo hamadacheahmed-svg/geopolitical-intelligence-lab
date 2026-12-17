@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({
@@ -11,7 +11,21 @@ const plexSans = IBM_Plex_Sans({
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
-  weight: ["400"],
+  weight: ["400", "500"],
+});
+
+/** Headings and large figures on the public website (variable width axis, used at about 108%). */
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+  axes: ["wdth"],
+});
+
+/** Long-form text of GIL publications. */
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -22,7 +36,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${plexSans.variable} ${plexMono.variable} antialiased`}>
+    <html
+      lang="en-GB"
+      className={`${plexSans.variable} ${plexMono.variable} ${archivo.variable} ${sourceSerif.variable} antialiased`}
+    >
       <body className="font-sans text-base leading-normal">{children}</body>
     </html>
   );

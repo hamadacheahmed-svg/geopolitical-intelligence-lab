@@ -27,25 +27,25 @@ export default async function PublicationPage({ params }: PageProps<"/publicatio
     .slice(0, 3);
 
   return (
-    <article className="flex max-w-[80ch] flex-col gap-5">
-      <nav aria-label="Breadcrumb" className="text-mut text-[13px]">
+    <article className="mx-auto flex w-full max-w-[78ch] flex-col gap-6">
+      <nav aria-label="Breadcrumb" className="text-dim text-[13.5px]">
         <Link href="/publications">Publications</Link> / {p.type}
       </nav>
       {p.status === "draft" && (
         <p
           role="note"
-          className="border-warn/50 bg-warn/5 text-warn m-0 rounded-md border px-3 py-2 text-[14px]"
+          className="border-watchfill bg-watchbg text-ink m-0 border-l-[3px] px-4 py-2.5 text-[14px]"
         >
           <b>Draft for review.</b> Not approved for publication. This page is visible only on preview builds.
         </p>
       )}
       {p.status === "withdrawn" && (
-        <p role="note" className="border-bad/50 text-bad m-0 rounded-md border px-3 py-2 text-[14px]">
+        <p role="note" className="border-bad bg-badbg text-ink m-0 border-l-[3px] px-4 py-2.5 text-[14px]">
           <b>Withdrawn.</b> Kept for the record; see the corrections note below.
         </p>
       )}
       <PageTitle title={p.title} lead={p.summary}>
-        <dl className="text-mut grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
+        <dl className="text-mut border-ink grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-y py-4 text-[13.5px]">
           <dt>Type</dt>
           <dd className="m-0 flex items-center gap-2">
             {p.type} <EvidenceTag kind="judgement" />
@@ -88,12 +88,12 @@ export default async function PublicationPage({ params }: PageProps<"/publicatio
         </dl>
       </PageTitle>
       <div className="gil-prose" dangerouslySetInnerHTML={{ __html: p.html }} />
-      <section id="corrections" className="border-line border-t pt-4 text-[14px]">
-        <h2 className="mb-1 text-[16px] font-semibold">Corrections and updates</h2>
+      <section id="corrections" className="border-ink border-t-[3px] pt-3 text-[14px]">
+        <h2 className="font-display mt-0 mb-1.5 text-[17px] font-bold">Corrections and updates</h2>
         <p className="text-mut m-0">{p.corrections ?? "None."}</p>
       </section>
       <section className="border-line border-t pt-4 text-[14px]">
-        <h2 className="mb-1 text-[16px] font-semibold">How to cite</h2>
+        <h2 className="font-display mt-0 mb-1.5 text-[17px] font-bold">How to cite</h2>
         <p className="text-mut m-0">
           Geopolitical Intelligence Lab ({year}) <i>{p.title}</i>.{p.reference ? ` ${p.reference}.` : ""}{" "}
           Available at: {SITE_URL}/publications/{p.slug} (Accessed: [date]).
@@ -101,7 +101,7 @@ export default async function PublicationPage({ params }: PageProps<"/publicatio
       </section>
       {others.length > 0 && (
         <section className="border-line border-t pt-4 text-[14px]">
-          <h2 className="mb-1 text-[16px] font-semibold">More from GIL</h2>
+          <h2 className="font-display mt-0 mb-1.5 text-[17px] font-bold">More from GIL</h2>
           <ul className="m-0 flex flex-col gap-1">
             {others.map((o) => (
               <li key={o.slug}>

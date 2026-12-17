@@ -2,7 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HistoryChart } from "@/components/gil/HistoryChart";
-import { EvidenceTag, Freshness, LevelBadge, ModelNotice, PageTitle, Panel } from "@/components/gil/ui";
+import {
+  EvidenceTag,
+  Freshness,
+  LevelBadge,
+  ModelNotice,
+  Panel,
+  ProbBar,
+  ProbScale,
+  SectionHead,
+} from "@/components/gil/ui";
 import {
   DATA,
   explain,
@@ -64,53 +73,83 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="text-mut text-[13px]">
-        <Link href="/countries">Countries</Link> / {c.name}
-      </nav>
-      <PageTitle title={c.name} lead={`${c.region}${c.income ? ` · ${c.income} (World Bank)` : ""}`}>
-        <div className="flex flex-wrap items-center gap-3">
-          <LevelBadge level={level} />
-          <Freshness />
+      <header className="flex flex-col gap-3">
+        <nav aria-label="Breadcrumb" className="text-dim text-[13.5px]">
+          <Link href="/">Overview</Link> / <Link href="/countries">Countries</Link> / {c.name}
+        </nav>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="flex flex-col gap-2">
+            <h1 className="font-display m-0 text-[clamp(40px,5.2vw,64px)] leading-[1.02] font-bold tracking-[-0.015em]">
+              {c.name}
+            </h1>
+            <p className="text-mut m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px]">
+              <span>{c.region}</span>
+              {c.income && <span>{c.income} (World Bank)</span>}
+              <span className="text-dim font-mono text-[13px]">{c.iso3}</span>
+            </p>
+          </div>
+          <div className="flex flex-col items-start gap-1.5 min-[700px]:items-end">
+            <span className="flex flex-wrap items-center gap-2">
+              {reviews.some((n) => n.status === "under-review") && (
+                <span className="bg-ink text-bg px-2 py-0.5 text-[12px] font-semibold">
+                  Under editorial review
+                </span>
+              )}
+              <LevelBadge level={level} />
+            </span>
+            <Freshness />
+          </div>
         </div>
-      </PageTitle>
+      </header>
       {reviews.map((n) => (
-        <div
+        <aside
           key={n.added + n.status}
           role="note"
           aria-label={n.status === "under-review" ? "Under editorial review" : "Editorial review note"}
-          className="border-warn/50 rounded-md border px-3 py-2 text-[14px]"
+          className="border-ink bg-panel grid grid-cols-[auto_minmax(0,1fr)] gap-4 border-2 px-5 py-4"
         >
-          <p className="text-warn m-0 font-semibold">
-            {n.status === "under-review" ? "Under editorial review" : "Review completed"} ·{" "}
-            {formatDate(n.added)}
-          </p>
-          <p className="mt-1 mb-0">{n.note}</p>
-        </div>
+          <span
+            aria-hidden="true"
+            className="bg-ink text-bg font-display grid h-8 w-8 place-items-center text-[17px] font-extrabold"
+          >
+            !
+          </span>
+          <div>
+            <p className="font-display m-0 text-[17px] font-bold">
+              {n.status === "under-review" ? "Under editorial review" : "Review completed"}
+            </p>
+            <p className="text-mut mt-1 mb-0 max-w-[90ch] text-[14.5px]">{n.note}</p>
+            <p className="text-dim mt-1.5 mb-0 text-[12.5px]">Added {formatDate(n.added)}</p>
+          </div>
+        </aside>
       ))}
 
-      <Panel
-        title={
-          <>
-            Armed-conflict risk assessment <EvidenceTag kind="model" />
-          </>
-        }
-      >
-        <p className="text-mut mt-0 text-[14px]">
+      <section>
+        <SectionHead title="Armed-conflict risk assessment" aside={<EvidenceTag kind="model" />}>
           Probability that UCDP records at least one state-based armed-conflict event in {c.name} between{" "}
           {formatDate(nextDay(DATA.meta.dataCutoff))} and the end of each window. The range is an 80% interval
           for estimation uncertainty only; it does not cover errors in the data or the model&apos;s
           assumptions.
-        </p>
-        <div className="grid gap-3 min-[700px]:grid-cols-3">
+        </SectionHead>
+        <div className="border-line grid border-b min-[800px]:grid-cols-3">
           {(["30", "90", "180"] as const).map((h) => {
             const f = c.forecasts[h];
             return (
-              <div key={h} className="border-line bg-panel2 rounded-md border p-3">
-                <div className="text-mut text-[13px]">
+              <div
+                key={h}
+                className="border-line flex flex-col gap-2 py-4 not-first:border-t min-[800px]:px-5 min-[800px]:not-first:border-t-0 min-[800px]:not-first:border-l min-[800px]:first:pl-0 min-[800px]:last:pr-0"
+              >
+                <span className="text-mut text-[13.5px]">
                   Next {h} days (to {formatDate(f.window_end)})
+                </span>
+                <span className="font-display text-[clamp(40px,4.4vw,54px)] leading-none font-bold tabular-nums">
+                  {pct(f.p)}
+                </span>
+                <div>
+                  <ProbBar p={f.p} p10={f.p10} p90={f.p90} />
+                  <ProbScale />
                 </div>
-                <div className="font-mono text-[28px] font-semibold">{pct(f.p)}</div>
-                <div className="text-dim text-[12px]">80% interval {interval(f.p10, f.p90)}</div>
+                <span className="text-dim text-[13px]">80% interval {interval(f.p10, f.p90)}</span>
               </div>
             );
           })}
@@ -118,7 +157,7 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
         {c.horizonInconsistency != null && c.horizonInconsistency >= 0.005 && (
           <p
             role="note"
-            className="border-warn/40 text-warn mt-3 mb-0 rounded-md border px-3 py-2 text-[13px]"
+            className="border-watchfill bg-watchbg text-ink mt-4 mb-0 border-l-[3px] px-4 py-2.5 text-[13.5px]"
           >
             Known model issue: the 180-day probability is lower than the 90-day probability (
             {pct(c.forecasts["180"].p)} vs {pct(c.forecasts["90"].p)}), which cannot both be right because the
@@ -127,22 +166,22 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
             fix is approved.
           </p>
         )}
-        <h3 className="mt-4 mb-1 text-[15px] font-semibold">Why the model gives this figure</h3>
-        <ul className="text-mut m-0 list-disc pl-5 text-[14px]">
+        <h3 className="mt-5 mb-1.5 text-[16px] font-semibold">Why the model gives this figure</h3>
+        <ul className="text-mut m-0 flex max-w-[90ch] list-disc flex-col gap-1 pl-5 text-[14.5px]">
           {explain(c).map((r) => (
             <li key={r}>{r}</li>
           ))}
         </ul>
-        <div className="mt-3">
+        <div className="mt-4">
           <ModelNotice compact />
         </div>
-      </Panel>
+      </section>
 
       {c.alerts.length > 0 && (
         <Panel title="Alerts for this country">
           <ul className="flex flex-col gap-2 text-[14px]">
             {c.alerts.map((a) => (
-              <li key={a.alert_id} className="flex flex-wrap items-center gap-2">
+              <li key={a.alert_id} className="border-line flex flex-wrap items-center gap-2 border-b pb-2">
                 <EvidenceTag kind={a.kind === "observed_onset" ? "reported" : "model"} />
                 <span className="text-dim text-[12px]">Data to {formatDate(a.data_cutoff)}</span>
                 <span>{a.message}</span>
@@ -153,7 +192,7 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
       )}
 
       <Panel title={<>Conflict and security developments</>}>
-        <h3 className="mt-0 mb-1 text-[15px] font-semibold">
+        <h3 className="mt-0 mb-2 text-[16px] font-semibold">
           State-based armed-conflict events per month, {monthLabel(months[0])} to {monthLabel(months.at(-1))}
         </h3>
         {c.history ? (
@@ -175,7 +214,7 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
           </p>
         )}
 
-        <h3 className="mt-5 mb-1 flex flex-wrap items-center gap-2 text-[15px] font-semibold">
+        <h3 className="mt-8 mb-1.5 flex flex-wrap items-center gap-2 text-[16px] font-semibold">
           Recorded events, {DATA.meta.eventsWindow?.[0]} to {DATA.meta.eventsWindow?.[1]}{" "}
           <EvidenceTag kind="reported" />
         </h3>
@@ -192,26 +231,26 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
             role="region"
             aria-label="Table (scrolls sideways on small screens)"
           >
-            <table className="w-full min-w-[640px] text-[13px]">
-              <thead className="text-mut text-left text-[12px]">
-                <tr>
-                  <th className="py-1 font-normal">Date</th>
-                  <th className="py-1 font-normal">Type</th>
-                  <th className="py-1 font-normal">Parties</th>
-                  <th className="py-1 text-right font-normal">Deaths (best)</th>
-                  <th className="py-1 pl-3 font-normal">Location and source report</th>
+            <table className="w-full min-w-[640px] text-[13.5px]">
+              <thead className="text-dim text-left text-[12.5px]">
+                <tr className="border-ink border-b">
+                  <th className="py-2 font-medium">Date</th>
+                  <th className="py-2 font-medium">Type</th>
+                  <th className="py-2 font-medium">Parties</th>
+                  <th className="py-2 text-right font-medium">Deaths (best)</th>
+                  <th className="py-2 pl-3 font-medium">Location and source report</th>
                 </tr>
               </thead>
               <tbody>
                 {c.recent.events.map((e) => (
-                  <tr key={e.id} className="border-line border-t align-top">
-                    <td className="py-1.5 pr-3 whitespace-nowrap">{e.date}</td>
-                    <td className="py-1.5 pr-3 whitespace-nowrap">{e.type}</td>
-                    <td className="py-1.5 pr-3">
+                  <tr key={e.id} className="border-line border-b align-top">
+                    <td className="py-2 pr-3 font-mono text-[12.5px] whitespace-nowrap">{e.date}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap">{e.type}</td>
+                    <td className="py-2 pr-3">
                       {e.sideA} – {e.sideB}
                     </td>
-                    <td className="py-1.5 text-right tabular-nums">{e.best}</td>
-                    <td className="text-mut py-1.5 pl-3">
+                    <td className="font-display py-2 text-right font-bold tabular-nums">{e.best}</td>
+                    <td className="text-mut py-2 pl-3">
                       {e.where}
                       {e.headline && <span className="text-dim block">{e.headline.slice(0, 160)}</span>}
                     </td>
@@ -226,7 +265,7 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
         )}
       </Panel>
 
-      <div className="grid gap-4 min-[1000px]:grid-cols-2">
+      <div className="grid gap-x-12 gap-y-10 min-[1000px]:grid-cols-2">
         <Panel
           title={
             <>
@@ -237,12 +276,14 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
           <table className="w-full text-[14px]">
             <tbody>
               {STRUCTURAL.map((s) => (
-                <tr key={s.key} className="border-line border-t">
-                  <th scope="row" className="py-1.5 pr-3 text-left font-normal">
+                <tr key={s.key} className="border-line border-b">
+                  <th scope="row" className="py-2.5 pr-3 text-left font-normal">
                     {s.label}
                     <span className="text-dim block text-[12px]">{s.source}</span>
                   </th>
-                  <td className={`py-1.5 text-right tabular-nums ${i[s.key] == null ? "text-dim" : ""}`}>
+                  <td
+                    className={`font-display py-2.5 text-right font-semibold tabular-nums ${i[s.key] == null ? "text-dim" : ""}`}
+                  >
                     {fmtIndicator(s.key, i[s.key])}
                   </td>
                 </tr>
@@ -262,8 +303,8 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
             </>
           }
         >
-          <dl className="flex flex-col gap-3 text-[14px]">
-            <div>
+          <dl className="flex flex-col text-[14px]">
+            <div className="border-line border-b pb-3">
               <dt className="font-semibold">VIEWS forecast (Uppsala University and PRIO)</dt>
               <dd className="text-mut m-0">
                 {c.views
@@ -271,7 +312,7 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
                   : "No VIEWS forecast in this snapshot."}
               </dd>
             </div>
-            <div>
+            <div className="pt-3">
               <dt className="font-semibold">GDELT machine-coded events</dt>
               <dd className="text-mut m-0">
                 {c.gdelt

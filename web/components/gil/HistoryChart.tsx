@@ -12,7 +12,7 @@ export function HistoryChart({
   label: string;
 }) {
   const W = 900;
-  const H = 180;
+  const H = 230;
   const padL = 36;
   const padB = 22;
   const max = Math.max(1, ...counts);
@@ -23,12 +23,27 @@ export function HistoryChart({
     .filter(({ m }) => m.endsWith("-01") && Number(m.slice(0, 4)) % 2 === 0);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
-      <line x1={padL} x2={W} y1={H - padB} y2={H - padB} stroke="#474747" strokeWidth={1} />
-      <line x1={padL} x2={W} y1={y(max)} y2={y(max)} stroke="#303030" strokeWidth={1} />
-      <text x={padL - 6} y={y(max) + 4} textAnchor="end" fontSize={11} fill="#93a1b5">
+      <line x1={padL} x2={W} y1={y(max)} y2={y(max)} className="stroke-line" strokeWidth={1} />
+      {max >= 4 && (
+        <line
+          x1={padL}
+          x2={W}
+          y1={y(Math.round(max / 2))}
+          y2={y(Math.round(max / 2))}
+          className="stroke-line"
+          strokeWidth={1}
+        />
+      )}
+      <line x1={padL} x2={W} y1={H - padB} y2={H - padB} className="stroke-ink" strokeWidth={1} />
+      <text x={padL - 6} y={y(max) + 4} textAnchor="end" fontSize={11} className="fill-dim">
         {max}
       </text>
-      <text x={padL - 6} y={H - padB + 4} textAnchor="end" fontSize={11} fill="#93a1b5">
+      {max >= 4 && (
+        <text x={padL - 6} y={y(Math.round(max / 2)) + 4} textAnchor="end" fontSize={11} className="fill-dim">
+          {Math.round(max / 2)}
+        </text>
+      )}
+      <text x={padL - 6} y={H - padB + 4} textAnchor="end" fontSize={11} className="fill-dim">
         0
       </text>
       {counts.map((v, i) =>
@@ -39,7 +54,7 @@ export function HistoryChart({
             y={y(v)}
             width={Math.max(1, bw - 1)}
             height={H - padB - y(v)}
-            fill="#338ced"
+            className="fill-bar"
           >
             <title>{`${months[i]}: ${v} event${v === 1 ? "" : "s"}`}</title>
           </rect>
@@ -50,7 +65,7 @@ export function HistoryChart({
         ),
       )}
       {years.map(({ m, i }) => (
-        <text key={m} x={padL + i * bw} y={H - 6} fontSize={11} fill="#93a1b5">
+        <text key={m} x={padL + i * bw} y={H - 6} fontSize={11} className="fill-dim">
           {m.slice(0, 4)}
         </text>
       ))}
