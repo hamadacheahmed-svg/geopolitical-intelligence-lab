@@ -117,3 +117,13 @@ describe("coverage", () => {
     for (const d of DOMAINS) if (d.status !== "live") expect(d.model, d.id).toBeNull();
   });
 });
+
+describe("institution", () => {
+  it("publishes no funding, affiliation or contact detail the editor has not entered", () => {
+    const dir = join(__dirname, "..", "..", "content", "institution");
+    const reg = JSON.parse(readFileSync(join(dir, "register.json"), "utf8"));
+    const contact = JSON.parse(readFileSync(join(dir, "contact.json"), "utf8"));
+    expect(DATA.register.entries).toEqual(reg.entries);
+    for (const [k, v] of Object.entries(DATA.contact)) expect(v, k).toBe(contact[k]);
+  });
+});

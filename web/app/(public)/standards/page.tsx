@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { EVIDENCE, EvidenceTag, PageTitle, Panel } from "@/components/gil/ui";
 
 export const metadata: Metadata = { title: "Editorial and evidence standards" };
@@ -128,8 +129,8 @@ export default function Standards() {
           <li>A publication with a relevant interest states it at the top.</li>
           <li>GIL&apos;s intelligence is free to all; no one can pay to change, delay or see it early.</li>
         </ul>
-        <p className="text-dim mt-2 mb-0 text-[12px]">
-          The funding and interests register has not been published yet.
+        <p className="mt-2 mb-0 text-[14px]">
+          See the <Link href="/transparency">funding and interests register</Link>.
         </p>
       </Panel>
     </>

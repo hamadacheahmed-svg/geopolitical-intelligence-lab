@@ -20,6 +20,8 @@ export const PUBLIC_PATHS = [
   "/about",
   "/coverage",
   "/sources",
+  "/transparency",
+  "/contact",
   "/feed.xml",
   "/robots.txt",
   "/sitemap.xml",

@@ -16,6 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     "/coverage",
     "/sources",
+    "/transparency",
+    "/contact",
   ].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: updated }));
   const countries = DATA.countries.map((c) => ({
     url: `${SITE_URL}/countries/${c.iso3}`,

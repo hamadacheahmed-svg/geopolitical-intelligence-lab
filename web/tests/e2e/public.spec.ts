@@ -16,6 +16,8 @@ const PAGES = [
   ["/about", "About the Geopolitical Intelligence Lab"],
   ["/coverage", "Coverage and roadmap"],
   ["/sources", "Data sources and freshness"],
+  ["/transparency", "Funding and interests register"],
+  ["/contact", "Contact"],
 ] as const;
 
 for (const [path, heading] of PAGES) {
@@ -80,4 +82,12 @@ test("robots.txt keeps the private workspace out of search engines", async ({ re
   const body = await (await request.get("/robots.txt")).text();
   expect(body).toContain("Disallow: /dashboard");
   expect(body).toContain("Sitemap:");
+});
+
+test("transparency and contact pages invent nothing while they are empty", async ({ page }) => {
+  await page.goto("/transparency");
+  await expect(page.getByRole("note")).toContainText("has not yet been completed");
+  await page.goto("/contact");
+  await expect(page.getByRole("note")).toContainText("have not been published yet");
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
 });

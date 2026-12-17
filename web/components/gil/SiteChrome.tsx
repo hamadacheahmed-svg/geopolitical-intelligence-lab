@@ -100,6 +100,12 @@ export function SiteFooter() {
           <li>
             <Link href="/sources">Data sources and freshness</Link>
           </li>
+          <li>
+            <Link href="/transparency">Funding and interests register</Link>
+          </li>
+          <li>
+            <Link href="/contact">Contact</Link>
+          </li>
         </ul>
         <ul className="flex flex-col gap-1.5">
           <li>

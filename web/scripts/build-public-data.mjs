@@ -385,6 +385,25 @@ const publications = existsSync(pubDir)
       .sort((a, b) => (a.date < b.date ? 1 : -1))
   : [];
 
+// ---------------------------------------------------------------- institution
+// Funding/interests register and contact details. Written only by the editor; empty values mean "not published".
+const instDir = join(web, "content", "institution");
+const register = readJson(join(instDir, "register.json"), { reviewed: null, entries: [] });
+const REGISTER_KINDS = ["funding", "in-kind", "affiliation", "employment", "personal-interest", "other"];
+for (const e of register.entries) {
+  for (const k of ["kind", "description", "from", "declared"]) {
+    if (!e[k]) throw new Error(`register.json: every entry needs "${k}".`);
+  }
+  if (!REGISTER_KINDS.includes(e.kind))
+    throw new Error(`register.json: kind must be one of ${REGISTER_KINDS.join(", ")}.`);
+}
+const contact = readJson(join(instDir, "contact.json"), {});
+const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i;
+for (const [k, v] of Object.entries(contact)) {
+  if (k.startsWith("_") || v == null) continue;
+  if (!EMAIL.test(v)) throw new Error(`contact.json: "${k}" must be an email address or null.`);
+}
+
 // ---------------------------------------------------------------- write
 const out = {
   builtFrom: "data/early-warning snapshot in this repository commit",
@@ -427,6 +446,8 @@ const out = {
   }),
   live,
   outcomesCount: outcomes.length,
+  register: { reviewed: register.reviewed ?? null, entries: register.entries },
+  contact: Object.fromEntries(Object.entries(contact).filter(([k]) => !k.startsWith("_"))),
   forecastArchives,
   performance,
   thresholdStats,

@@ -185,5 +185,17 @@ export interface GilData {
   sources: { catalog: SourceInfo[]; runs: SourceRun[] };
   publications: Publication[];
   live: Record<string, LiveScore>;
+  register: {
+    reviewed: string | null;
+    entries: {
+      kind: string;
+      description: string;
+      from: string;
+      to?: string | null;
+      amount?: string | null;
+      declared: string;
+    }[];
+  };
+  contact: Record<string, string | null>;
   outcomesCount: number;
 }
