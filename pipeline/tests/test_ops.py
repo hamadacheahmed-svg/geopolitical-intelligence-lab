@@ -96,7 +96,7 @@ def test_summary_fails_only_on_required_sources():
 # ---------------------------------------------------------------- snapshot QC
 def _snapshot(tmp_path, *, p90=0.5, alert_level="watch", archive=True, model=config.MODEL_VERSION, ucdp_status="success"):
     d = tmp_path
-    (d / "archive").mkdir()
+    (d / "archive").mkdir(parents=True)
     countries = []
     for iso, p in (("AAA", p90), ("BBB", 0.05)):
         countries.append({"iso3": iso, "forecasts": {
@@ -250,3 +250,113 @@ def test_doc_query_retries_once_after_rate_limit(monkeypatch):
     slept = []
     arts, err = gdelt._doc_query({}, sleep=slept.append)
     assert err is None and arts == [{"url": "x"}] and slept == [gdelt.NEWS_BACKOFF_S]
+
+
+# ---------------------------------------------------------------- monthly report draft
+def test_brief_changes_between_rounds():
+    from ewlab import brief
+
+    prev = [{"iso3": "A", "kind": "forecast_level", "level": "watch"},
+            {"iso3": "B", "kind": "forecast_level", "level": "warning"},
+            {"iso3": "C", "kind": "forecast_level", "level": "watch"}]
+    cur = [{"iso3": "A", "kind": "forecast_level", "level": "warning"},
+           {"iso3": "B", "kind": "forecast_level", "level": "watch"},
+           {"iso3": "D", "kind": "forecast_level", "level": "watch"},
+           {"iso3": "E", "kind": "observed_onset", "level": "warning"}]
+    ch = brief.changes(cur, prev)
+    assert ch == {"first_round": False, "new": ["D"], "ended": ["C"], "raised": ["A"], "lowered": ["B"]}
+    assert brief.changes(cur, None) == {"first_round": True}
+
+
+def test_brief_draft_is_a_draft_with_analyst_markers_and_no_invented_text(tmp_path):
+    from ewlab import brief
+
+    snap = _snapshot(tmp_path / "s")
+    data = json.loads((snap / "forecasts.json").read_text())
+    for c in data["countries"]:
+        c["name"] = {"AAA": "Alpha", "BBB": "Beta"}[c["iso3"]]
+    (snap / "forecasts.json").write_text(json.dumps(data))
+    meta = json.loads((snap / "meta.json").read_text())
+    meta["run_id"] = "r1"
+    (snap / "meta.json").write_text(json.dumps(meta))
+    pubs = tmp_path / "pubs"
+    pubs.mkdir()
+    (pubs / "old.md").write_text("---\nreference: GIL-EWR-2026-004\n---\n")
+    slug, text = brief.draft(snap, pubs, today=date(2026, 12, 17))
+    assert "status: draft" in text and "reference: GIL-EWR-2026-005" in text
+    assert text.count(brief.MARK) >= 5
+    assert "Alpha: 50%" in text  # watch-level country with its own probability
+    assert slug == "gil-ewr-2026-10-early-warning-report"
+    # front matter values must not start with "[" except the countries list (the site parser reads them as lists)
+    fm = text.split("---")[1]
+    assert all(not line.split(":", 1)[1].strip().startswith("[") for line in fm.strip().splitlines()
+               if not line.startswith("countries:"))
+
+
+def test_brief_never_overwrites(tmp_path):
+    from ewlab import brief
+
+    snap = _snapshot(tmp_path / "s")
+    data = json.loads((snap / "forecasts.json").read_text())
+    for c in data["countries"]:
+        c["name"] = c["iso3"]
+    (snap / "forecasts.json").write_text(json.dumps(data))
+    meta = json.loads((snap / "meta.json").read_text())
+    meta["run_id"] = "r1"
+    (snap / "meta.json").write_text(json.dumps(meta))
+    pubs = tmp_path / "p"
+    pubs.mkdir()
+    brief.write(snap, pubs)
+    with pytest.raises(FileExistsError):
+        brief.write(snap, pubs)
+
+
+# ---------------------------------------------------------------- risk domains
+def test_domain_registry_is_consistent_and_only_the_approved_target_is_in_production():
+    from ewlab import domains
+
+    assert domains.validate_registry() == []
+    assert [t.id for t in domains.production_targets()] == [config.TARGET_ID]
+
+
+def test_domain_ids_match_the_website():
+    import re
+    from pathlib import Path
+
+    from ewlab import domains
+
+    ts = (Path(__file__).resolve().parents[2] / "web" / "lib" / "gil" / "coverage.ts").read_text()
+    web_ids = re.findall(r'^\s{4}id: "([a-z-]+)"', ts, re.M)
+    web_status = re.findall(r'^\s{4}status: "([a-z]+)"', ts, re.M)
+    assert web_ids == [d.id for d in domains.DOMAINS]
+    assert web_status == [d.status for d in domains.DOMAINS]
+
+
+def test_candidate_targets_have_panel_columns():
+    from ewlab import domains, panel
+
+    import inspect
+    src = inspect.getsource(panel)
+    for t in domains.TARGETS:
+        if t.status in ("production", "candidate"):
+            assert t.panel_column and f'"{t.panel_column}"' in src, t.id
+
+
+def test_news_fallback_from_daily_event_files():
+    import pandas as pd
+
+    from ewlab.sources import gdelt
+
+    def row(i, root, fips, mentions, url):
+        r = [""] * 58
+        r[0], r[1], r[28], r[29], r[31], r[51], r[57] = str(i), "20261216", str(root), "4", str(mentions), fips, url
+        return r
+
+    raw = pd.DataFrame([row(1, 19, "SU", 50, "https://a.example/1"), row(2, 19, "SU", 10, "https://a.example/1"),
+                        row(3, 4, "SU", 99, "https://b.example/2"), row(4, 18, "ML", 5, "not a url"),
+                        row(5, 20, "ML", 7, "https://c.example/3")])
+    links = gdelt.violent_sources(raw, {"SDN", "MLI"})
+    assert sorted(links["url"]) == ["https://a.example/1", "https://c.example/3"]  # one row per URL, violent only
+    news = gdelt.news_from_events(links, [("SDN", "Sudan"), ("MLI", "Mali")])
+    assert set(news["iso3"]) == {"SDN", "MLI"} and news["title"].str.contains("not checked").all()
+    assert news.loc[news["iso3"] == "SDN", "domain"].item() == "a.example"

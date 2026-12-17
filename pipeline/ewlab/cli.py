@@ -47,8 +47,9 @@ def run(quick: bool = False, skip_news: bool = False) -> int:
         wb = worldbank.ingest(rec, universe)
     with log.source("vdem") as rec:
         vd = vdem.ingest(rec, universe)
+    gd_links: list = []
     with log.source("gdelt-events") as rec:
-        gd = gdelt.ingest_events(rec, universe)
+        gd = gdelt.ingest_events(rec, universe, links_out=gd_links)
     with log.source("acled") as rec:
         acl = acled.ingest(rec, universe)
     with log.source("views") as rec:
@@ -98,6 +99,15 @@ def run(quick: bool = False, skip_news: bool = False) -> int:
             news = gdelt.fetch_news(rec, [(i, names[i]) for i in top["iso3"]])
             rec.rows_valid = len(news)
             rec.source_version = "GDELT DOC 2.0 API"
+            if news.empty and gd_links:
+                # The DOC API refuses GitHub's shared runners at times; fall back to source links
+                # from the daily event files, which are downloaded anyway and are not rate limited.
+                news = gdelt.news_from_events(pd.concat(gd_links, ignore_index=True),
+                                              [(i, names[i]) for i in top["iso3"]])
+                rec.rows_valid = len(news)
+                rec.source_version = "GDELT daily event files (fallback)"
+                rec.status = "partial"
+                rec.message += f"Used {len(news)} source links from the daily event files instead. "
             if news.empty:
                 rec.status = "failed"
                 rec.message += "No articles returned."
@@ -218,8 +228,18 @@ def main(argv=None) -> int:
     x = sub.add_parser("news", help="test the GDELT news fetch for the current highest-risk countries (read-only)")
     x.add_argument("--snapshot", default=str(config.SNAPSHOT_DIR))
     x.add_argument("--json", default="")
+    x = sub.add_parser("brief", help="draft the monthly early-warning report (status: draft)")
+    x.add_argument("--snapshot", default=str(config.SNAPSHOT_DIR))
+    x.add_argument("--out", default=str(config.REPO_DIR / "web" / "content" / "publications"))
     a = ap.parse_args(argv)
     np.seterr(all="ignore")
+    if a.cmd == "brief":
+        from pathlib import Path
+
+        from . import brief
+        out = brief.write(Path(a.snapshot), Path(a.out), config.REPO_DIR / "web" / "content" / "review" / "notes.json")
+        print(f"Draft written to {out}")
+        return 0
     if a.cmd == "news":
         return _news(a)
     if a.cmd == "run":
@@ -265,7 +285,13 @@ def _news(a) -> int:
     fc = json.loads((Path(a.snapshot) / "forecasts.json").read_text())["countries"]
     top = sorted(fc, key=lambda c: -(c["forecasts"].get("90", {}).get("p") or 0))[:config.GDELT_NEWS_COUNTRIES]
     rec = SourceRun("gdelt-news")
-    df = gdelt.fetch_news(rec, [(c["iso3"], c["name"]) for c in top])
+    pairs = [(c["iso3"], c["name"]) for c in top]
+    df = gdelt.fetch_news(rec, pairs)
+    if df.empty:  # same fallback as `ewlab run`
+        links: list = []
+        gdelt.ingest_events(SourceRun("gdelt-events"), {c["iso3"] for c in fc}, links_out=links)
+        df = gdelt.news_from_events(pd.concat(links, ignore_index=True) if links else None, pairs)
+        rec.message += f"Fallback from daily event files: {len(df)} links. "
     counts = df.groupby("iso3").size().to_dict() if not df.empty else {}
     rep = {"checked_at": now_iso(), "status": rec.status if rec.status != "running" else "success",
            "message": rec.message, "articles": len(df), "countries_with_articles": len(counts),

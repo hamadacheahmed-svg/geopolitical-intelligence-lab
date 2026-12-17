@@ -58,7 +58,41 @@ def aggregate_daily(raw: pd.DataFrame, day: str, universe: set[str]) -> tuple[pd
                  "duplicates_removed": dupes, "rows_valid": int(ok.sum())}
 
 
-def ingest_events(rec, universe: set[str], end: pd.Timestamp | None = None) -> pd.DataFrame:
+VIOLENT_ROOTS = {18: "assault", 19: "fighting", 20: "mass violence"}
+
+
+def violent_sources(raw: pd.DataFrame, universe: set[str]) -> pd.DataFrame:
+    """Source articles of violent events (CAMEO roots 18-20) in one daily file, one row per URL."""
+    df = pd.DataFrame({"id": raw[COL["id"]], "sqldate": raw[COL["sqldate"]], "root": pd.to_numeric(raw[COL["root"]], errors="coerce"),
+                       "mentions": pd.to_numeric(raw[COL["mentions"]], errors="coerce").fillna(0),
+                       "iso3": fips_to_iso3(raw[COL["geo_country"]]).values, "url": raw[COL["url"]]})
+    df = df[df["root"].isin(list(VIOLENT_ROOTS)) & df["iso3"].isin(universe)
+            & df["url"].astype(str).str.match(r"^https?://")]
+    return (df.sort_values("mentions", ascending=False).drop_duplicates(["iso3", "url"])
+              [["iso3", "sqldate", "root", "mentions", "url"]])
+
+
+def news_from_events(links: pd.DataFrame, countries: list[tuple[str, str]], per_country: int = 8) -> pd.DataFrame:
+    """Fallback news list when the DOC API refuses: the most-mentioned source articles of violent
+    events GDELT coded in the daily files. No headline is available, so the title says what the link is."""
+    cols = ["iso3", "url", "title", "domain", "seen_at", "language", "query"]
+    if links is None or links.empty:
+        return pd.DataFrame(columns=cols)
+    want = [i for i, _ in countries]
+    df = links[links["iso3"].isin(want)].sort_values(["iso3", "mentions"], ascending=[True, False])
+    df = df.drop_duplicates(["iso3", "url"]).groupby("iso3").head(per_country).copy()
+    day = pd.to_datetime(df["sqldate"], format="%Y%m%d", errors="coerce")
+    df["title"] = [f"Source article for a violent event ({VIOLENT_ROOTS[int(r)]}) that GDELT coded on "
+                   f"{d:%d %b %Y}; machine-coded, not checked" for r, d in zip(df["root"], day)]
+    df["domain"] = df["url"].str.extract(r"^https?://([^/]+)")[0]
+    df["seen_at"] = day.dt.tz_localize("UTC")
+    df["language"] = "unknown"
+    df["query"] = "GDELT daily event files (fallback: DOC API unavailable)"
+    return df[cols].reset_index(drop=True)
+
+
+def ingest_events(rec, universe: set[str], end: pd.Timestamp | None = None,
+                  links_out: list | None = None) -> pd.DataFrame:
     end = (end or pd.Timestamp.now(tz="UTC").tz_localize(None)).normalize() - pd.Timedelta(days=1)
     frames, misses = [], 0
     for i in range(config.GDELT_DAYS):
@@ -70,7 +104,10 @@ def ingest_events(rec, universe: set[str], end: pd.Timestamp | None = None) -> p
             misses += 1
             continue
         rec.urls.append(url)
-        agg, st = aggregate_daily(read_daily(f.path), pd.Timestamp(d).date().isoformat(), universe)
+        raw = read_daily(f.path)
+        agg, st = aggregate_daily(raw, pd.Timestamp(d).date().isoformat(), universe)
+        if links_out is not None and i < 7:
+            links_out.append(violent_sources(raw, universe))
         frames.append(agg)
         for k, v in st.items():
             setattr(rec, k, getattr(rec, k) + v)
