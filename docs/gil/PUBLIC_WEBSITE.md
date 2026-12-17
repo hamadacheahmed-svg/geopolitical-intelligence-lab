@@ -22,6 +22,18 @@
 
 The build refuses publications with missing fields, unknown types, scripts or inline event handlers.
 
+## Funding register and contact page
+
+Edit `web/content/institution/register.json` (entries: kind funding | in-kind | affiliation | employment |
+personal-interest | other; description; from; to; declared) and set `reviewed` to the date you checked it.
+Edit `web/content/institution/contact.json` with real addresses (or `null`). The build rejects malformed entries.
+Never add a funder, affiliation or address that is not real and confirmed.
+
+## Alert archive and live scoring
+
+The pipeline appends each run's alerts to `data/early-warning/archive/alerts-<cutoff>.json` (never rewriting an
+issued alert) and writes `archive/outcomes.csv` with every forecast whose window has closed. The site reads both.
+
 ## Evidence labels
 
 Defined once in `web/components/gil/ui.tsx` (`EVIDENCE`) and explained on `/standards`:
@@ -36,4 +48,4 @@ on the site. Do not mark planned sources as integrated.
 
 `cd web && npm run check` (typecheck, lint, format, unit tests), then `npm run build && npm run build:test-auth &&
 npm run test:e2e`. `tests/unit/gil-data.test.ts` checks the site data against the snapshot; `tests/e2e/public.spec.ts`
-checks every public page, the labels, the map, search, 404s, the RSS feed and robots.txt.
+checks every public page, the labels, the map, search, 404s, the RSS feed, robots.txt and the security headers.

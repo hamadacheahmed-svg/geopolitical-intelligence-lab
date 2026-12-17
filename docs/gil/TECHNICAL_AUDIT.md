@@ -49,12 +49,21 @@ Checked directly against the repository (`main` at a6efffc), the live Vercel sit
 | Search engines | `robots.txt` (private workspace excluded), `sitemap.xml` |
 | Correct 404s | Proxy returns real 404 for unknown country or publication addresses |
 
-## Needs Med's decision (not done)
+## Added after Med's decisions of 17 December 2026
 
-- Merging this branch (it changes the production home page from sign-in to the public site; the private
-  workspace moves to `/dashboard`).
-- Pipeline change to write `archive/alerts-<cutoff>.json` each run (production pipeline).
-- Applying the EXP007 horizon fix (methodology change).
-- Publishing the draft technical note (institutional voice).
-- Funding and interests register; contact address; custom domain.
+| Decision | What was done |
+|---|---|
+| Alert history (approved) | `pipeline/ewlab/publish.py` `write_alert_snapshot`: every run adds its alerts to `data/early-warning/archive/alerts-<cutoff>.json`. Append-only: an alert already issued is never rewritten; each carries `issued_at` and `run_id`. |
+| Score past forecasts automatically | `write_outcomes`: every run writes `archive/outcomes.csv`, one row per forecast whose window has closed, with the outcome and a persistence reference. The website's track-record page and alert archive read it. The first windows (30 days from the 31 October cutoff) close once UCDP data for November 2026 are released. |
+| 180-day fault (investigation approved) | Lab experiment EXP008 in `lab/exp008` (protocol fixed before the run). Production code and forecasts are unchanged. See `lab/exp008/PROTOCOL.md` and `docs/gil/LAUNCH_REVIEW.md`. |
+| First publication (approved) | GIL-FA-2026-001 "What GIL's conflict forecasting model can and cannot reliably do", published. |
+| Transparency | `/transparency` and `/contact`, read from `web/content/institution/*.json`. Both are empty until Med supplies the facts, and say so. |
+| Launch hardening | Security headers on every page (CSP frame-ancestors/object-src/base-uri/form-action, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy); publication file names restricted. |
+
+## Still needs Med's decision
+
+- Merging PR 7 (changes the production home page from sign-in to the public site; the private workspace moves to
+  `/dashboard`; the next Monday pipeline run starts writing the alert archive and outcomes file).
+- Deploying the 180-day correction (only if EXP008 passes, as a new model version).
+- Funding and interests register entries; contact addresses; custom domain.
 - Email alerts (needs an email provider and a privacy notice: personal data).
