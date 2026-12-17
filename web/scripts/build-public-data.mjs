@@ -340,7 +340,10 @@ function parseFrontMatter(text) {
 }
 const PUB_TYPES = [
   "Intelligence briefing",
+  "Global risk assessment",
   "Country risk assessment",
+  "Special report",
+  "Forecasting performance report",
   "Conflict and escalation assessment",
   "Early-warning report",
   "Forecasting analysis",

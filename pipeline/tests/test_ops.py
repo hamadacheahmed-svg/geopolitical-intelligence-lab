@@ -268,47 +268,83 @@ def test_brief_changes_between_rounds():
     assert brief.changes(cur, None) == {"first_round": True}
 
 
-def test_brief_draft_is_a_draft_with_analyst_markers_and_no_invented_text(tmp_path):
-    from ewlab import brief
-
+def _brief_snapshot(tmp_path):
     snap = _snapshot(tmp_path / "s")
     data = json.loads((snap / "forecasts.json").read_text())
     for c in data["countries"]:
         c["name"] = {"AAA": "Alpha", "BBB": "Beta"}[c["iso3"]]
+        c["indicators"] = {"sb_events_12_raw": 12, "sb_fat_12_raw": 30, "sb_any_12": 1}
     (snap / "forecasts.json").write_text(json.dumps(data))
     meta = json.loads((snap / "meta.json").read_text())
     meta["run_id"] = "r1"
     (snap / "meta.json").write_text(json.dumps(meta))
+    (snap / "monitoring.json").write_text(json.dumps({"gdelt": [
+        {"iso3": "AAA", "day": f"2026-12-{d:02d}", "violent_events": 10 if d > 7 else 2} for d in range(1, 15)]}))
     pubs = tmp_path / "pubs"
     pubs.mkdir()
-    (pubs / "old.md").write_text("---\nreference: GIL-EWR-2026-004\n---\n")
-    slug, text = brief.draft(snap, pubs, today=date(2026, 12, 17))
-    assert "status: draft" in text and "reference: GIL-EWR-2026-005" in text
-    assert text.count(brief.MARK) >= 5
-    assert "Alpha: 50%" in text  # watch-level country with its own probability
-    assert slug == "gil-ewr-2026-10-early-warning-report"
+    return snap, pubs
+
+
+@pytest.mark.parametrize("kind,kw,ref,slug", [
+    ("monthly", {}, "GIL-GRA-2026-005", "gil-gra-2026-10-global-risk-assessment"),
+    ("weekly", {}, "GIL-WIB-2026-W51", "gil-wib-2026-w51-weekly-briefing"),
+    ("performance", {}, "GIL-FPR-2026-12", "gil-fpr-2026-12-forecasting-performance"),
+    ("country", {"iso3": "aaa"}, "GIL-CRA-2026-001", "gil-cra-2026-12-17-aaa"),
+    ("special", {"iso3": "AAA,BBB", "title": "Border crisis"}, "GIL-SR-2026-001", "gil-sr-2026-12-17-border-crisis"),
+])
+def test_every_draft_kind_is_a_draft_with_markers_and_valid_front_matter(tmp_path, kind, kw, ref, slug):
+    from ewlab import brief
+
+    snap, pubs = _brief_snapshot(tmp_path)
+    (pubs / "old.md").write_text("---\nreference: GIL-GRA-2026-004\n---\n")
+    got_slug, text = brief.draft(kind, snap, pubs, today=date(2026, 12, 17), **kw)
+    assert got_slug == slug
+    assert "status: draft" in text and f"reference: {ref}" in text and f"type: {brief.TYPES[kind]}" in text
+    assert text.count(brief.MARK) >= 4
     # front matter values must not start with "[" except the countries list (the site parser reads them as lists)
     fm = text.split("---")[1]
     assert all(not line.split(":", 1)[1].strip().startswith("[") for line in fm.strip().splitlines()
                if not line.startswith("countries:"))
+    assert "None |" not in text
+    # the website build rejects anything that looks like active content (web/scripts/build-public-data.mjs)
+    import re
+    assert not re.search(r"<\s*(script|iframe|object|embed|form)\b|\son[a-z]+\s*=|javascript:", text.split("---", 2)[2], re.I)
+
+
+def test_monthly_lists_watch_country_with_its_probability(tmp_path):
+    from ewlab import brief
+
+    snap, pubs = _brief_snapshot(tmp_path)
+    _, text = brief.draft("monthly", snap, pubs, today=date(2026, 12, 17))
+    assert "Alpha: 50%" in text
+
+
+def test_weekly_reports_machine_coded_change_with_label(tmp_path):
+    import re
+
+    from ewlab import brief
+
+    snap, pubs = _brief_snapshot(tmp_path)
+    _, text = brief.draft("weekly", snap, pubs, today=date(2026, 12, 17))
+    assert re.search(r"\| Alpha +\| 70 +\| 14 +\| \+56 +\|", text) and brief.MACHINE in text
+
+
+def test_unknown_country_is_refused(tmp_path):
+    from ewlab import brief
+
+    snap, pubs = _brief_snapshot(tmp_path)
+    with pytest.raises(ValueError):
+        brief.draft("country", snap, pubs, iso3="ZZZ")
 
 
 def test_brief_never_overwrites(tmp_path):
     from ewlab import brief
 
-    snap = _snapshot(tmp_path / "s")
-    data = json.loads((snap / "forecasts.json").read_text())
-    for c in data["countries"]:
-        c["name"] = c["iso3"]
-    (snap / "forecasts.json").write_text(json.dumps(data))
-    meta = json.loads((snap / "meta.json").read_text())
-    meta["run_id"] = "r1"
-    (snap / "meta.json").write_text(json.dumps(meta))
-    pubs = tmp_path / "p"
-    pubs.mkdir()
-    brief.write(snap, pubs)
-    with pytest.raises(FileExistsError):
-        brief.write(snap, pubs)
+    snap, pubs = _brief_snapshot(tmp_path)
+    assert brief.write("monthly", snap, pubs) is not None
+    before = next(pubs.glob("gil-gra-*.md")).read_text()
+    assert brief.write("monthly", snap, pubs) is None
+    assert next(pubs.glob("gil-gra-*.md")).read_text() == before
 
 
 # ---------------------------------------------------------------- risk domains
@@ -379,3 +415,10 @@ def test_news_fallback_from_daily_event_files():
                          "language": "English", "query": "q"}])
     merged, added = gdelt.fill_missing(doc, links, [("SDN", "Sudan"), ("MLI", "Mali")])
     assert added == 1 and sorted(merged["iso3"]) == ["MLI", "SDN"]
+
+
+def test_table_is_padded_like_prettier():
+    from ewlab.brief import table
+
+    assert table(["A", "Long header"], [["x", 1], ["longer", "–"]]) == [
+        "| A      | Long header |", "| ------ | ----------- |", "| x      | 1           |", "| longer | –           |"]
