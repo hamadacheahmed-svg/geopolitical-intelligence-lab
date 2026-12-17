@@ -47,6 +47,8 @@ jobs:
         run: python -u lab/exp008/exp008.py frozen/lab/linux_repro "$RUNNER_TEMP/exp008"
       - name: EXP008b (protocol v1.2 section 8, Jamaica, calibration, alert levels, preservation)
         run: python -u lab/exp008/exp008b.py frozen/lab/linux_repro "$RUNNER_TEMP/exp008b"
+      - name: EXP008c (protocol v1.3 section 9, Jamaica review inputs)
+        run: python -u lab/exp008/exp008c.py frozen/lab/linux_repro "$RUNNER_TEMP/exp008c"
       - name: Upload results (no raw UCDP files)
         if: always()
         uses: actions/upload-artifact@v4
@@ -56,4 +58,5 @@ jobs:
             ${{ runner.temp }}/exp008/*.json
             ${{ runner.temp }}/exp008/*.csv
             ${{ runner.temp }}/exp008b/*.json
+            ${{ runner.temp }}/exp008c/*.json
           retention-days: 90
