@@ -2,6 +2,9 @@
 
     python -m ewlab run            # ingest, validate, forecast, publish
     python -m ewlab run --quick    # fewer bootstrap members, no GDELT news (for testing)
+    python -m ewlab health         # source reachability and freshness (read-only)
+    python -m ewlab qc             # quality checks on the public snapshot (read-only)
+    python -m ewlab validation     # accuracy, calibration, false alarms, missed events (read-only)
 """
 
 from __future__ import annotations
@@ -199,11 +202,43 @@ def main(argv=None) -> int:
     r = sub.add_parser("run", help="ingest, validate, forecast and publish")
     r.add_argument("--quick", action="store_true")
     r.add_argument("--skip-news", action="store_true")
+    for name, hlp in (("health", "check source reachability and freshness"),
+                      ("qc", "quality checks on the public snapshot"),
+                      ("validation", "forecast validation report from the backtest")):
+        x = sub.add_parser(name, help=hlp)
+        x.add_argument("--snapshot", default=str(config.SNAPSHOT_DIR))
+        x.add_argument("--json", default="", help="also write the report as JSON to this path")
+        x.add_argument("--markdown", default="", help="also append a Markdown summary to this path "
+                       "(for example $GITHUB_STEP_SUMMARY)")
     a = ap.parse_args(argv)
     np.seterr(all="ignore")
     if a.cmd == "run":
         return run(quick=a.quick, skip_news=a.skip_news)
-    return 2
+    return _report(a)
+
+
+def _report(a) -> int:
+    from pathlib import Path
+
+    from . import health, qc, validation
+
+    if a.cmd == "health":
+        rep = health.summary(health.run_checks())
+        md, ok = health.markdown(rep), rep["ok"]
+    elif a.cmd == "qc":
+        rep = qc.report(qc.check_snapshot(Path(a.snapshot)))
+        md, ok = qc.markdown(rep), rep["ok"]
+    else:
+        rep = validation.build(Path(a.snapshot))
+        md, ok = validation.markdown(rep), "models" in rep["backtest"]
+    print(md)
+    if a.json:
+        Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.json).write_text(json.dumps(rep, indent=1, default=str))
+    if a.markdown:
+        with open(a.markdown, "a") as f:
+            f.write(md + "\n")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

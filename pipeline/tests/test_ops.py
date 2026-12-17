@@ -1,0 +1,186 @@
+"""Source health, snapshot quality checks and the validation report.
+
+No network: the health checks run against a fake HTTP function. The snapshot is synthetic.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+from datetime import date
+
+import pytest
+
+from ewlab import config, health, qc, validation
+from ewlab.health import Resp
+
+TODAY = date(2026, 12, 17)
+
+
+def fake_fetch(table: dict):
+    """table maps a URL substring to (status, body, headers); first match wins; default 404."""
+    def fetch(url, params=None, **kw):
+        for key, (status, body, headers) in table.items():
+            if key in url:
+                return Resp(status, headers, body, 12)
+        return Resp(404, {}, b"", 5)
+    return fetch
+
+
+def test_candidate_finds_latest_month_and_is_fresh():
+    f = fake_fetch({"GEDEvent_v26_0_11": (200, b"", {"Last-Modified": "Mon, 15 Dec 2026 10:00:00 GMT"})})
+    c = health.check_ucdp_candidate(f, TODAY)
+    assert c.status == "ok" and c.latest_release == "Candidate 26.0.11" and c.latest_data == "2026-11-30"
+    assert c.lag_days == 17 and c.details["published"] == "2026-12-15"
+
+
+def test_candidate_is_stale_when_only_old_months_exist():
+    c = health.check_ucdp_candidate(fake_fetch({"GEDEvent_v26_0_9": (200, b"", {})}), TODAY)
+    assert c.status == "stale" and c.lag_days == 78
+
+
+def test_candidate_rate_limit_is_reported_not_hidden():
+    c = health.check_ucdp_candidate(fake_fetch({"candidateged": (429, b"", {})}), TODAY)
+    assert c.status == "rate_limited"
+
+
+def test_new_ucdp_annual_release_is_flagged_for_approval():
+    f = fake_fetch({"ged261": (200, b"", {}), "ged271": (200, b"", {})})
+    c = health.check_ucdp_final(f, TODAY)
+    assert c.status == "new_release" and "approval" in c.message
+
+
+def test_gdelt_events_freshness():
+    f = fake_fetch({"20261216.export": (200, b"", {})})
+    c = health.check_gdelt_events(f, TODAY)
+    assert c.status == "ok" and c.lag_days == 1
+
+
+def test_gdelt_doc_non_json_rate_limit_text():
+    f = fake_fetch({"api.gdeltproject.org": (200, b"Please limit requests to one every 5 seconds", {})})
+    assert health.check_gdelt_doc(f, TODAY).status == "rate_limited"
+
+
+def test_worldbank_flags_lagging_indicator():
+    def wb(code, year):
+        return json.dumps([{}, [{"date": str(year), "value": 1.0}, {"date": "2020", "value": None}]]).encode()
+    table = {f"indicator/{code}": (200, wb(code, 2025), {}) for code in config.WORLD_BANK_INDICATORS}
+    table["indicator/SP.DYN.IMRT.IN"] = (200, wb("x", 2023), {})
+    c = health.check_worldbank(fake_fetch(table), TODAY)
+    assert c.status == "stale" and "SP.DYN.IMRT.IN" in c.message
+
+
+def test_acled_without_credentials(monkeypatch):
+    monkeypatch.delenv("ACLED_EMAIL", raising=False)
+    monkeypatch.delenv("ACLED_PASSWORD", raising=False)
+    c = health.check_acled(fake_fetch({"acleddata.com": (401, b"", {})}), TODAY)
+    assert c.status == "needs_credentials" and "401" in c.message
+
+
+def test_one_broken_check_does_not_hide_the_others(monkeypatch):
+    def boom(fetch, today):
+        raise RuntimeError("bug")
+    monkeypatch.setattr(health, "CHECKS", [boom, health.check_gdelt_events])
+    out = health.run_checks(fake_fetch({"20261216.export": (200, b"", {})}), TODAY)
+    assert [c.status for c in out] == ["down", "ok"]
+
+
+def test_summary_fails_only_on_required_sources():
+    a = health.Check("ucdp-candidate", "x", status="ok", required=True)
+    b = health.Check("gdelt-news", "y", status="down")
+    assert health.summary([a, b])["ok"]
+    a.status = "stale"
+    assert health.summary([a, b])["failing_required"] == ["ucdp-candidate"]
+
+
+# ---------------------------------------------------------------- snapshot QC
+def _snapshot(tmp_path, *, p90=0.5, alert_level="watch", archive=True, model=config.MODEL_VERSION, ucdp_status="success"):
+    d = tmp_path
+    (d / "archive").mkdir()
+    countries = []
+    for iso, p in (("AAA", p90), ("BBB", 0.05)):
+        countries.append({"iso3": iso, "forecasts": {
+            "30": {"p": p, "p10": p / 2, "p90": min(1, p * 1.5)},
+            "90": {"p": p, "p10": p / 2, "p90": min(1, p * 1.5)},
+            "180": {"p": p, "p10": p / 2, "p90": min(1, p * 1.5)}}})
+    meta = {"model_version": model, "data_cutoff": "2026-10-31", "generated_at": "2026-12-15T17:00:00+00:00"}
+    alerts = [{"alert_id": "level|AAA|2026-10-31", "iso3": "AAA", "kind": "forecast_level", "level": alert_level}]
+    runs = [{"source_id": "worldbank-countries", "status": "success", "rows_valid": 2},
+            {"source_id": "ucdp-ged", "status": ucdp_status, "rows_valid": 9, "coverage_end": "2026-10-31", "message": ""}]
+    for name, obj in (("meta", meta), ("forecasts", {"countries": countries}), ("alerts", alerts),
+                      ("sources", {"runs": runs}), ("evaluation", {})):
+        (d / f"{name}.json").write_text(json.dumps(obj))
+    if archive:
+        (d / "archive" / "alerts-2026-10-31.json").write_text(json.dumps(alerts))
+    with (d / "archive" / "forecasts-2026-10.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, ["forecast_id", "model_version"])
+        w.writeheader()
+        for c in countries:
+            for h in ("30", "90", "180"):
+                w.writerow({"forecast_id": f"{c['iso3']}{h}", "model_version": model})
+    return d
+
+
+def _levels(results):
+    return {r.id: r.level for r in results}
+
+
+def test_clean_snapshot_passes(tmp_path):
+    res = qc.check_snapshot(_snapshot(tmp_path), TODAY)
+    assert qc.report(res)["ok"], [r for r in res if r.level == "error"]
+
+
+def test_model_version_drift_is_an_error(tmp_path):
+    lv = _levels(qc.check_snapshot(_snapshot(tmp_path, model="ew-cm-sb-1.1.0"), TODAY))
+    assert lv["model-version"] == "error"
+
+
+def test_alert_inconsistent_with_threshold_is_an_error(tmp_path):
+    lv = _levels(qc.check_snapshot(_snapshot(tmp_path, alert_level="warning"), TODAY))
+    assert lv["alert-thresholds"] == "error"
+
+
+def test_missing_alert_archive_is_an_error(tmp_path):
+    lv = _levels(qc.check_snapshot(_snapshot(tmp_path, archive=False), TODAY))
+    assert lv["alert-archive"] == "error"
+
+
+def test_failed_required_source_is_an_error(tmp_path):
+    lv = _levels(qc.check_snapshot(_snapshot(tmp_path, ucdp_status="failed"), TODAY))
+    assert lv["source:ucdp-ged"] == "error"
+
+
+def test_old_cutoff_is_a_warning(tmp_path):
+    lv = _levels(qc.check_snapshot(_snapshot(tmp_path), date(2027, 3, 1)))
+    assert lv["cutoff-age"] == "warning" and lv["run-age"] == "warning"
+
+
+# ---------------------------------------------------------------- validation
+def test_wilson_interval():
+    lo, hi = validation.wilson(5, 10)
+    assert lo == pytest.approx(0.2366, abs=1e-3) and hi == pytest.approx(0.7634, abs=1e-3)
+
+
+def test_brier_decomposition_adds_up():
+    p = [0.1, 0.1, 0.9, 0.9, 0.5, 0.5, 0.2, 0.8]
+    y = [0, 1, 1, 1, 0, 1, 0, 1]
+    d = validation.brier_decomposition(p, y)
+    # Murphy: Brier = reliability - resolution + uncertainty (exact when forecasts are constant within bins)
+    assert d["brier"] == pytest.approx(d["reliability"] - d["resolution"] + d["uncertainty"], abs=1e-4)
+
+
+def test_threshold_table_counts_false_alarms_and_misses():
+    t = validation.threshold_table([0.9, 0.7, 0.2, 0.1], [1, 0, 1, 0], 0.6)
+    assert (t["hits"], t["false_alarms"], t["missed_events"], t["correct_quiet"]) == (1, 1, 1, 1)
+    assert t["precision"] == 0.5 and t["recall"] == 0.5
+
+
+def test_evaluate_separates_onsets():
+    rows = [{"p_xgb": "0.8", "outcome": "1", "onset_subset": "False", "test_year": "2020"},
+            {"p_xgb": "0.1", "outcome": "1", "onset_subset": "True", "test_year": "2020"},
+            {"p_xgb": "0.05", "outcome": "0", "onset_subset": "True", "test_year": "2021"}]
+    out = validation.evaluate(rows, {"p_xgb": "GIL"})
+    m = out["models"]["p_xgb"]
+    assert out["n_onset_rows"] == 2
+    assert m["alerts_onsets"]["watch"]["missed_events"] == 1 and m["alerts"]["warning"]["hits"] == 1
+    assert set(m["by_year"]) == {"2020", "2021"}

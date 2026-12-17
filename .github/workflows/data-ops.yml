@@ -1,0 +1,67 @@
+name: Data operations checks
+
+# Read-only monitoring of GIL's data. It never writes to the database, never commits, never
+# changes a forecast and uses no secrets.
+#   1. Source health: is each source reachable, and how fresh is its newest release?
+#   2. Snapshot quality: is the published snapshot complete, consistent and archived?
+#   3. Forecast validation: accuracy, calibration, false alarms and missed events.
+# Results appear on the run's summary page and as a downloadable JSON artefact. The job fails
+# (and GitHub e-mails the repository owner) when a required source is down or stale, or the
+# snapshot has an error.
+
+on:
+  schedule:
+    - cron: "40 6 * * *" # daily 06:40 UTC (schedules run on the default branch only)
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "pipeline/ewlab/health.py"
+      - "pipeline/ewlab/qc.py"
+      - "pipeline/ewlab/validation.py"
+      - ".github/workflows/data-ops.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Source health
+        id: health
+        continue-on-error: true
+        run: |
+          echo "=====HEALTH JSON BEGIN====="
+          python -m ewlab health --json build/source-health.json --markdown "$GITHUB_STEP_SUMMARY"; rc=$?
+          cat build/source-health.json
+          echo "=====HEALTH JSON END====="
+          exit $rc
+      - name: Snapshot quality
+        id: qc
+        continue-on-error: true
+        run: python -m ewlab qc --json build/snapshot-qc.json --markdown "$GITHUB_STEP_SUMMARY"
+      - name: Forecast validation
+        run: python -m ewlab validation --json build/validation.json --markdown "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data-ops-reports
+          path: pipeline/build/*.json
+          retention-days: 90
+      - name: Fail visibly if a required check failed
+        if: steps.health.outcome == 'failure' || steps.qc.outcome == 'failure'
+        run: |
+          echo "::error::Source health: ${{ steps.health.outcome }}; snapshot quality: ${{ steps.qc.outcome }}. See the summary."
+          exit 1
