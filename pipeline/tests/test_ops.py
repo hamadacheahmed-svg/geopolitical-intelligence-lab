@@ -184,3 +184,69 @@ def test_evaluate_separates_onsets():
     assert out["n_onset_rows"] == 2
     assert m["alerts_onsets"]["watch"]["missed_events"] == 1 and m["alerts"]["warning"]["hits"] == 1
     assert set(m["by_year"]) == {"2020", "2021"}
+
+
+def test_worldbank_unanswered_indicator_is_partial_not_ok():
+    def wb(year):
+        return json.dumps([{}, [{"date": str(year), "value": 1.0}]]).encode()
+    table = {f"indicator/{code}": (200, wb(2025), {}) for code in config.WORLD_BANK_INDICATORS
+             if code != "SP.DYN.IMRT.IN"}
+    table["indicator/SP.DYN.IMRT.IN"] = (500, b"", {})
+    c = health.check_worldbank(fake_fetch(table), TODAY)
+    assert c.status == "partial" and "SP.DYN.IMRT.IN: no answer" in c.message
+
+
+# ---------------------------------------------------------------- GDELT news (no network)
+class _Rec:
+    def __init__(self):
+        self.status, self.message, self.urls = "running", "", []
+
+
+def test_news_uses_few_combined_queries_and_assigns_by_title():
+    from ewlab.sources import gdelt
+
+    calls = []
+
+    def q(params):
+        calls.append(params["query"])
+        return [{"url": "u1", "title": "Clashes in Sudan kill 10", "seendate": "20261216T101500Z"},
+                {"url": "u2", "title": "Mali army offensive", "seendate": "20261216T101500Z"},
+                {"url": "u3", "title": "Unrelated story", "seendate": "20261216T101500Z"}], None
+
+    countries = [(f"C{i:02d}", f"Name{i}") for i in range(13)] + [("SDN", "Sudan"), ("MLI", "Mali")]
+    rec = _Rec()
+    df = gdelt.fetch_news(rec, countries, sleep=lambda s: None, query_fn=q)
+    assert len(calls) == 3  # 15 countries in batches of 5
+    assert set(df["iso3"]) == {"SDN", "MLI"} and rec.status == "running"
+
+
+def test_news_failure_is_recorded_with_reason():
+    from ewlab.sources import gdelt
+
+    rec = _Rec()
+    df = gdelt.fetch_news(rec, [("SDN", "Sudan")], sleep=lambda s: None,
+                          query_fn=lambda p: (None, "rate limited (HTTP 429: )"))
+    assert df.empty and rec.status == "partial" and "SDN (rate limited" in rec.message
+
+
+def test_doc_query_retries_once_after_rate_limit(monkeypatch):
+    from ewlab import http
+    from ewlab.sources import gdelt
+
+    answers = iter([(200, "Please limit requests to one every 5 seconds"), (200, '{"articles": [{"url": "x"}]}')])
+
+    class R:
+        def __init__(self, code, text):
+            self.status_code, self.text = code, text
+
+        def json(self):
+            return json.loads(self.text)
+
+    class S:
+        def get(self, *a, **k):
+            return R(*next(answers))
+
+    monkeypatch.setattr(http, "session", lambda: S())
+    slept = []
+    arts, err = gdelt._doc_query({}, sleep=slept.append)
+    assert err is None and arts == [{"url": "x"}] and slept == [gdelt.NEWS_BACKOFF_S]

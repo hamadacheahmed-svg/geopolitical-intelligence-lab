@@ -8,6 +8,7 @@ records when it ran, how long the source took to answer, the HTTP status, the ne
 release or data date it found, and a status:
 
     ok                 reachable and within its expected publication lag
+    partial            some of the source's series could not be checked this time
     stale              reachable, but the newest data is older than expected
     rate_limited       the source refused because of request volume (HTTP 429)
     down               unreachable, or answered with an error
@@ -76,7 +77,7 @@ Fetch = Callable[..., Resp]
 
 
 def http_fetch(url: str, params: dict | None = None, *, method: str = "GET", data: dict | None = None,
-               body: bool = True, timeout: int = 30) -> Resp:
+               body: bool = True, timeout: int = 45) -> Resp:
     """One request with no retries (a health check reports what it sees)."""
     t = time.monotonic()
     h = {"User-Agent": config.USER_AGENT}
@@ -229,24 +230,35 @@ def check_worldbank(fetch: Fetch, today: date) -> Check:
         url = f"{config.WORLD_BANK_API}/country/all/indicator/{code}"
         r = _probe(c, fetch, url, params={"format": "json", "per_page": 300, "date": f"{today.year - 4}:{today.year}"})
         if r is None or r.status != 200:
+            r = _probe(c, fetch, url, params={"format": "json", "per_page": 300,
+                                               "date": f"{today.year - 4}:{today.year}"}, timeout=90)
+        if r is None or r.status != 200:
             c.message += f"{code}: no answer. "
+            years[code] = None
             continue
         try:
             rows = json.loads(r.body)[1] or []
         except (ValueError, IndexError, TypeError):
             c.message += f"{code}: unreadable answer. "
+            years[code] = None
             continue
         with_data = [int(x["date"]) for x in rows if x.get("value") is not None and str(x.get("date", "")).isdigit()]
         years[code] = max(with_data) if with_data else None
     c.details["latest_year_by_indicator"] = years
-    if not years:
+    if not any(years.values()):
         c.status = "down"
         return c
     known = [y for y in years.values() if y]
     oldest = min(known) if known else None
     c.latest_data = str(oldest) if oldest else None
-    lagging = [k for k, y in years.items() if not y or today.year - y > MAX_YEAR_LAG["worldbank-wdi"]]
-    c.status = "ok" if not lagging else "stale"
+    lagging = [k for k, y in years.items() if y and today.year - y > MAX_YEAR_LAG["worldbank-wdi"]]
+    unanswered = [k for k, y in years.items() if not y]
+    if unanswered:
+        c.status = "partial"
+    if lagging:
+        c.status = "stale"
+    elif not unanswered:
+        c.status = "ok"
     if lagging:
         c.message += (f"Indicators with no value in the last {MAX_YEAR_LAG['worldbank-wdi']} years: "
                       f"{', '.join(lagging)}. The model fills gaps as described in its documentation.")
@@ -383,7 +395,7 @@ def summary(checks: list[Check]) -> dict:
 
 def markdown(report: dict) -> str:
     icon = {"ok": "OK", "stale": "STALE", "down": "DOWN", "rate_limited": "RATE LIMITED",
-            "needs_credentials": "NEEDS ACCOUNT", "new_release": "NEW RELEASE"}
+            "needs_credentials": "NEEDS ACCOUNT", "new_release": "NEW RELEASE", "partial": "PARTIAL"}
     lines = [f"## Source health, {report['checked_at']}", "",
              "| Source | Status | Newest data | Lag (days) | Release | Answer | Note |",
              "|---|---|---|---|---|---|---|"]

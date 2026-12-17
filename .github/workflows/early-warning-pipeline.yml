@@ -95,12 +95,17 @@ jobs:
           mkdir -p ../data/early-warning
           set -o pipefail
           python -u -m ewlab run ${{ inputs.quick && '--quick' || '' }} 2>&1 | tee ../data/early-warning/last-run-log.txt
+      - name: Snapshot quality checks (read-only; fails the run on an error)
+        if: always()
+        run: python -m ewlab qc --json build/snapshot-qc.json --markdown "$GITHUB_STEP_SUMMARY"
       - name: Keep the run log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: run-log
-          path: pipeline/build/run-log.json
+          path: |
+            pipeline/build/run-log.json
+            pipeline/build/snapshot-qc.json
           retention-days: 90
       - name: Commit the public snapshot (and the run log, even after a failure)
         if: always()

@@ -19,6 +19,7 @@ on:
       - "pipeline/ewlab/health.py"
       - "pipeline/ewlab/qc.py"
       - "pipeline/ewlab/validation.py"
+      - "pipeline/ewlab/sources/gdelt.py"
       - ".github/workflows/data-ops.yml"
 
 permissions:
@@ -48,6 +49,9 @@ jobs:
           cat build/source-health.json
           echo "=====HEALTH JSON END====="
           exit $rc
+      - name: GDELT news fetch test (read-only)
+        continue-on-error: true
+        run: python -m ewlab news --json build/news-test.json
       - name: Snapshot quality
         id: qc
         continue-on-error: true

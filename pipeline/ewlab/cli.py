@@ -180,7 +180,12 @@ def run(quick: bool = False, skip_news: bool = False) -> int:
     publish.snapshot(meta=meta, countries=countries, panel=p, fcr=fcr, evaluation=evaluation, live=live,
                      alert_rows=alert_rows, events_recent=recent, gdelt=gd, news=news, acled=acl, views=vw,
                      sources=catalog.SOURCES, runs=log.as_records(), importance=imp)
-    return _finish(log, ok=True)
+    # The snapshot is written either way, but a failed database publish must fail the run so it
+    # is noticed (it used to leave the run green while the website's API served old data).
+    published = log.sources["supabase-publish"].status != "failed"
+    if not published:
+        print("::error::Publishing to the database failed; the snapshot was written but the API is out of date.")
+    return _finish(log, ok=published)
 
 
 def _finish(log: RunLog, ok: bool) -> int:
@@ -210,8 +215,13 @@ def main(argv=None) -> int:
         x.add_argument("--json", default="", help="also write the report as JSON to this path")
         x.add_argument("--markdown", default="", help="also append a Markdown summary to this path "
                        "(for example $GITHUB_STEP_SUMMARY)")
+    x = sub.add_parser("news", help="test the GDELT news fetch for the current highest-risk countries (read-only)")
+    x.add_argument("--snapshot", default=str(config.SNAPSHOT_DIR))
+    x.add_argument("--json", default="")
     a = ap.parse_args(argv)
     np.seterr(all="ignore")
+    if a.cmd == "news":
+        return _news(a)
     if a.cmd == "run":
         return run(quick=a.quick, skip_news=a.skip_news)
     return _report(a)
@@ -243,3 +253,26 @@ def _report(a) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def _news(a) -> int:
+    """Fetch news for the snapshot's 15 highest 90-day forecasts and report what came back.
+    Writes nothing to the database or the snapshot."""
+    from pathlib import Path
+
+    from .runlog import SourceRun
+
+    fc = json.loads((Path(a.snapshot) / "forecasts.json").read_text())["countries"]
+    top = sorted(fc, key=lambda c: -(c["forecasts"].get("90", {}).get("p") or 0))[:config.GDELT_NEWS_COUNTRIES]
+    rec = SourceRun("gdelt-news")
+    df = gdelt.fetch_news(rec, [(c["iso3"], c["name"]) for c in top])
+    counts = df.groupby("iso3").size().to_dict() if not df.empty else {}
+    rep = {"checked_at": now_iso(), "status": rec.status if rec.status != "running" else "success",
+           "message": rec.message, "articles": len(df), "countries_with_articles": len(counts),
+           "by_country": {c["iso3"]: counts.get(c["iso3"], 0) for c in top},
+           "newest": str(df["seen_at"].max()) if not df.empty else None}
+    print(json.dumps(rep, indent=1))
+    if a.json:
+        Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.json).write_text(json.dumps(rep, indent=1))
+    return 0 if len(df) else 1
