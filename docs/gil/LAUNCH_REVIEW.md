@@ -49,7 +49,7 @@ yourself before merging: Vercel's "Visit Preview" link on the pull request.
 
 ## The 180-day correction (EXP008, lab only)
 
-Protocol: `lab/exp008/PROTOCOL.md` (committed before the first run; amended once, v1.1, see below).
+Protocol: `lab/exp008/PROTOCOL.md` (committed before the first run; amended v1.1 and v1.2). Follow-up validation (calibration, alert levels, Jamaica): see `LAUNCH_CHECKLIST.md`.
 
 **Cause** (EXP007): from July 2026 the pipeline looks for 2025 World Bank values; infant mortality for
 2025 is not published for any country, and in training a missing value mostly meant a small, never-in-

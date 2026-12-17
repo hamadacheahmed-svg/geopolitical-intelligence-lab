@@ -84,20 +84,28 @@ test("robots.txt keeps the private workspace out of search engines", async ({ re
   expect(body).toContain("Sitemap:");
 });
 
-test("the register shows the founder's declaration and the contact page invents nothing", async ({
+test("the register shows the founder's declaration and the contact page shows only GIL's own address", async ({
   page,
 }) => {
   await page.goto("/transparency");
   await expect(page.getByText("No external funding for GIL currently declared.")).toBeVisible();
   await expect(page.getByText(/the University does not fund, sponsor or endorse it/)).toBeVisible();
   await page.goto("/contact");
-  await expect(page.getByRole("note")).toContainText("have not been published yet");
-  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  // Only the address the founder created for GIL; every purpose falls back to it.
+  const mails = await page
+    .locator('a[href^="mailto:"]')
+    .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  expect(new Set(mails)).toEqual(new Set(["mailto:geopoliticalintelligencelab@gmail.com"]));
+  await expect(page.getByRole("note")).toHaveCount(0);
   await expect(page.getByText(/telephone/i)).toContainText("no postal address or telephone number");
 });
 
-test("security.txt is only published once a contact address exists", async ({ request }) => {
-  expect((await request.get("/.well-known/security.txt")).status()).toBe(404);
+test("security.txt points to GIL's contact address", async ({ request }) => {
+  const res = await request.get("/.well-known/security.txt");
+  expect(res.status()).toBe(200);
+  const body = await res.text();
+  expect(body).toContain("Contact: mailto:geopoliticalintelligencelab@gmail.com");
+  expect(body).toMatch(/Expires: \d{4}-/);
 });
 
 test("every page is sent with baseline security headers", async ({ request }) => {
