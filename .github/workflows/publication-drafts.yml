@@ -1,0 +1,105 @@
+name: Publication drafts
+
+# Prepares DRAFTS of GIL's scheduled publications and offers them for human review.
+# It never publishes: every draft has status "draft" (shown on preview builds only) and contains
+# [ANALYST: ...] markers that the website build refuses to publish. It does not touch the
+# database, the forecasts or the main branch: drafts go to a new branch with a pull request,
+# which a person reviews, completes and merges.
+#
+# Schedule (decided 17 December 2026; docs/gil/PUBLICATION_SCHEDULE.md):
+#   weekly intelligence briefing       every Monday, after the forecast pipeline
+#   monthly global risk assessment     once per new data round (new UCDP month)
+#   monthly forecasting performance    once per calendar month
+# Country assessments and special reports are drafted on demand: run this workflow by hand with
+# "kind" = country or special.
+
+on:
+  schedule:
+    - cron: "30 8 * * 1" # Mondays 08:30 UTC (the pipeline starts at 05:17)
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "What to draft"
+        type: choice
+        options: [scheduled, weekly, monthly, performance, country, special]
+        default: scheduled
+      iso3:
+        description: "Country code(s) for country or special reports, e.g. SDN or SDN,SSD"
+        type: string
+        default: ""
+      title:
+        description: "Title of a special report"
+        type: string
+        default: ""
+
+permissions:
+  contents: write # push the drafts branch (never main)
+  pull-requests: write # open the review pull request
+  issues: write # fallback notice if a pull request cannot be opened
+
+concurrency:
+  group: publication-drafts
+  cancel-in-progress: false
+
+jobs:
+  drafts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+      - name: Write drafts
+        id: write
+        working-directory: pipeline
+        env:
+          KIND: ${{ inputs.kind || 'scheduled' }}
+          ISO3: ${{ inputs.iso3 }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          if [ "$KIND" = scheduled ]; then kinds="weekly monthly performance"; else kinds="$KIND"; fi
+          for k in $kinds; do
+            python -m ewlab brief "$k" --iso3 "$ISO3" --title "$TITLE"
+          done
+          cd ..
+          # A draft already waiting for review on an earlier drafts branch is not offered again.
+          git fetch -q origin '+refs/heads/drafts/*:refs/remotes/origin/drafts/*' || true
+          for f in $(git ls-files --others --exclude-standard web/content/publications); do
+            for b in $(git branch -r --list 'origin/drafts/*'); do
+              if git cat-file -e "$b:$f" 2>/dev/null; then echo "$f is already waiting on $b"; rm "$f"; break; fi
+            done
+          done
+          git add web/content/publications
+          if git diff --cached --quiet; then
+            echo "No new drafts (reports for these periods already exist)." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --cached --name-only | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Push a drafts branch and open a review pull request
+        if: steps.write.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="drafts/$(date -u +%Y-%m-%d)-${{ github.run_id }}"
+          git config user.name "gil-drafts-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -q -m "Publication drafts for review ($(date -u +%Y-%m-%d))"
+          git push -q origin "$branch"
+          files=$(git diff --name-only HEAD~1 | sed 's/^/- /')
+          body=$(printf 'Drafts generated from the public snapshot. **Not published.**\n\nTo publish one: check every figure, replace every [ANALYST: ...] marker, set `status: published`, then merge. The site build refuses a published file that still has a marker. Drafts that are not needed can simply be deleted from this branch.\n\n%s\n' "$files")
+          if gh pr create --base main --head "$branch" --draft --title "Publication drafts for review, $(date -u +"%d %B %Y")" --body "$body"; then
+            echo "Opened a review pull request for $branch." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Could not open a pull request (the repository may not allow Actions to create them). Opening an issue instead."
+            gh issue create --title "Publication drafts ready for review ($(date -u +"%d %B %Y"))" \
+              --body "$(printf 'Drafts are on branch `%s`: https://github.com/%s/compare/main...%s\n\n%s' "$branch" "$GITHUB_REPOSITORY" "$branch" "$body")"
+          fi

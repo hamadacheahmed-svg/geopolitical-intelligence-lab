@@ -14,8 +14,12 @@ corrections: None.
 <!--
 How to write a GIL publication (see /standards):
 - Files starting with "_" are ignored. Copy this file to a new name, e.g. 2027-01-sudan-risk.md.
-- type must be one of: Intelligence briefing; Country risk assessment; Conflict and escalation assessment;
-  Early-warning report; Forecasting analysis; Thematic research; Technical note.
+- type must be one of: Intelligence briefing; Global risk assessment; Country risk assessment; Special report;
+  Forecasting performance report; Conflict and escalation assessment; Early-warning report; Forecasting analysis;
+  Thematic research; Technical note.
+- Drafts of the scheduled reports are generated with `python -m ewlab brief weekly|monthly|performance|country|special`
+  (see docs/gil/PUBLICATION_SCHEDULE.md). Replace every [ANALYST: ...] marker before publishing; the build refuses
+  to publish a file that still contains one.
 - status: draft (visible only on preview builds), published, or withdrawn (kept, marked withdrawn).
 - countries: ISO3 codes; the publication then appears on those country pages.
 - Never edit a published text silently: add a dated line to "corrections" instead.
