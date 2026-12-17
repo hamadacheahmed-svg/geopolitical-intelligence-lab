@@ -28,6 +28,7 @@ the new read-only workflow **Data operations checks** (`.github/workflows/data-o
    - Cause: 15 separate requests from shared GitHub addresses.
    - Fix part 1: 3 combined queries, spaced 10 s apart, with one retry after a refusal. In a live test this recovered articles for 4 of 15 countries.
    - Fix part 2: for the countries still refused, the pipeline now uses the source links of the most-reported violent events in the daily GDELT files. These are labelled "machine-coded, not checked".
+   - Live result (17 December, 20:15 UTC): links for **15 of 15** countries. 6 came from the news API and 107 from the daily files.
 2. **A failed database publish left the run green.**
    - The pipeline now exits with an error.
    - The public snapshot is still committed, so the website keeps working.
