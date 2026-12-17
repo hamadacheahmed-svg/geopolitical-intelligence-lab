@@ -31,6 +31,20 @@ export interface Alert {
   data_cutoff: string;
   message: string;
   evidence: Record<string, number | null>;
+  /** First issue date and pipeline run (alerts archived since the alert-snapshot change). */
+  issued_at?: string;
+  run_id?: string;
+  /** Observed outcome of the alert's 90-day forecast, once its window has closed and been scored. */
+  outcome?: { occurred: boolean; resolvedAt: string } | null;
+}
+
+export interface LiveScore {
+  n: number;
+  events: number;
+  cutoffs: string[];
+  brier: number;
+  brierPersistence: number | null;
+  atThreshold: Record<string, { tp: number; fp: number; fn: number }>;
 }
 
 export interface Country {
@@ -170,4 +184,6 @@ export interface GilData {
   importance: { feature: string; coefficient?: number; importance?: number }[];
   sources: { catalog: SourceInfo[]; runs: SourceRun[] };
   publications: Publication[];
+  live: Record<string, LiveScore>;
+  outcomesCount: number;
 }

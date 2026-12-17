@@ -19,14 +19,8 @@ const f4 = (x: number | null | undefined) => (x == null ? "n/a" : x.toFixed(4));
 export default function Performance() {
   const p90 = DATA.performance["90"];
   const archived = DATA.forecastArchives.reduce((n, a) => n + a.rows, 0);
-  const resolved = DATA.forecastArchives.reduce(
-    (n, a) =>
-      n +
-      Object.entries(a.status)
-        .filter(([k]) => k !== "pending")
-        .reduce((m, [, v]) => m + v, 0),
-    0,
-  );
+  const resolved = DATA.outcomesCount;
+  const liveRows = Object.entries(DATA.live);
   const lag =
     DATA.meta.forecastDate && DATA.meta.dataCutoff
       ? daysSince(DATA.meta.dataCutoff, new Date(DATA.meta.forecastDate + "T00:00:00Z"))
@@ -60,12 +54,55 @@ export default function Performance() {
       </div>
 
       <Panel title="Live track record">
-        <p className="m-0 text-[14px]">
-          No live forecast has been scored yet. The first forecasts were issued on{" "}
-          {formatDate(DATA.meta.forecastDate)} with data to {formatDate(DATA.meta.dataCutoff)}. Each will be
-          scored when UCDP data covering its whole window are published; results will appear here and in the{" "}
-          <Link href="/alerts">alert archive</Link>. Until then, the only evidence of skill is the historical
-          backtest below, which is weaker evidence than a live record.
+        <p className="mt-0 text-[14px]">
+          Every published forecast is scored automatically by the weekly pipeline once UCDP data cover its
+          whole window. Scores use the UCDP data available at that time, including preliminary Candidate
+          events, so they are provisional until UCDP&apos;s final annual release. The reference is
+          persistence: &quot;conflict if there was any in the 12 months before the cutoff&quot;.
+        </p>
+        {liveRows.length === 0 ? (
+          <p className="m-0 text-[14px]">
+            <b>No live forecast has been scored yet.</b> The first forecasts were issued on{" "}
+            {formatDate(DATA.meta.forecastDate)} with data to {formatDate(DATA.meta.dataCutoff)}; the 30-day
+            ones will be scored when the pipeline first receives UCDP data for November 2026. Until then, the
+            only evidence of skill is the historical backtest below, which is weaker evidence than a live
+            record.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-[14px]">
+              <thead className="text-mut text-left text-[12px]">
+                <tr>
+                  <th className="py-1 font-normal">Horizon</th>
+                  <th className="py-1 text-right font-normal">Forecasts scored</th>
+                  <th className="py-1 text-right font-normal">Conflict occurred</th>
+                  <th className="py-1 text-right font-normal">Brier, GIL model</th>
+                  <th className="py-1 text-right font-normal">Brier, persistence</th>
+                  <th className="py-1 text-right font-normal">Warnings correct / false / missed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {liveRows.map(([h, l]) => (
+                  <tr key={h} className="border-line border-t">
+                    <td className="py-1.5">
+                      {h} days <span className="text-dim text-[12px]">({l.cutoffs.join(", ")})</span>
+                    </td>
+                    <td className="py-1.5 text-right tabular-nums">{l.n}</td>
+                    <td className="py-1.5 text-right tabular-nums">{l.events}</td>
+                    <td className="py-1.5 text-right font-mono tabular-nums">{f4(l.brier)}</td>
+                    <td className="py-1.5 text-right font-mono tabular-nums">{f4(l.brierPersistence)}</td>
+                    <td className="py-1.5 text-right tabular-nums">
+                      {l.atThreshold.warning.tp} / {l.atThreshold.warning.fp} / {l.atThreshold.warning.fn}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="text-dim mt-2 mb-0 text-[12px]">
+          Per-forecast outcomes: data/early-warning/archive/outcomes.csv in the open data. Alert outcomes:{" "}
+          <Link href="/alerts">alert archive</Link>.
         </p>
       </Panel>
 

@@ -1,1 +1,720 @@
-[{"alert_id":"level|AFG|2026-10-31","iso3":"AFG","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Afghanistan: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9995,"p10":0.9968,"p90":0.9996}},{"alert_id":"level|BEN|2026-10-31","iso3":"BEN","kind":"forecast_level","level":"watch","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Benin: 56% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 26% to 64%).","evidence":{"probability":0.5625,"p10":0.2576,"p90":0.6351}},{"alert_id":"level|BFA|2026-10-31","iso3":"BFA","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Burkina Faso: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9991,"p10":0.9978,"p90":0.9994}},{"alert_id":"level|BGD|2026-10-31","iso3":"BGD","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Bangladesh: 84% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 77% to 93%).","evidence":{"probability":0.8427,"p10":0.7681,"p90":0.9271}},{"alert_id":"level|BRA|2026-10-31","iso3":"BRA","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Brazil: 64% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 51% to 77%).","evidence":{"probability":0.6448,"p10":0.5107,"p90":0.7658}},{"alert_id":"level|CAF|2026-10-31","iso3":"CAF","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Central African Republic: 95% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 92% to 97%).","evidence":{"probability":0.9465,"p10":0.9214,"p90":0.9742}},{"alert_id":"level|CMR|2026-10-31","iso3":"CMR","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Cameroon: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9985,"p10":0.9966,"p90":0.999}},{"alert_id":"level|COD|2026-10-31","iso3":"COD","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"DR Congo: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9994,"p10":0.9989,"p90":0.9996}},{"alert_id":"level|COL|2026-10-31","iso3":"COL","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Colombia: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 97% to >99%).","evidence":{"probability":0.9907,"p10":0.9744,"p90":0.996}},{"alert_id":"level|ECU|2026-10-31","iso3":"ECU","kind":"forecast_level","level":"watch","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Ecuador: 31% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 15% to 62%).","evidence":{"probability":0.3137,"p10":0.1497,"p90":0.6172}},{"alert_id":"level|ETH|2026-10-31","iso3":"ETH","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Ethiopia: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9994,"p10":0.9985,"p90":0.9995}},{"alert_id":"level|HTI|2026-10-31","iso3":"HTI","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Haiti: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 98% to >99%).","evidence":{"probability":0.993,"p10":0.9844,"p90":0.9966}},{"alert_id":"level|IDN|2026-10-31","iso3":"IDN","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Indonesia: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 98% to >99%).","evidence":{"probability":0.9929,"p10":0.9792,"p90":0.9967}},{"alert_id":"level|IND|2026-10-31","iso3":"IND","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"India: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 99% to >99%).","evidence":{"probability":0.9957,"p10":0.9898,"p90":0.9983}},{"alert_id":"level|IRN|2026-10-31","iso3":"IRN","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Iran: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9993,"p10":0.9985,"p90":0.9996}},{"alert_id":"level|IRQ|2026-10-31","iso3":"IRQ","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Iraq: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 99% to >99%).","evidence":{"probability":0.9974,"p10":0.9919,"p90":0.9977}},{"alert_id":"level|ISR|2026-10-31","iso3":"ISR","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Israel: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 99% to >99%).","evidence":{"probability":0.998,"p10":0.9922,"p90":0.9987}},{"alert_id":"level|KEN|2026-10-31","iso3":"KEN","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Kenya: 97% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 91% to 98%).","evidence":{"probability":0.9735,"p10":0.9137,"p90":0.9839}},{"alert_id":"level|KWT|2026-10-31","iso3":"KWT","kind":"forecast_level","level":"watch","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Kuwait: 37% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 19% to 40%).","evidence":{"probability":0.3737,"p10":0.1882,"p90":0.399}},{"alert_id":"level|LBN|2026-10-31","iso3":"LBN","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Lebanon: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 95% to 99%).","evidence":{"probability":0.9869,"p10":0.9517,"p90":0.9896}},{"alert_id":"level|LBY|2026-10-31","iso3":"LBY","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Libya: 71% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 43% to 75%).","evidence":{"probability":0.7116,"p10":0.4266,"p90":0.7477}},{"alert_id":"level|MEX|2026-10-31","iso3":"MEX","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Mexico: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 98% to >99%).","evidence":{"probability":0.9905,"p10":0.9806,"p90":0.9961}},{"alert_id":"level|MLI|2026-10-31","iso3":"MLI","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Mali: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9992,"p10":0.9977,"p90":0.9994}},{"alert_id":"level|MMR|2026-10-31","iso3":"MMR","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Myanmar: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9994,"p10":0.9976,"p90":0.9993}},{"alert_id":"level|MOZ|2026-10-31","iso3":"MOZ","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Mozambique: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 97% to 99%).","evidence":{"probability":0.9882,"p10":0.9682,"p90":0.9928}},{"alert_id":"level|NER|2026-10-31","iso3":"NER","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Niger: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9986,"p10":0.9965,"p90":0.999}},{"alert_id":"level|NGA|2026-10-31","iso3":"NGA","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Nigeria: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9993,"p10":0.9983,"p90":0.9995}},{"alert_id":"level|PAK|2026-10-31","iso3":"PAK","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Pakistan: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9994,"p10":0.9984,"p90":0.9996}},{"alert_id":"level|PHL|2026-10-31","iso3":"PHL","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Philippines: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 98% to >99%).","evidence":{"probability":0.9877,"p10":0.9781,"p90":0.9958}},{"alert_id":"level|PNG|2026-10-31","iso3":"PNG","kind":"forecast_level","level":"watch","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Papua New Guinea: 42% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 16% to 45%).","evidence":{"probability":0.4215,"p10":0.1639,"p90":0.4473}},{"alert_id":"level|RUS|2026-10-31","iso3":"RUS","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Russia: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 99% to >99%).","evidence":{"probability":0.998,"p10":0.9926,"p90":0.999}},{"alert_id":"level|SAU|2026-10-31","iso3":"SAU","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Saudi Arabia: 86% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 59% to 96%).","evidence":{"probability":0.8644,"p10":0.5897,"p90":0.9566}},{"alert_id":"level|SDN|2026-10-31","iso3":"SDN","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Sudan: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9995,"p10":0.9986,"p90":0.9996}},{"alert_id":"level|SOM|2026-10-31","iso3":"SOM","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Somalia: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9992,"p10":0.9974,"p90":0.9994}},{"alert_id":"level|SSD|2026-10-31","iso3":"SSD","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"South Sudan: 92% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 79% to 93%).","evidence":{"probability":0.9178,"p10":0.7895,"p90":0.9259}},{"alert_id":"level|SYR|2026-10-31","iso3":"SYR","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Syria: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9992,"p10":0.9981,"p90":0.9995}},{"alert_id":"level|TCD|2026-10-31","iso3":"TCD","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Chad: 79% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 65% to 84%).","evidence":{"probability":0.7879,"p10":0.6534,"p90":0.8405}},{"alert_id":"level|THA|2026-10-31","iso3":"THA","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Thailand: 98% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 96% to 99%).","evidence":{"probability":0.9846,"p10":0.9591,"p90":0.9942}},{"alert_id":"level|TUR|2026-10-31","iso3":"TUR","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Türkiye: 69% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 35% to 76%).","evidence":{"probability":0.6898,"p10":0.3475,"p90":0.7556}},{"alert_id":"level|UKR|2026-10-31","iso3":"UKR","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Ukraine: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9989,"p10":0.9971,"p90":0.9988}},{"alert_id":"level|VEN|2026-10-31","iso3":"VEN","kind":"forecast_level","level":"watch","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Venezuela: 59% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 32% to 82%).","evidence":{"probability":0.5919,"p10":0.3162,"p90":0.8164}},{"alert_id":"level|YEM|2026-10-31","iso3":"YEM","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"Yemen: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).","evidence":{"probability":0.9993,"p10":0.9982,"p90":0.9996}},{"alert_id":"level|ZAF|2026-10-31","iso3":"ZAF","kind":"forecast_level","level":"warning","basis":"statistical forecast","data_cutoff":"2026-10-31","message":"South Africa: 94% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 78% to 96%).","evidence":{"probability":0.9443,"p10":0.7754,"p90":0.9636}},{"alert_id":"onset|ERI|2026-10-31","iso3":"ERI","kind":"observed_onset","level":"warning","basis":"observed event","data_cutoff":"2026-10-31","message":"Eritrea: UCDP recorded 2 state-based event(s) in 2026-10 after 12 months without any.","evidence":{"events":2,"fatalities_best":0.0}},{"alert_id":"onset|SRB|2026-10-31","iso3":"SRB","kind":"observed_onset","level":"warning","basis":"observed event","data_cutoff":"2026-10-31","message":"Serbia: UCDP recorded 1 state-based event(s) in 2026-10 after 12 months without any.","evidence":{"events":1,"fatalities_best":1.0}}]
+[
+{
+"alert_id": "level|AFG|2026-10-31",
+"iso3": "AFG",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Afghanistan: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9995,
+"p10": 0.9968,
+"p90": 0.9996
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|BEN|2026-10-31",
+"iso3": "BEN",
+"kind": "forecast_level",
+"level": "watch",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Benin: 56% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 26% to 64%).",
+"evidence": {
+"probability": 0.5625,
+"p10": 0.2576,
+"p90": 0.6351
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|BFA|2026-10-31",
+"iso3": "BFA",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Burkina Faso: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9991,
+"p10": 0.9978,
+"p90": 0.9994
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|BGD|2026-10-31",
+"iso3": "BGD",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Bangladesh: 84% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 77% to 93%).",
+"evidence": {
+"probability": 0.8427,
+"p10": 0.7681,
+"p90": 0.9271
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|BRA|2026-10-31",
+"iso3": "BRA",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Brazil: 64% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 51% to 77%).",
+"evidence": {
+"probability": 0.6448,
+"p10": 0.5107,
+"p90": 0.7658
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|CAF|2026-10-31",
+"iso3": "CAF",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Central African Republic: 95% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 92% to 97%).",
+"evidence": {
+"probability": 0.9465,
+"p10": 0.9214,
+"p90": 0.9742
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|CMR|2026-10-31",
+"iso3": "CMR",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Cameroon: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9985,
+"p10": 0.9966,
+"p90": 0.999
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|COD|2026-10-31",
+"iso3": "COD",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "DR Congo: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9994,
+"p10": 0.9989,
+"p90": 0.9996
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|COL|2026-10-31",
+"iso3": "COL",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Colombia: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 97% to >99%).",
+"evidence": {
+"probability": 0.9907,
+"p10": 0.9744,
+"p90": 0.996
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|ECU|2026-10-31",
+"iso3": "ECU",
+"kind": "forecast_level",
+"level": "watch",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Ecuador: 31% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 15% to 62%).",
+"evidence": {
+"probability": 0.3137,
+"p10": 0.1497,
+"p90": 0.6172
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|ETH|2026-10-31",
+"iso3": "ETH",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Ethiopia: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9994,
+"p10": 0.9985,
+"p90": 0.9995
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|HTI|2026-10-31",
+"iso3": "HTI",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Haiti: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 98% to >99%).",
+"evidence": {
+"probability": 0.993,
+"p10": 0.9844,
+"p90": 0.9966
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|IDN|2026-10-31",
+"iso3": "IDN",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Indonesia: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 98% to >99%).",
+"evidence": {
+"probability": 0.9929,
+"p10": 0.9792,
+"p90": 0.9967
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|IND|2026-10-31",
+"iso3": "IND",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "India: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 99% to >99%).",
+"evidence": {
+"probability": 0.9957,
+"p10": 0.9898,
+"p90": 0.9983
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|IRN|2026-10-31",
+"iso3": "IRN",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Iran: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9993,
+"p10": 0.9985,
+"p90": 0.9996
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|IRQ|2026-10-31",
+"iso3": "IRQ",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Iraq: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 99% to >99%).",
+"evidence": {
+"probability": 0.9974,
+"p10": 0.9919,
+"p90": 0.9977
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|ISR|2026-10-31",
+"iso3": "ISR",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Israel: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 99% to >99%).",
+"evidence": {
+"probability": 0.998,
+"p10": 0.9922,
+"p90": 0.9987
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|KEN|2026-10-31",
+"iso3": "KEN",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Kenya: 97% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 91% to 98%).",
+"evidence": {
+"probability": 0.9735,
+"p10": 0.9137,
+"p90": 0.9839
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|KWT|2026-10-31",
+"iso3": "KWT",
+"kind": "forecast_level",
+"level": "watch",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Kuwait: 37% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 19% to 40%).",
+"evidence": {
+"probability": 0.3737,
+"p10": 0.1882,
+"p90": 0.399
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|LBN|2026-10-31",
+"iso3": "LBN",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Lebanon: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 95% to 99%).",
+"evidence": {
+"probability": 0.9869,
+"p10": 0.9517,
+"p90": 0.9896
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|LBY|2026-10-31",
+"iso3": "LBY",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Libya: 71% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 43% to 75%).",
+"evidence": {
+"probability": 0.7116,
+"p10": 0.4266,
+"p90": 0.7477
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|MEX|2026-10-31",
+"iso3": "MEX",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Mexico: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 98% to >99%).",
+"evidence": {
+"probability": 0.9905,
+"p10": 0.9806,
+"p90": 0.9961
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|MLI|2026-10-31",
+"iso3": "MLI",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Mali: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9992,
+"p10": 0.9977,
+"p90": 0.9994
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|MMR|2026-10-31",
+"iso3": "MMR",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Myanmar: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9994,
+"p10": 0.9976,
+"p90": 0.9993
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|MOZ|2026-10-31",
+"iso3": "MOZ",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Mozambique: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 97% to 99%).",
+"evidence": {
+"probability": 0.9882,
+"p10": 0.9682,
+"p90": 0.9928
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|NER|2026-10-31",
+"iso3": "NER",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Niger: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9986,
+"p10": 0.9965,
+"p90": 0.999
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|NGA|2026-10-31",
+"iso3": "NGA",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Nigeria: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9993,
+"p10": 0.9983,
+"p90": 0.9995
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|PAK|2026-10-31",
+"iso3": "PAK",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Pakistan: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9994,
+"p10": 0.9984,
+"p90": 0.9996
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|PHL|2026-10-31",
+"iso3": "PHL",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Philippines: 99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 98% to >99%).",
+"evidence": {
+"probability": 0.9877,
+"p10": 0.9781,
+"p90": 0.9958
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|PNG|2026-10-31",
+"iso3": "PNG",
+"kind": "forecast_level",
+"level": "watch",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Papua New Guinea: 42% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 16% to 45%).",
+"evidence": {
+"probability": 0.4215,
+"p10": 0.1639,
+"p90": 0.4473
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|RUS|2026-10-31",
+"iso3": "RUS",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Russia: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 99% to >99%).",
+"evidence": {
+"probability": 0.998,
+"p10": 0.9926,
+"p90": 0.999
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|SAU|2026-10-31",
+"iso3": "SAU",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Saudi Arabia: 86% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 59% to 96%).",
+"evidence": {
+"probability": 0.8644,
+"p10": 0.5897,
+"p90": 0.9566
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|SDN|2026-10-31",
+"iso3": "SDN",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Sudan: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9995,
+"p10": 0.9986,
+"p90": 0.9996
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|SOM|2026-10-31",
+"iso3": "SOM",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Somalia: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9992,
+"p10": 0.9974,
+"p90": 0.9994
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|SSD|2026-10-31",
+"iso3": "SSD",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "South Sudan: 92% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 79% to 93%).",
+"evidence": {
+"probability": 0.9178,
+"p10": 0.7895,
+"p90": 0.9259
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|SYR|2026-10-31",
+"iso3": "SYR",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Syria: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9992,
+"p10": 0.9981,
+"p90": 0.9995
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|TCD|2026-10-31",
+"iso3": "TCD",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Chad: 79% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 65% to 84%).",
+"evidence": {
+"probability": 0.7879,
+"p10": 0.6534,
+"p90": 0.8405
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|THA|2026-10-31",
+"iso3": "THA",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Thailand: 98% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 96% to 99%).",
+"evidence": {
+"probability": 0.9846,
+"p10": 0.9591,
+"p90": 0.9942
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|TUR|2026-10-31",
+"iso3": "TUR",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Türkiye: 69% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 35% to 76%).",
+"evidence": {
+"probability": 0.6898,
+"p10": 0.3475,
+"p90": 0.7556
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|UKR|2026-10-31",
+"iso3": "UKR",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Ukraine: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9989,
+"p10": 0.9971,
+"p90": 0.9988
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|VEN|2026-10-31",
+"iso3": "VEN",
+"kind": "forecast_level",
+"level": "watch",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Venezuela: 59% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 32% to 82%).",
+"evidence": {
+"probability": 0.5919,
+"p10": 0.3162,
+"p90": 0.8164
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|YEM|2026-10-31",
+"iso3": "YEM",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "Yemen: >99% probability of at least one state-based armed-conflict event in the next 90 days (80% interval >99% to >99%).",
+"evidence": {
+"probability": 0.9993,
+"p10": 0.9982,
+"p90": 0.9996
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "level|ZAF|2026-10-31",
+"iso3": "ZAF",
+"kind": "forecast_level",
+"level": "warning",
+"basis": "statistical forecast",
+"data_cutoff": "2026-10-31",
+"message": "South Africa: 94% probability of at least one state-based armed-conflict event in the next 90 days (80% interval 78% to 96%).",
+"evidence": {
+"probability": 0.9443,
+"p10": 0.7754,
+"p90": 0.9636
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "onset|ERI|2026-10-31",
+"iso3": "ERI",
+"kind": "observed_onset",
+"level": "warning",
+"basis": "observed event",
+"data_cutoff": "2026-10-31",
+"message": "Eritrea: UCDP recorded 2 state-based event(s) in 2026-10 after 12 months without any.",
+"evidence": {
+"events": 2,
+"fatalities_best": 0.0
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+},
+{
+"alert_id": "onset|SRB|2026-10-31",
+"iso3": "SRB",
+"kind": "observed_onset",
+"level": "warning",
+"basis": "observed event",
+"data_cutoff": "2026-10-31",
+"message": "Serbia: UCDP recorded 1 state-based event(s) in 2026-10 after 12 months without any.",
+"evidence": {
+"events": 1,
+"fatalities_best": 1.0
+},
+"issued_at": "2026-12-15",
+"run_id": "cc3f36bd-fa51-4a56-8269-302e56014236"
+}
+]

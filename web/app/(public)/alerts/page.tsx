@@ -70,13 +70,22 @@ export default function AlertArchive() {
                             <LevelBadge level={levelFor(a.evidence.probability)} />
                           )}
                         </td>
-                        <td className="py-1.5">{a.message}</td>
+                        <td className="py-1.5">
+                          {a.message}
+                          {a.issued_at && (
+                            <span className="text-dim block text-[12px]">
+                              Issued {formatDate(a.issued_at)}
+                            </span>
+                          )}
+                        </td>
                         <td className="text-mut py-1.5 text-[13px]">
                           {a.kind === "observed_onset"
                             ? "Observation (no forecast to score)"
-                            : today > end
-                              ? `Window closed ${formatDate(end)}; awaiting UCDP data`
-                              : `Pending (window ends ${formatDate(end)})`}
+                            : a.outcome
+                              ? `${a.outcome.occurred ? "Occurred" : "Did not occur"} (scored with data to ${formatDate(a.outcome.resolvedAt)}; provisional)`
+                              : today > end
+                                ? `Window closed ${formatDate(end)}; awaiting UCDP data`
+                                : `Pending (window ends ${formatDate(end)})`}
                         </td>
                       </tr>
                     );

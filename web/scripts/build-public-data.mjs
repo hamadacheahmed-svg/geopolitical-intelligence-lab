@@ -16,8 +16,9 @@ import { marked } from "marked";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(web, "..");
-const snap = join(repo, "data", "early-warning");
-const outDir = join(web, "generated");
+// Overridable so tests can build from a fixture snapshot into a temporary folder.
+const snap = process.env.GIL_SNAPSHOT_DIR || join(repo, "data", "early-warning");
+const outDir = process.env.GIL_OUT_DIR || join(web, "generated");
 
 const readJson = (p, fallback = null) => (existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : fallback);
 
@@ -65,6 +66,8 @@ const events = readJson(join(snap, "events-recent.json"), []);
 const monitoring = readJson(join(snap, "monitoring.json"), {});
 const sources = readJson(join(snap, "sources.json"), { catalog: [], runs: [] });
 
+const thresholds = meta.alert_thresholds ?? { watch: 0.3, warning: 0.6 };
+
 // ---------------------------------------------------------------- alert archive
 // Earlier alert snapshots are kept as archive/alerts-<cutoff>.json. The current file is added on top.
 const archiveDir = join(snap, "archive");
@@ -90,6 +93,60 @@ const forecastArchives = existsSync(archiveDir)
         return { file: f, rows: rows.length, cutoffs, status };
       })
   : [];
+
+// ---------------------------------------------------------------- live scoring
+// archive/outcomes.csv is written by the pipeline: every archived forecast whose window has closed, with the
+// observed outcome and a persistence reference forecast made at the same cutoff.
+const outcomes = readCsv(join(archiveDir, "outcomes.csv")).map((r) => ({
+  forecastId: r.forecast_id,
+  iso3: r.iso3,
+  dataCutoff: r.data_cutoff,
+  horizon: Number(r.horizon_days),
+  windowEnd: r.window_end,
+  p: Number(r.probability),
+  outcome: Number(r.outcome),
+  persistence: r.persistence === "" ? null : Number(r.persistence),
+  resolvedAt: r.resolved_at,
+  modelVersion: r.model_version,
+}));
+const live = {};
+for (const h of ["30", "90", "180"]) {
+  const rows = outcomes.filter((o) => String(o.horizon) === h);
+  if (!rows.length) continue;
+  const brier = (f) => rows.reduce((s, o) => s + (f(o) - o.outcome) ** 2, 0) / rows.length;
+  const persisted = rows.filter((o) => o.persistence != null);
+  live[h] = {
+    n: rows.length,
+    events: rows.filter((o) => o.outcome === 1).length,
+    cutoffs: [...new Set(rows.map((o) => o.dataCutoff))].sort(),
+    brier: round(
+      brier((o) => o.p),
+      5,
+    ),
+    brierPersistence:
+      persisted.length === rows.length
+        ? round(
+            brier((o) => o.persistence),
+            5,
+          )
+        : null,
+    atThreshold: Object.fromEntries(
+      Object.entries(thresholds).map(([level, t]) => {
+        let tp = 0,
+          fp = 0,
+          fn = 0;
+        for (const o of rows) {
+          const hit = o.p >= t;
+          if (hit && o.outcome === 1) tp++;
+          else if (hit) fp++;
+          else if (o.outcome === 1) fn++;
+        }
+        return [level, { tp, fp, fn }];
+      }),
+    ),
+  };
+}
+const outcomeByKey = new Map(outcomes.map((o) => [`${o.iso3}|${o.dataCutoff}|${o.horizon}`, o]));
 
 // ---------------------------------------------------------------- countries
 const names = Object.fromEntries(fc.countries.map((c) => [c.iso3, c.name]));
@@ -206,7 +263,6 @@ for (const [h, r] of Object.entries(evaluation.rolling_origin ?? {})) {
 }
 
 const backtest = readCsv(join(snap, "backtest-90d.csv"));
-const thresholds = meta.alert_thresholds ?? { watch: 0.3, warning: 0.6 };
 function confusion(rows, col, t) {
   let tp = 0,
     fp = 0,
@@ -357,7 +413,20 @@ const out = {
     historyNote: history.note ?? null,
   },
   countries,
-  alerts: [...alertById.values()].map((a) => ({ ...a, name: names[a.iso3] ?? a.iso3 })),
+  alerts: [...alertById.values()].map((a) => {
+    // A forecast alert is scored by the 90-day forecast for the same country and data cutoff.
+    const o =
+      a.kind === "forecast_level" || a.kind === "forecast_change"
+        ? outcomeByKey.get(`${a.iso3}|${a.data_cutoff}|90`)
+        : undefined;
+    return {
+      ...a,
+      name: names[a.iso3] ?? a.iso3,
+      outcome: o ? { occurred: o.outcome === 1, resolvedAt: o.resolvedAt } : null,
+    };
+  }),
+  live,
+  outcomesCount: outcomes.length,
   forecastArchives,
   performance,
   thresholdStats,
