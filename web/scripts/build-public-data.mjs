@@ -370,6 +370,11 @@ const publications = existsSync(pubDir)
           throw new Error(`${f}: type must be one of ${PUB_TYPES.join("; ")}.`);
         if (!["draft", "published", "withdrawn"].includes(data.status))
           throw new Error(`${f}: status must be draft, published or withdrawn.`);
+        // Generated drafts mark every judgement still to be written; they must never go out unfinished.
+        if (data.status !== "draft" && /\[ANALYST:/.test(readFileSync(join(pubDir, f), "utf8")))
+          throw new Error(
+            `${f}: still contains [ANALYST: ...] markers; it can only be published once they are replaced.`,
+          );
         return {
           slug: f.replace(/\.md$/, ""),
           title: data.title,

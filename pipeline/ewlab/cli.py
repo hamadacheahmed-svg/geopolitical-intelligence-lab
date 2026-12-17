@@ -2,6 +2,9 @@
 
     python -m ewlab run            # ingest, validate, forecast, publish
     python -m ewlab run --quick    # fewer bootstrap members, no GDELT news (for testing)
+    python -m ewlab health         # source reachability and freshness (read-only)
+    python -m ewlab qc             # quality checks on the public snapshot (read-only)
+    python -m ewlab validation     # accuracy, calibration, false alarms, missed events (read-only)
 """
 
 from __future__ import annotations
@@ -44,8 +47,9 @@ def run(quick: bool = False, skip_news: bool = False) -> int:
         wb = worldbank.ingest(rec, universe)
     with log.source("vdem") as rec:
         vd = vdem.ingest(rec, universe)
+    gd_links: list = []
     with log.source("gdelt-events") as rec:
-        gd = gdelt.ingest_events(rec, universe)
+        gd = gdelt.ingest_events(rec, universe, links_out=gd_links)
     with log.source("acled") as rec:
         acl = acled.ingest(rec, universe)
     with log.source("views") as rec:
@@ -95,6 +99,16 @@ def run(quick: bool = False, skip_news: bool = False) -> int:
             news = gdelt.fetch_news(rec, [(i, names[i]) for i in top["iso3"]])
             rec.rows_valid = len(news)
             rec.source_version = "GDELT DOC 2.0 API"
+            if gd_links:
+                # The DOC API refuses GitHub's shared runners at times; for countries it returned nothing
+                # for, use source links from the daily event files (downloaded anyway, not rate limited).
+                news, added = gdelt.fill_missing(news, pd.concat(gd_links, ignore_index=True),
+                                                 [(i, names[i]) for i in top["iso3"]])
+                if added:
+                    rec.rows_valid = len(news)
+                    rec.source_version = "GDELT DOC 2.0 API + daily event files (fallback)"
+                    rec.status = "partial"
+                    rec.message += f"Added {added} source links from the daily event files. "
             if news.empty:
                 rec.status = "failed"
                 rec.message += "No articles returned."
@@ -177,7 +191,12 @@ def run(quick: bool = False, skip_news: bool = False) -> int:
     publish.snapshot(meta=meta, countries=countries, panel=p, fcr=fcr, evaluation=evaluation, live=live,
                      alert_rows=alert_rows, events_recent=recent, gdelt=gd, news=news, acled=acl, views=vw,
                      sources=catalog.SOURCES, runs=log.as_records(), importance=imp)
-    return _finish(log, ok=True)
+    # The snapshot is written either way, but a failed database publish must fail the run so it
+    # is noticed (it used to leave the run green while the website's API served old data).
+    published = log.sources["supabase-publish"].status != "failed"
+    if not published:
+        print("::error::Publishing to the database failed; the snapshot was written but the API is out of date.")
+    return _finish(log, ok=published)
 
 
 def _finish(log: RunLog, ok: bool) -> int:
@@ -199,12 +218,88 @@ def main(argv=None) -> int:
     r = sub.add_parser("run", help="ingest, validate, forecast and publish")
     r.add_argument("--quick", action="store_true")
     r.add_argument("--skip-news", action="store_true")
+    for name, hlp in (("health", "check source reachability and freshness"),
+                      ("qc", "quality checks on the public snapshot"),
+                      ("validation", "forecast validation report from the backtest")):
+        x = sub.add_parser(name, help=hlp)
+        x.add_argument("--snapshot", default=str(config.SNAPSHOT_DIR))
+        x.add_argument("--json", default="", help="also write the report as JSON to this path")
+        x.add_argument("--markdown", default="", help="also append a Markdown summary to this path "
+                       "(for example $GITHUB_STEP_SUMMARY)")
+    x = sub.add_parser("news", help="test the GDELT news fetch for the current highest-risk countries (read-only)")
+    x.add_argument("--snapshot", default=str(config.SNAPSHOT_DIR))
+    x.add_argument("--json", default="")
+    x = sub.add_parser("brief", help="draft the monthly early-warning report (status: draft)")
+    x.add_argument("--snapshot", default=str(config.SNAPSHOT_DIR))
+    x.add_argument("--out", default=str(config.REPO_DIR / "web" / "content" / "publications"))
     a = ap.parse_args(argv)
     np.seterr(all="ignore")
+    if a.cmd == "brief":
+        from pathlib import Path
+
+        from . import brief
+        out = brief.write(Path(a.snapshot), Path(a.out), config.REPO_DIR / "web" / "content" / "review" / "notes.json")
+        print(f"Draft written to {out}")
+        return 0
+    if a.cmd == "news":
+        return _news(a)
     if a.cmd == "run":
         return run(quick=a.quick, skip_news=a.skip_news)
-    return 2
+    return _report(a)
+
+
+def _report(a) -> int:
+    from pathlib import Path
+
+    from . import health, qc, validation
+
+    if a.cmd == "health":
+        rep = health.summary(health.run_checks())
+        md, ok = health.markdown(rep), rep["ok"]
+    elif a.cmd == "qc":
+        rep = qc.report(qc.check_snapshot(Path(a.snapshot)))
+        md, ok = qc.markdown(rep), rep["ok"]
+    else:
+        rep = validation.build(Path(a.snapshot))
+        md, ok = validation.markdown(rep), "models" in rep["backtest"]
+    print(md)
+    if a.json:
+        Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.json).write_text(json.dumps(rep, indent=1, default=str))
+    if a.markdown:
+        with open(a.markdown, "a") as f:
+            f.write(md + "\n")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def _news(a) -> int:
+    """Fetch news for the snapshot's 15 highest 90-day forecasts and report what came back.
+    Writes nothing to the database or the snapshot."""
+    from pathlib import Path
+
+    from .runlog import SourceRun
+
+    fc = json.loads((Path(a.snapshot) / "forecasts.json").read_text())["countries"]
+    top = sorted(fc, key=lambda c: -(c["forecasts"].get("90", {}).get("p") or 0))[:config.GDELT_NEWS_COUNTRIES]
+    rec = SourceRun("gdelt-news")
+    pairs = [(c["iso3"], c["name"]) for c in top]
+    df = gdelt.fetch_news(rec, pairs)
+    doc_rows = len(df)
+    links: list = []  # same fallback as `ewlab run`
+    gdelt.ingest_events(SourceRun("gdelt-events"), {c["iso3"] for c in fc}, links_out=links)
+    df, added = gdelt.fill_missing(df, pd.concat(links, ignore_index=True) if links else None, pairs)
+    rec.message += f"DOC API rows: {doc_rows}; fallback rows from daily event files: {added}. "
+    counts = df.groupby("iso3").size().to_dict() if not df.empty else {}
+    rep = {"checked_at": now_iso(), "status": rec.status if rec.status != "running" else "success",
+           "message": rec.message, "articles": len(df), "countries_with_articles": len(counts),
+           "by_country": {c["iso3"]: counts.get(c["iso3"], 0) for c in top},
+           "newest": str(df["seen_at"].max()) if not df.empty else None}
+    print(json.dumps(rep, indent=1))
+    if a.json:
+        Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.json).write_text(json.dumps(rep, indent=1))
+    return 0 if len(df) else 1
