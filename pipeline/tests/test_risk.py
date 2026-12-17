@@ -1,0 +1,138 @@
+"""Phase 3 (lab) category frameworks: parsers, panels, leakage rules and validation."""
+
+import numpy as np
+import pandas as pd
+
+from ewlab import domains
+from ewlab.risk import annual, data, evaluate
+from ewlab.risk.frameworks import CATEGORIES, all_targets
+
+PT = "country\tccode\tyear\tmonth\tday\tcoup\tversion\n" \
+     "Mali\t432\t2012\t3\t22\t2\t\nMali\t432\t2020\t8\t18\t2\t\nMali\t432\t2021\t5\t24\t2\t\n" \
+     "Turkey\t640\t2016\t7\t15\t1\t\nGerman Federal Republic\t255\t1960\t1\t1\t1\t\n"
+
+
+def test_categories_cover_all_domains_once():
+    assert {c.domain_id for c in CATEGORIES} == {d.id for d in domains.DOMAINS}
+    ids = [t.id for _, t in all_targets()]
+    assert len(ids) == len(set(ids)) == 6
+    for c, t in all_targets():
+        assert set(t.history_features) <= set(t.features) | {"ns_events_1", "os_events_1"}
+        for i in c.indicators:
+            assert i.evidence in {"verified-event", "external-data", "gil-judgement", "model-forecast"}
+
+
+def test_parse_powell_thyne():
+    df = data.parse_powell_thyne(PT)
+    assert list(df["iso3"]) == ["DEU", "MLI", "TUR", "MLI", "MLI"]
+    assert df["success"].tolist() == [0, 1, 0, 1, 1]
+
+
+def test_parse_acd_interstate_and_intrastate():
+    raw = pd.DataFrame({"year": [2022, 2022, 2023], "type_of_conflict": [2, 3, 4],
+                        "gwno_a": ["365", "432", "475"], "gwno_a_2nd": [None, None, "2, 200"],
+                        "gwno_b": ["369", None, None], "gwno_b_2nd": [None, None, None]})
+    df = data.parse_acd(raw).set_index(["iso3", "year"])
+    assert df.loc[("RUS", 2022), "inter"] == 1 and df.loc[("UKR", 2022), "inter"] == 1
+    assert df.loc[("MLI", 2022), "intra"] == 1 and df.loc[("MLI", 2022), "inter"] == 0
+    assert df.loc[("USA", 2023), "intra"] == 1 and df.loc[("GBR", 2023), "intra"] == 1
+
+
+def _wb(isos, years):
+    rows = []
+    for i in isos:
+        for y in years:
+            rows += [(i, y, "SP.POP.TOTL", 1e7), (i, y, "NY.GDP.PCAP.KD", 1000.0),
+                     (i, y, "NY.GDP.MKTP.KD.ZG", -5.0 if (i, y) == ("MLI", 2020) else 3.0),
+                     (i, y, "FP.CPI.TOTL.ZG", 5.0)]
+    return pd.DataFrame(rows, columns=["iso3", "year", "indicator", "value"])
+
+
+def _vd(isos, years):
+    return pd.DataFrame([(i, y, "v2x_polyarchy", 0.6 - (0.1 if i == "MLI" and y >= 2021 else 0)) for i in isos
+                         for y in years], columns=["iso3", "year", "indicator", "value"])
+
+
+def test_annual_panel_targets_and_information_set():
+    coups = data.parse_powell_thyne(PT)
+    isos = ["MLI", "TUR"]
+    p = annual.build(isos, None, coups, None, _wb(isos, range(1990, 2026)), _vd(isos, range(1990, 2026)),
+                     first=1990, last=2026, coups_complete=2025, acd_complete=2025, wb_complete=2025,
+                     vdem_complete=2025).set_index(["iso3", "year"])
+    # Coup target is next year's coup; features stop at year y.
+    assert p.loc[("MLI", 2019), "y_PI-COUP"] == 1 and p.loc[("MLI", 2019), "coup_any_1y"] == 0
+    assert p.loc[("MLI", 2020), "coup_any_1y"] == 1 and p.loc[("MLI", 2020), "coup_years_since"] == 0
+    assert p.loc[("MLI", 2024), "coup_n_5y"] == 2
+    assert np.isnan(p.loc[("MLI", 2025), "y_PI-COUP"])  # 2026 not complete
+    # World Bank features lag one year: row 2021 sees the 2020 contraction, row 2020 does not.
+    assert p.loc[("MLI", 2021), "wb_gdp_growth"] == -5.0 and p.loc[("MLI", 2020), "wb_gdp_growth"] == 3.0
+    assert p.loc[("MLI", 2019), "y_EC-DIST"] == 1 and p.loc[("MLI", 2021), "dist_l1"] == 1
+    # Backsliding: polyarchy 2019 -> 2021 falls 0.1, seen by row 2020; not yet a feature there.
+    assert p.loc[("MLI", 2020), "y_EL-BACK"] == 1 and p.loc[("MLI", 2020), "vdem_polyarchy_d1"] == 0
+    assert p.loc[("TUR", 2020), "y_EL-BACK"] == 0
+
+
+def test_annual_folds_never_train_on_unobserved_outcomes():
+    p = pd.DataFrame({"year": np.repeat(np.arange(1995, 2010), 3), "y": 0.0})
+    for T, tr, te in evaluate.annual_folds(p, 2000):
+        assert p.loc[tr, "year"].max() + 1 <= T - 1  # training outcome years end before T
+        assert set(p.loc[te, "year"]) == {T - 1}
+
+
+def test_validate_and_pass_rule_on_synthetic_signal():
+    rng = np.random.default_rng(1)
+    n = 4000
+    x = rng.normal(size=n)
+    y = (rng.random(n) < 1 / (1 + np.exp(-(x * 2 - 2)))).astype(float)
+    p = pd.DataFrame({"iso3": [f"C{i % 80}" for i in range(n)], "year": 1990 + (np.arange(n) // 160),
+                      "x": x, "h": rng.normal(size=n), "y": y})
+    p["period"] = p["year"].astype(str)
+    from ewlab.risk.frameworks import TargetSpec
+    spec = TargetSpec("T", "country-year", "test", ("x", "h"), ("h",), "h", 0.3)
+    rep, oos = evaluate.validate(p, spec, evaluate.annual_folds(p, 2000))
+    assert rep["passed"] and rep["checks"]["beats_history"]
+    s = rep["pooled"][rep["best_model"]]["skill_vs_climatology"]
+    assert s["low"] > 0 and s["low"] <= s["point"] <= s["high"]
+    assert len(oos) == (p["year"] >= 1999).sum() and set(oos.columns) >= {"p_xgb", "onset"}
+
+
+def test_lab_run_end_to_end_offline(tmp_path, monkeypatch):
+    """The whole lab run on synthetic inputs (network functions replaced)."""
+    import json
+
+    from ewlab.risk import run
+    rng = np.random.default_rng(3)
+    isos = [f"C{i:02d}" for i in range(30)] + ["MLI", "TUR"]
+    countries = pd.DataFrame({"iso3": isos, "name": isos})
+    n = 6000
+    ev = pd.DataFrame({"iso3": rng.choice(isos[:12] + ["MLI"], n),
+                       "date_start": pd.Timestamp("1995-01-01") + pd.to_timedelta(rng.integers(0, 11200, n), "D"),
+                       "type_of_violence": rng.choice([1, 2, 3], n), "best": rng.integers(0, 20, n).astype(float)})
+    ev = ev[ev["date_start"] <= "2026-10-31"]
+    years = range(1985, 2026)
+    wb = _wb(isos, years)
+    extra = pd.DataFrame([(i, y, c, rng.normal(3, 2)) for i in isos for y in years
+                          for c in ("FI.RES.TOTL.MO", "BN.CAB.XOKA.GD.ZS", "MS.MIL.XPND.GD.ZS")],
+                         columns=["iso3", "year", "indicator", "value"])
+    wb = pd.concat([wb, extra], ignore_index=True)
+    wb.loc[wb["indicator"] == "NY.GDP.MKTP.KD.ZG", "value"] = rng.normal(2, 4, (wb["indicator"] == "NY.GDP.MKTP.KD.ZG").sum())
+    vd = pd.DataFrame([(i, y, v, float(np.clip(0.5 + rng.normal(0, 0.1), 0, 1))) for i in isos for y in years
+                       for v in ("v2x_polyarchy", "v2x_libdem")], columns=["iso3", "year", "indicator", "value"])
+    cps = pd.DataFrame({"iso3": rng.choice(isos, 60), "country": "x", "year": rng.integers(1990, 2026, 60),
+                        "month": 1, "day": 1, "success": rng.integers(0, 2, 60)})
+    acd = pd.DataFrame({"iso3": rng.choice(isos, 80), "year": rng.integers(1990, 2026, 80),
+                        "inter": rng.integers(0, 2, 80), "intra": 1}).drop_duplicates(["iso3", "year"])
+    monkeypatch.setattr(run.data, "probe", lambda: [{"id": "x", "ok": True}])
+    monkeypatch.setattr(run.worldbank, "fetch_countries", lambda: countries)
+    monkeypatch.setattr(run.ucdp, "ingest", lambda rec: (ev, pd.Timestamp("2026-10-31")))
+    monkeypatch.setattr(run.data, "fetch_worldbank", lambda u: wb)
+    monkeypatch.setattr(run.vdem, "ingest", lambda rec, u: vd)
+    monkeypatch.setattr(run.data, "fetch_powell_thyne", lambda: (cps.sort_values("year"), {"rows": 60}))
+    monkeypatch.setattr(run.data, "fetch_acd", lambda: (acd, {"rows": len(acd)}))
+    assert run.lab(tmp_path) == 0
+    mon = json.loads((tmp_path / "monitor.json").read_text())
+    assert set(mon["validation"]) == {"PV-NS", "PV-OS", "PI-COUP", "IS-WAR", "EC-DIST", "EL-BACK"}
+    mli = next(c for c in mon["countries"] if c["iso3"] == "MLI")
+    assert mli["political-violence"]["model_ns"]["probability"] is not None
+    assert mli["interstate-tensions"]["model"] is None
+    assert mon["status"] == "lab only - not published"

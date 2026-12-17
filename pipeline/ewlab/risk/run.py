@@ -1,0 +1,214 @@
+"""`python -m ewlab.risk lab OUT_DIR` : Phase 3 lab run (GitHub Actions only; read-only).
+
+1. probes candidate sources, 2. builds the category panels, 3. validates every target under the
+frozen protocol, 4. writes a country-level and global monitor. Nothing is published."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from ..runlog import RunLog
+from ..sources import ucdp, vdem, worldbank
+from . import annual, data, evaluate, monthly
+from .frameworks import CATEGORIES, all_targets
+
+PROTOCOL = "docs/gil/phase3/VALIDATION_PROTOCOL.md v1.0"
+
+
+def _r(x, k=4):
+    return None if x is None or (isinstance(x, float) and np.isnan(x)) else round(float(x), k)
+
+
+def _latest(long: pd.DataFrame | None, code: str) -> dict[str, tuple[int, float]]:
+    if long is None or long.empty:
+        return {}
+    d = long[long["indicator"] == code].dropna(subset=["value"]).sort_values("year")
+    return {i: (int(g.iloc[-1].year), float(g.iloc[-1].value)) for i, g in d.groupby("iso3")}
+
+
+def lab(out: Path) -> int:
+    out.mkdir(parents=True, exist_ok=True)
+    now = datetime.now(timezone.utc)
+    log = RunLog()
+    res: dict = {"generated_at": now.replace(microsecond=0).isoformat(), "protocol": PROTOCOL,
+                 "status": "lab only - not published", "sources": {}, "targets": {}}
+
+    res["probe"] = data.probe()
+    with log.source("worldbank-countries") as rec:
+        countries = worldbank.fetch_countries()
+    universe = set(countries["iso3"])
+    names = dict(zip(countries["iso3"], countries["name"]))
+    events = cutoff = wb = vd = coups = acd = None
+    with log.source("ucdp-ged") as rec:
+        events, cutoff = ucdp.ingest(rec)
+    with log.source("worldbank-wdi") as rec:
+        wb = data.fetch_worldbank(universe)
+    with log.source("vdem") as rec:
+        vd = vdem.ingest(rec, universe)
+    with log.source("powell-thyne") as rec:
+        coups, meta = data.fetch_powell_thyne()
+        res["sources"]["powell-thyne"] = meta
+    with log.source("ucdp-acd") as rec:
+        acd, meta = data.fetch_acd()
+        res["sources"]["ucdp-acd"] = meta
+    res["sources"]["runlog"] = [{k: r[k] for k in ("source_id", "status", "rows_valid", "message")}
+                                for r in log.as_records()]
+    if events is None:
+        print("UCDP GED unavailable; stopping.")
+        return 1
+    res["data_cutoff"] = str(cutoff.date())
+
+    # ------------------------------------------------------------------ annual targets
+    this_year = now.year
+    growth = wb[wb["indicator"] == "NY.GDP.MKTP.KD.ZG"] if wb is not None else pd.DataFrame()
+    per_year = growth.groupby("year")["iso3"].nunique() if len(growth) else pd.Series(dtype=int)
+    # A year counts as complete once it has at least 80% of the best-covered year's countries.
+    wb_complete = int(per_year[per_year >= 0.8 * per_year.max()].index.max()) if len(per_year) else 0
+    vdem_complete = int(vd["year"].max()) if vd is not None and len(vd) else 0
+    acd_complete = int(acd["year"].max()) if acd is not None and len(acd) else 0
+    coups_complete = this_year - 1  # the current year is not over
+    res["completeness"] = {"coups": coups_complete, "acd": acd_complete, "worldbank": wb_complete,
+                           "vdem": vdem_complete}
+    ap = annual.build(sorted(universe), events, coups, acd, wb, vd, last=this_year,
+                      coups_complete=coups_complete, acd_complete=acd_complete,
+                      wb_complete=wb_complete, vdem_complete=vdem_complete)
+    current: dict[str, dict[str, float]] = {}
+    oos_all = []
+    for cat, spec in all_targets():
+        ycol = f"y_{spec.id}"
+        if spec.unit == "country-year":
+            panel = ap.assign(y=ap[ycol])
+            folds = evaluate.annual_folds(panel, 2000)
+        else:
+            continue
+        rep, oos = evaluate.validate(panel, spec, folds)
+        res["targets"][spec.id] = {"category": cat.id, **rep}
+        oos_all.append(oos.assign(target=spec.id))
+        if spec.id != "IS-WAR":  # ACD has no data for the current year yet
+            cur = panel[panel["year"] == this_year]
+            p = evaluate.fit_current(panel, spec, rep["best_model"], cur)
+            current[spec.id] = dict(zip(cur["iso3"], p))
+            res["targets"][spec.id]["current_origin"] = f"1 January {this_year + 1}"
+
+    # ----------------------------------------------------------------- monthly targets
+    mp = monthly.build(events, countries, wb, vd, cutoff)
+    for cat, spec in all_targets():
+        if spec.unit != "country-month":
+            continue
+        panel = mp.assign(y=mp[f"y_{spec.id}"])
+        rep, oos = evaluate.validate(panel, spec, evaluate.monthly_folds(panel, 2012, monthly.H))
+        res["targets"][spec.id] = {"category": cat.id, **rep}
+        oos_all.append(oos.assign(target=spec.id))
+        cur = panel[panel["month"] == panel["month"].max()]
+        p = evaluate.fit_current(panel, spec, rep["best_model"], cur)
+        current[spec.id] = dict(zip(cur["iso3"], p))
+        res["targets"][spec.id]["current_origin"] = f"data cutoff {cutoff.date()}"
+    pd.concat(oos_all, ignore_index=True).to_csv(out / "oos_predictions.csv.gz", index=False)
+
+    # ------------------------------------------------------------------- monitor
+    last_m = mp[mp["month"] == mp["month"].max()].set_index("iso3")
+    lw = {c: _latest(wb, c) for c in data.WB_EXTRA}
+    lv = _latest(vd, "v2x_polyarchy")
+    poly = vd[vd["indicator"] == "v2x_polyarchy"].set_index(["iso3", "year"])["value"] if vd is not None else None
+    acd_i = acd.set_index(["iso3", "year"]) if acd is not None else None
+    passed = {k: v.get("passed", False) for k, v in res["targets"].items()}
+    countries_out = []
+    for iso in sorted(universe):
+        cps = coups[coups["iso3"] == iso] if coups is not None else pd.DataFrame()
+        recent = cps[cps["year"] >= this_year - 4]
+        lc = cps.iloc[-1] if len(cps) else None
+        row = last_m.loc[iso] if iso in last_m.index else None
+
+        def ev(col):
+            return int(round(float(np.expm1(row[col])))) if row is not None and col in row else None
+
+        def wbv(code):
+            yv = lw[code].get(iso)
+            return {"value": _r(yv[1], 2), "year": yv[0]} if yv else None
+
+        pv = lv.get(iso)
+        ch3 = None
+        if pv and poly is not None and (iso, pv[0] - 3) in poly.index:
+            ch3 = _r(pv[1] - poly[(iso, pv[0] - 3)], 3)
+        inter10 = 0
+        if acd_i is not None:
+            inter10 = int(sum(acd_i["inter"].get((iso, y), 0) for y in range(acd_complete - 9, acd_complete + 1)))
+
+        def model(tid):
+            p = current.get(tid, {}).get(iso)
+            return {"target": tid, "probability": _r(p, 4), "validated": bool(passed.get(tid))} if p is not None else None
+
+        countries_out.append({
+            "iso3": iso, "name": names.get(iso),
+            "political-instability": {
+                "coups_5y": int(len(recent)),
+                "last_coup": ({"date": f"{int(lc.year)}-{int(lc.month):02d}-{int(lc.day):02d}",
+                               "outcome": "successful" if lc.success else "failed"} if lc is not None else None),
+                "polyarchy": {"value": _r(pv[1], 3), "year": pv[0]} if pv else None,
+                "sb_events_12m": ev("sb_events_12"), "gdp_growth": wbv("NY.GDP.MKTP.KD.ZG"),
+                "model": model("PI-COUP")},
+            "interstate-tensions": {
+                "interstate_now": bool(acd_i["inter"].get((iso, acd_complete), 0)) if acd_i is not None else None,
+                "interstate_year": acd_complete, "interstate_10y": inter10,
+                "milex": wbv("MS.MIL.XPND.GD.ZS"), "sb_events_12m": ev("sb_events_12"), "model": None},
+            "political-violence": {
+                "ns_events_12m": ev("ns_events_12"), "os_events_12m": ev("os_events_12"),
+                "os_fat_12m": ev("os_fat_12"), "model_ns": model("PV-NS"), "model_os": model("PV-OS")},
+            "economic-crises": {
+                "inflation": wbv("FP.CPI.TOTL.ZG"), "gdp_growth": wbv("NY.GDP.MKTP.KD.ZG"),
+                "reserves": wbv("FI.RES.TOTL.MO"), "current_account": wbv("BN.CAB.XOKA.GD.ZS"),
+                "model": model("EC-DIST")},
+            "elections-democracy": {
+                "polyarchy": {"value": _r(pv[1], 3), "year": pv[0]} if pv else None,
+                "polyarchy_change_3y": ch3, "model": model("EL-BACK")},
+        })
+    monitor = {"generated_at": res["generated_at"], "data_cutoff": res["data_cutoff"], "protocol": PROTOCOL,
+               "status": "lab only - not published", "completeness": res["completeness"],
+               "categories": [{"id": c.id, "domain_id": c.domain_id, "title": c.title, "question": c.question,
+                               "method": c.method, "limits": list(c.limits),
+                               "indicators": [vars(i) for i in c.indicators],
+                               "targets": [{"id": t.id, "definition": t.definition, "unit": t.unit,
+                                            "validated": bool(passed.get(t.id))} for t in c.targets]}
+                              for c in CATEGORIES],
+               "validation": {k: {kk: v[kk] for kk in ("passed", "checks", "best_model", "relative_calibration_error")}
+                              | {"pooled": {m: {x: v["pooled"][m][x] for x in ("n", "events", "brier", "auc",
+                                                                                 "skill_vs_climatology")}
+                                            for m in v["pooled"]},
+                                 "onset": {m: {x: v["onset"][m][x] for x in ("n", "events", "brier", "auc")}
+                                           for m in v["onset"]}}
+                              for k, v in res["targets"].items()},
+               "countries": countries_out}
+    (out / "results.json").write_text(json.dumps(res, indent=1, default=str))
+    (out / "monitor.json").write_text(json.dumps(monitor, default=str))
+    summary = {"data_cutoff": res["data_cutoff"], "completeness": res["completeness"],
+               "probe": [{k: p.get(k) for k in ("id", "ok", "http", "last_modified", "error")} for p in res["probe"]],
+               "sources": {k: v for k, v in res["sources"].items() if k != "runlog"},
+               "runlog": res["sources"]["runlog"], "validation": monitor["validation"]}
+    print("=====PHASE3 RESULTS JSON")
+    print(json.dumps(summary, default=str))
+    print("=====END PHASE3 RESULTS JSON")
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="ewlab.risk")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("lab")
+    s.add_argument("out", type=Path)
+    sub.add_parser("probe")
+    a = ap.parse_args(argv)
+    if a.cmd == "probe":
+        print(json.dumps(data.probe(), indent=1))
+        return 0
+    return lab(a.out)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
