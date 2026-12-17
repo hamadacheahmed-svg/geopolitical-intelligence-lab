@@ -25,6 +25,7 @@ export const PUBLIC_PATHS = [
   "/feed.xml",
   "/robots.txt",
   "/sitemap.xml",
+  "/.well-known/security.txt",
 ];
 
 /** The private workspace's home page (the public overview now lives at "/"). */

@@ -395,7 +395,7 @@ const instDir = join(web, "content", "institution");
 const register = readJson(join(instDir, "register.json"), { reviewed: null, entries: [] });
 const REGISTER_KINDS = ["funding", "in-kind", "affiliation", "employment", "personal-interest", "other"];
 for (const e of register.entries) {
-  for (const k of ["kind", "description", "from", "declared"]) {
+  for (const k of ["kind", "description", "declared"]) {
     if (!e[k]) throw new Error(`register.json: every entry needs "${k}".`);
   }
   if (!REGISTER_KINDS.includes(e.kind))

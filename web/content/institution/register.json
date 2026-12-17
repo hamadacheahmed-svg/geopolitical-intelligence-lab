@@ -1,5 +1,27 @@
 {
-  "_help": "GIL funding and interests register. Only the editor adds entries, from facts they confirm. Never guess. kind: funding | in-kind | affiliation | employment | personal-interest | other. Set reviewed to the date the editor last checked the whole register.",
-  "reviewed": null,
-  "entries": []
+  "_help": "GIL funding and interests register. Only the editor adds entries, from facts they confirm. Never guess. kind: funding | in-kind | affiliation | employment | personal-interest | other. 'from'/'to' are optional dates (leave out if not stated). Set reviewed to the date the editor last checked the whole register.",
+  "reviewed": "2026-12-17",
+  "source": "Declaration by GIL's founder, 17 December 2026",
+  "entries": [
+    {
+      "kind": "funding",
+      "description": "No external funding for GIL currently declared.",
+      "declared": "2026-12-17"
+    },
+    {
+      "kind": "affiliation",
+      "description": "I am a University of Sussex student. GIL is my independent personal project; the University does not fund, sponsor or endorse it.",
+      "declared": "2026-12-17"
+    },
+    {
+      "kind": "employment",
+      "description": "No employer connected to GIL currently declared.",
+      "declared": "2026-12-17"
+    },
+    {
+      "kind": "personal-interest",
+      "description": "I am the founder of GIL. No other relevant interests or conflicts currently declared.",
+      "declared": "2026-12-17"
+    }
+  ]
 }

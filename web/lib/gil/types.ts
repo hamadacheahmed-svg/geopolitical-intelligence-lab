@@ -190,7 +190,7 @@ export interface GilData {
     entries: {
       kind: string;
       description: string;
-      from: string;
+      from?: string | null;
       to?: string | null;
       amount?: string | null;
       declared: string;

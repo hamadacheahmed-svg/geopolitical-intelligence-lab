@@ -124,7 +124,7 @@ export default function Standards() {
       <Panel title="6. Independence and conflicts of interest">
         <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-[14px]">
           <li>
-            All funding, partnerships and relevant personal interests will be disclosed in a public register.
+            All funding, partnerships and relevant personal interests are disclosed in a public register.
           </li>
           <li>A publication with a relevant interest states it at the top.</li>
           <li>GIL&apos;s intelligence is free to all; no one can pay to change, delay or see it early.</li>

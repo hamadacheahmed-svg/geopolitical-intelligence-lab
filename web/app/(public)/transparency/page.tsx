@@ -35,7 +35,10 @@ export default function Transparency() {
           </p>
         ) : (
           <>
-            <p className="text-mut mt-0 text-[14px]">Last reviewed {formatDate(reviewed)}.</p>
+            <p className="text-mut mt-0 text-[14px]">
+              Declared by GIL&apos;s founder. Last reviewed {formatDate(reviewed)}. Entries are quoted as
+              declared.
+            </p>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-[14px]">
                 <thead className="text-mut text-left text-[12px]">
@@ -56,9 +59,11 @@ export default function Transparency() {
                       <td className="py-1.5">{KIND[e.kind] ?? e.kind}</td>
                       <td className="py-1.5">{e.description}</td>
                       <td className="py-1.5 whitespace-nowrap">
-                        {formatDate(e.from)} – {e.to ? formatDate(e.to) : "present"}
+                        {e.from
+                          ? `${formatDate(e.from)} – ${e.to ? formatDate(e.to) : "present"}`
+                          : "Not stated"}
                       </td>
-                      <td className="py-1.5">{e.amount ?? "Not stated"}</td>
+                      <td className="py-1.5">{e.amount ?? "–"}</td>
                       <td className="py-1.5 whitespace-nowrap">{formatDate(e.declared)}</td>
                     </tr>
                   ))}

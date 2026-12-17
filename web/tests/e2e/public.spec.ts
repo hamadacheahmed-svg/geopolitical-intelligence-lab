@@ -84,12 +84,20 @@ test("robots.txt keeps the private workspace out of search engines", async ({ re
   expect(body).toContain("Sitemap:");
 });
 
-test("transparency and contact pages invent nothing while they are empty", async ({ page }) => {
+test("the register shows the founder's declaration and the contact page invents nothing", async ({
+  page,
+}) => {
   await page.goto("/transparency");
-  await expect(page.getByRole("note")).toContainText("has not yet been completed");
+  await expect(page.getByText("No external funding for GIL currently declared.")).toBeVisible();
+  await expect(page.getByText(/the University does not fund, sponsor or endorse it/)).toBeVisible();
   await page.goto("/contact");
   await expect(page.getByRole("note")).toContainText("have not been published yet");
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(page.getByText(/telephone/i)).toContainText("no postal address or telephone number");
+});
+
+test("security.txt is only published once a contact address exists", async ({ request }) => {
+  expect((await request.get("/.well-known/security.txt")).status()).toBe(404);
 });
 
 test("every page is sent with baseline security headers", async ({ request }) => {
