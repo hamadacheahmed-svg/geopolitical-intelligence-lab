@@ -144,7 +144,7 @@ export function WorldMap({
         )}
       </div>
       <figcaption className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-end gap-x-0 gap-y-2 text-[12.5px]">
+        <div className="flex flex-wrap items-start gap-x-0 gap-y-2 text-[12.5px]">
           {LEGEND.map((b) => (
             <span key={b.label} className="text-mut flex w-[92px] flex-col gap-1">
               <span aria-hidden="true" className="mr-0.5 block h-2.5" style={{ background: b.color }} />

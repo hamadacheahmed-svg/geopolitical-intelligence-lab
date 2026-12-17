@@ -31,7 +31,13 @@ export function CalibrationChart({ bins }: { bins: Bin[] }) {
           <text x={pad - 6} y={y(t) + 4} textAnchor="end" fontSize={10.5} className="fill-dim">
             {Math.round(t * 100)}
           </text>
-          <text x={x(t)} y={S - pad + 15} textAnchor="middle" fontSize={10.5} className="fill-dim">
+          <text
+            x={x(t)}
+            y={S - pad + 15}
+            textAnchor={t === 1 ? "end" : "middle"}
+            fontSize={10.5}
+            className="fill-dim"
+          >
             {Math.round(t * 100)}
           </text>
         </g>
