@@ -96,10 +96,10 @@ jobs:
           git push -q origin "$branch"
           files=$(git diff --name-only HEAD~1 | sed 's/^/- /')
           body=$(printf 'Drafts generated from the public snapshot. **Not published.**\n\nTo publish one: check every figure, replace every [ANALYST: ...] marker, set `status: published`, then merge. The site build refuses a published file that still has a marker. Drafts that are not needed can simply be deleted from this branch.\n\n%s\n' "$files")
-          if gh pr create --base main --head "$branch" --draft --title "Publication drafts for review, $(date -u +%d %B %Y)" --body "$body"; then
+          if gh pr create --base main --head "$branch" --draft --title "Publication drafts for review, $(date -u +"%d %B %Y")" --body "$body"; then
             echo "Opened a review pull request for $branch." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::warning::Could not open a pull request (the repository may not allow Actions to create them). Opening an issue instead."
-            gh issue create --title "Publication drafts ready for review ($(date -u +%d %B %Y))" \
+            gh issue create --title "Publication drafts ready for review ($(date -u +"%d %B %Y"))" \
               --body "$(printf 'Drafts are on branch `%s`: https://github.com/%s/compare/main...%s\n\n%s' "$branch" "$GITHUB_REPOSITORY" "$branch" "$body")"
           fi
