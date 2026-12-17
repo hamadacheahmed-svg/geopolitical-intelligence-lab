@@ -360,3 +360,9 @@ def test_news_fallback_from_daily_event_files():
     news = gdelt.news_from_events(links, [("SDN", "Sudan"), ("MLI", "Mali")])
     assert set(news["iso3"]) == {"SDN", "MLI"} and news["title"].str.contains("not checked").all()
     assert news.loc[news["iso3"] == "SDN", "domain"].item() == "a.example"
+
+    # fallback only fills countries the DOC API returned nothing for
+    doc = pd.DataFrame([{"iso3": "SDN", "url": "https://x", "title": "t", "domain": "x", "seen_at": None,
+                         "language": "English", "query": "q"}])
+    merged, added = gdelt.fill_missing(doc, links, [("SDN", "Sudan"), ("MLI", "Mali")])
+    assert added == 1 and sorted(merged["iso3"]) == ["MLI", "SDN"]

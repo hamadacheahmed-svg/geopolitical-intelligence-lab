@@ -99,15 +99,16 @@ def run(quick: bool = False, skip_news: bool = False) -> int:
             news = gdelt.fetch_news(rec, [(i, names[i]) for i in top["iso3"]])
             rec.rows_valid = len(news)
             rec.source_version = "GDELT DOC 2.0 API"
-            if news.empty and gd_links:
-                # The DOC API refuses GitHub's shared runners at times; fall back to source links
-                # from the daily event files, which are downloaded anyway and are not rate limited.
-                news = gdelt.news_from_events(pd.concat(gd_links, ignore_index=True),
-                                              [(i, names[i]) for i in top["iso3"]])
-                rec.rows_valid = len(news)
-                rec.source_version = "GDELT daily event files (fallback)"
-                rec.status = "partial"
-                rec.message += f"Used {len(news)} source links from the daily event files instead. "
+            if gd_links:
+                # The DOC API refuses GitHub's shared runners at times; for countries it returned nothing
+                # for, use source links from the daily event files (downloaded anyway, not rate limited).
+                news, added = gdelt.fill_missing(news, pd.concat(gd_links, ignore_index=True),
+                                                 [(i, names[i]) for i in top["iso3"]])
+                if added:
+                    rec.rows_valid = len(news)
+                    rec.source_version = "GDELT DOC 2.0 API + daily event files (fallback)"
+                    rec.status = "partial"
+                    rec.message += f"Added {added} source links from the daily event files. "
             if news.empty:
                 rec.status = "failed"
                 rec.message += "No articles returned."
@@ -287,11 +288,11 @@ def _news(a) -> int:
     rec = SourceRun("gdelt-news")
     pairs = [(c["iso3"], c["name"]) for c in top]
     df = gdelt.fetch_news(rec, pairs)
-    if df.empty:  # same fallback as `ewlab run`
-        links: list = []
-        gdelt.ingest_events(SourceRun("gdelt-events"), {c["iso3"] for c in fc}, links_out=links)
-        df = gdelt.news_from_events(pd.concat(links, ignore_index=True) if links else None, pairs)
-        rec.message += f"Fallback from daily event files: {len(df)} links. "
+    doc_rows = len(df)
+    links: list = []  # same fallback as `ewlab run`
+    gdelt.ingest_events(SourceRun("gdelt-events"), {c["iso3"] for c in fc}, links_out=links)
+    df, added = gdelt.fill_missing(df, pd.concat(links, ignore_index=True) if links else None, pairs)
+    rec.message += f"DOC API rows: {doc_rows}; fallback rows from daily event files: {added}. "
     counts = df.groupby("iso3").size().to_dict() if not df.empty else {}
     rep = {"checked_at": now_iso(), "status": rec.status if rec.status != "running" else "success",
            "message": rec.message, "articles": len(df), "countries_with_articles": len(counts),

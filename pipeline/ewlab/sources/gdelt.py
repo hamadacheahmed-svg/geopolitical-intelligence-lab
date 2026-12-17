@@ -91,6 +91,16 @@ def news_from_events(links: pd.DataFrame, countries: list[tuple[str, str]], per_
     return df[cols].reset_index(drop=True)
 
 
+def fill_missing(news: pd.DataFrame, links: pd.DataFrame | None, countries: list[tuple[str, str]]) -> tuple[pd.DataFrame, int]:
+    """Add fallback links for countries the DOC API returned nothing for. Returns (news, rows added)."""
+    have = set(news["iso3"]) if not news.empty else set()
+    missing = [(i, n) for i, n in countries if i not in have]
+    extra = news_from_events(links, missing) if missing else pd.DataFrame()
+    if extra.empty:
+        return news, 0
+    return (extra if news.empty else pd.concat([news, extra], ignore_index=True)), len(extra)
+
+
 def ingest_events(rec, universe: set[str], end: pd.Timestamp | None = None,
                   links_out: list | None = None) -> pd.DataFrame:
     end = (end or pd.Timestamp.now(tz="UTC").tz_localize(None)).normalize() - pd.Timedelta(days=1)
