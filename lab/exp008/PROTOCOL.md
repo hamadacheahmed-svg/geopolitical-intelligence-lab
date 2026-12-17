@@ -119,3 +119,23 @@ than baseline's by more than 0.01.
 
 **Preservation.** Pass rule K3: the published 15 December snapshot and every file in
 `data/early-warning/archive/` are byte-identical before and after the experiment.
+
+## 9. Amendment v1.3 (2026-12-17): documented human review of Jamaica, requested by Med
+
+Med: do not publish the candidate's 46% for Jamaica as a confirmed watch alert; verify the underlying data,
+investigate the influence of the infant-mortality correction, and compare with independent indicators.
+Version 1.0.0 stays active. `exp008c.py` reports, without pass/fail rules (this is input to a human
+judgement, not a test):
+
+1. **The event.** Every UCDP GED or Candidate record for Jamaica since 2015, as released (date, type of
+   violence, sides, fatality estimates, location, precision, source headline, dataset version).
+2. **The indicator.** Jamaica's World Bank infant-mortality series as frozen, and which year C1 carries
+   forward.
+3. **Sensitivity.** Jamaica's 90-day probability under: v1.0.0; C1; infant mortality dropped from the model
+   (EXP007 H2b); infant mortality set to the Latin America and Caribbean median of the same year; and the
+   bootstrap 80% interval under C1.
+4. **Empirical base rate.** In 2000 to 2026, how often did a country-month with exactly one state-based
+   event in the previous 12 months, none in the previous 3 months, and none in the 120 months before that
+   year, see an event within the next 90 days? With the number of cases.
+5. **Independent indicators** (from the committed snapshot, read outside this script): VIEWS's own
+   forecast for Jamaica and GDELT event counts.
