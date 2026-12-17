@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     ".next-auth/**",
     // Generated copy of the Research OS (scripts/copy-research-os.mjs).
     "public/lab/**",
+    "generated/**",
     "playwright-report/**",
     "test-results/**",
     "out/**",

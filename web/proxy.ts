@@ -1,7 +1,10 @@
 import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
+import { checkPublicPath } from "@/lib/gil/known-paths";
 
 export async function proxy(request: NextRequest) {
+  const known = checkPublicPath(request);
+  if (known) return known;
   return updateSession(request);
 }
 

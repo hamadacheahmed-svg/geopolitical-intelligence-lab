@@ -1,0 +1,11 @@
+{
+  "_help": "Editorial review notes shown on country pages. status: under-review | resolved. Write only verified facts; never publish a forecast that is still under review.",
+  "notes": [
+    {
+      "iso3": "JAM",
+      "status": "under-review",
+      "added": "2026-12-17",
+      "note": "GIL is reviewing its forecast for Jamaica. The only state-based armed-conflict event that UCDP has recorded in Jamaica since 2000 is a single preliminary record (UCDP Candidate 26.0.6): four people killed on 10 June 2026 in Retirement, St James, reported by one source, with the parties not identified. Preliminary records can be reclassified or removed when UCDP publishes final data. Until the review is complete, treat Jamaica's forecast with particular caution; it is not an alert."
+    }
+  ]
+}

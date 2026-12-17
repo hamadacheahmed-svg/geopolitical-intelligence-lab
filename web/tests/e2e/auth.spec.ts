@@ -4,8 +4,8 @@ import { MODULES } from "../../lib/modules";
 // These run against the copy built with test sign-in settings. No real Supabase server exists behind them,
 // so they check what happens when nobody is signed in.
 
-test("every page sends visitors who are not signed in to the sign-in page", async ({ page }) => {
-  for (const path of ["/", "/account", ...MODULES.map((m) => `/${m.slug}`)]) {
+test("every workspace page sends visitors who are not signed in to the sign-in page", async ({ page }) => {
+  for (const path of ["/account", ...MODULES.map((m) => `/${m.slug}`)]) {
     await page.goto(path);
     await expect(page, path).toHaveURL(/\/login(\?|$)/);
   }
@@ -63,4 +63,20 @@ test("the public Research OS and the read-only API need no sign-in", async ({ re
   expect(api.status()).not.toBe(307);
   expect(api.headers()["content-type"]).toContain("application/json");
   expect((await request.post("/api/v1/forecasts", { maxRedirects: 0 })).status()).toBe(405);
+});
+
+test("the public website is open to visitors who are not signed in", async ({ page }) => {
+  for (const path of [
+    "/",
+    "/early-warning",
+    "/countries",
+    "/countries/SDN",
+    "/performance",
+    "/alerts",
+    "/standards",
+  ]) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(200);
+    await expect(page, path).not.toHaveURL(/\/login/);
+  }
 });

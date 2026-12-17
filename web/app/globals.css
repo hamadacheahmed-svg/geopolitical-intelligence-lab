@@ -10,10 +10,10 @@
   --color-line2: #33445e;
   --color-ink: #e6ebf2;
   --color-mut: #93a1b5;
-  --color-dim: #6d7b90;
+  --color-dim: #8492a7;
   --color-acc: #5aa9ff;
   --color-accink: #8ec5ff;
-  --color-acc2: #2f7ee6;
+  --color-acc2: #2a6fcc;
   --color-ok: #4fc3a1;
   --color-warn: #f0b34a;
   --color-bad: #ff6b7a;
@@ -44,8 +44,69 @@
     color: var(--color-accink);
   }
 
+  /* Links inside running text are underlined so they are not identified by colour alone (WCAG 1.4.1). */
+  :where(p, li, dd, figcaption, nav[aria-label="Breadcrumb"]) a:not([class]) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-acc);
     outline-offset: 2px;
   }
+}
+
+/* Long-form text of GIL publications (HTML generated from Markdown at build time). */
+.gil-prose {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.gil-prose h2 {
+  margin: 1.6em 0 0.5em;
+  font-size: 21px;
+  font-weight: 600;
+}
+.gil-prose h3 {
+  margin: 1.3em 0 0.4em;
+  font-size: 17px;
+  font-weight: 600;
+}
+.gil-prose p,
+.gil-prose ul,
+.gil-prose ol,
+.gil-prose table,
+.gil-prose blockquote {
+  margin: 0 0 1em;
+}
+.gil-prose ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.gil-prose ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.gil-prose li {
+  margin: 0.25em 0;
+}
+.gil-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.gil-prose th,
+.gil-prose td {
+  border-top: 1px solid var(--color-line);
+  padding: 6px 8px;
+  text-align: left;
+}
+.gil-prose blockquote {
+  border-left: 3px solid var(--color-line2);
+  padding-left: 1em;
+  color: var(--color-mut);
+}
+.gil-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
 }

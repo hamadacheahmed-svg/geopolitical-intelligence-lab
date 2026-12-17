@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { safeNextPath } from "@/lib/auth-paths";
+import { WORKSPACE_HOME, safeNextPath } from "@/lib/auth-paths";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -56,7 +56,7 @@ export function LoginForm() {
     setStatus({ kind: "sending" });
     const next = safeNextPath(params.get("next"));
     const callback = new URL("/auth/callback", window.location.origin);
-    if (next !== "/") callback.searchParams.set("next", next);
+    if (next !== WORKSPACE_HOME) callback.searchParams.set("next", next);
     const { error } = await createClient().auth.signInWithOtp({
       email: address,
       // Only people already added in Supabase can sign in; nobody can create an account from this page.

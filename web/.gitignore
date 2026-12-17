@@ -45,3 +45,6 @@ next-env.d.ts
 /test-results
 /blob-report
 /.next-auth/
+
+# public website data, built from ../data/early-warning by scripts/build-public-data.mjs
+/generated/

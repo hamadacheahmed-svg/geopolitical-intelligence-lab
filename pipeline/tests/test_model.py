@@ -158,3 +158,49 @@ def test_every_store_table_is_in_the_migration():
     sql = "\n".join(p.read_text() for p in (Path(config.REPO_DIR) / "supabase" / "migrations").glob("*.sql"))
     for t in store.ON_CONFLICT:
         assert f"public.{t} (" in sql, t
+
+
+def test_alert_snapshots_are_permanent(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "SNAPSHOT_DIR", tmp_path)
+    cutoff = pd.Timestamp("2026-10-31")
+    first = [{"alert_id": "level|AAA|2026-10-31", "iso3": "AAA", "message": "first"}]
+    path = publish.write_alert_snapshot(first, cutoff, "2026-12-15", "run-1")
+    assert path.name == "alerts-2026-10-31.json"
+    saved = json.loads(path.read_text())
+    assert saved == [{**first[0], "issued_at": "2026-12-15", "run_id": "run-1"}]
+    # A later run for the same cutoff never rewrites an issued alert; it only adds new ones.
+    again = [{"alert_id": "level|AAA|2026-10-31", "iso3": "AAA", "message": "changed"},
+             {"alert_id": "level|BBB|2026-10-31", "iso3": "BBB", "message": "new"}]
+    publish.write_alert_snapshot(again, cutoff, "2026-12-22", "run-2")
+    saved = {a["alert_id"]: a for a in json.loads(path.read_text())}
+    assert saved["level|AAA|2026-10-31"]["message"] == "first"
+    assert saved["level|AAA|2026-10-31"]["issued_at"] == "2026-12-15"
+    assert saved["level|BBB|2026-10-31"]["issued_at"] == "2026-12-22"
+    # Each cutoff has its own file.
+    publish.write_alert_snapshot(first, pd.Timestamp("2026-11-30"), "2026-12-22", "run-2")
+    assert sorted(f.name for f in tmp_path.joinpath("archive").glob("alerts-*.json")) == [
+        "alerts-2026-10-31.json", "alerts-2026-11-30.json"]
+
+
+def test_outcomes_file_lists_scored_forecasts_with_a_persistence_reference(built, tmp_path, monkeypatch):
+    p, _, _ = built
+    monkeypatch.setattr(config, "SNAPSHOT_DIR", tmp_path)
+    old = pd.Timestamp("2019-06-30")
+    fc = pd.DataFrame({"iso3": sorted(p["iso3"].unique()), "month": pd.Period(old, "M"), "horizon_days": 90,
+                       "probability": 0.5, "p10": 0.4, "p90": 0.6, "model": "logit"})
+    publish.write_archive(publish.forecast_records(fc, old, "2019-08-01", "r", {}), old)
+    recent = pd.Timestamp("2020-11-30")
+    publish.write_archive(publish.forecast_records(fc.assign(month=pd.Period(recent, "M")), recent, "x", "r", {}),
+                          recent)
+    arch, _ = publish.live_evaluation(p, pd.Timestamp("2020-12-31"))
+    path = publish.write_outcomes(arch, p)
+    out = pd.read_csv(path)
+    assert set(out["data_cutoff"]) == {"2019-06-30"}  # the open window (cutoff 2020-11) is not scored
+    assert set(out["outcome"]) <= {0, 1}
+    assert set(out["persistence"]) <= {0, 1}
+    look = p.set_index(["iso3", "month"])
+    for r in out.itertuples():
+        assert r.persistence == look.loc[(r.iso3, pd.Period(r.data_cutoff, "M")), "sb_any_12"]
+        assert r.outcome == look.loc[(r.iso3, pd.Period(r.data_cutoff, "M")), "y_90"]
+    assert list(out.columns) == ["forecast_id", "iso3", "data_cutoff", "horizon_days", "window_start", "window_end",
+                                 "probability", "outcome", "persistence", "resolved_at", "model_version"]

@@ -87,6 +87,49 @@ def live_evaluation(panel: pd.DataFrame, cutoff: pd.Timestamp) -> tuple[pd.DataF
     return arch.drop(columns=["window_end_m"]), summary
 
 
+def write_alert_snapshot(alert_rows: list[dict], cutoff: pd.Timestamp, run_date: str, run_id: str) -> Path:
+    """Keep every issued alert permanently in archive/alerts-<cutoff>.json.
+
+    An alert, once issued, is never rewritten: a later run for the same data cutoff only adds alerts whose id is
+    new. Each entry records when it was first issued and by which run, so rounds can be compared over time.
+    """
+    path = config.SNAPSHOT_DIR / "archive" / f"alerts-{cutoff.date().isoformat()}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    kept = json.loads(path.read_text()) if path.exists() else []
+    seen = {a["alert_id"] for a in kept}
+    for a in sanitize(alert_rows):
+        if a["alert_id"] not in seen:
+            kept.append({**a, "issued_at": run_date, "run_id": run_id})
+            seen.add(a["alert_id"])
+    path.write_text(json.dumps(kept, ensure_ascii=False, indent=0, allow_nan=False))
+    return path
+
+
+OUTCOME_COLUMNS = ["forecast_id", "iso3", "data_cutoff", "horizon_days", "window_start", "window_end",
+                   "probability", "outcome", "persistence", "resolved_at", "model_version"]
+
+
+def write_outcomes(archive: pd.DataFrame, panel: pd.DataFrame) -> Path:
+    """Every archived forecast whose window has closed, with its observed outcome (archive/outcomes.csv).
+
+    "persistence" is a reference forecast available at the same cutoff: 1 if the country had any state-based
+    event in the 12 months to the cutoff, else 0. Outcomes use the UCDP data available at scoring time
+    (GED final releases plus Candidate events), so recent outcomes are provisional until UCDP's final release.
+    """
+    path = config.SNAPSHOT_DIR / "archive" / "outcomes.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    res = archive[archive["evaluation_status"] == "resolved"].copy() if not archive.empty else pd.DataFrame()
+    if res.empty:
+        pd.DataFrame(columns=OUTCOME_COLUMNS).to_csv(path, index=False)
+        return path
+    look = panel.set_index(["iso3", "month"])["sb_any_12"]
+    keys = list(zip(res["iso3"], pd.to_datetime(res["data_cutoff"]).dt.to_period("M")))
+    res["persistence"] = [int(look.get(k, np.nan)) if k in look.index else pd.NA for k in keys]
+    res["outcome"] = res["outcome"].astype(int)
+    res.sort_values(["data_cutoff", "horizon_days", "iso3"])[OUTCOME_COLUMNS].to_csv(path, index=False)
+    return path
+
+
 def fmt_p(p: float) -> str:
     """Percentages as shown to readers: never a misleading 0% or 100%."""
     return "<1%" if p < 0.005 else ">99%" if p > 0.995 else f"{p:.0%}"

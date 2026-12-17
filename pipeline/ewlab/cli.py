@@ -82,6 +82,8 @@ def run(quick: bool = False, skip_news: bool = False) -> int:
         st = archive.set_index("forecast_id")
         fcr["evaluation_status"] = fcr["forecast_id"].map(st["evaluation_status"]).fillna("pending")
     alert_rows = publish.alerts(fcr, p, cutoff, names)
+    print(f"Alert archive: {publish.write_alert_snapshot(alert_rows, cutoff, run_date, log.run_id)}")
+    print(f"Scored forecasts: {publish.write_outcomes(archive, p)}")
     imp = model.importance(p, config.PRIMARY_HORIZON_DAYS)
 
     # 4. News evidence for the highest-risk countries (GDELT DOC API).
