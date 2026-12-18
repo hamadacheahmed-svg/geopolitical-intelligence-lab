@@ -5,6 +5,7 @@
     python -m ewlab.history cite-check [--json FILE]      # check every DOI against Crossref
     python -m ewlab.history probe OUT.json                # reach sources, profile open files (Actions)
     python -m ewlab.history hx001 OUT_DIR                 # run experiment HX001 (Actions)
+    python -m ewlab.history hx002 OUT_DIR                 # run experiment HX002 (Actions)
 """
 
 from __future__ import annotations
@@ -66,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--only", nargs="*")
     e = sub.add_parser("hx001")
     e.add_argument("out")
+    f = sub.add_parser("hx002")
+    f.add_argument("out")
     args = ap.parse_args(argv)
 
     if args.cmd == "inventory":
@@ -90,6 +93,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "hx001":
         from . import hx001
         return hx001.main(args.out)
+    if args.cmd == "hx002":
+        from . import hx002
+        return hx002.main(args.out)
     return 2
 
 

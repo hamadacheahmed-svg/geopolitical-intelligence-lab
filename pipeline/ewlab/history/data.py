@@ -196,3 +196,103 @@ def build_panel(backbone: pd.DataFrame, acd: pd.DataFrame, data_first_year: int 
 SHORT_FEATURES = ("intra", "intra_war", "inter", "years_since_intra_short", "intra_years_short")
 LONG_FEATURES = SHORT_FEATURES + ("years_since_intra_long", "never_intra", "intra_share_long",
                                   "intra_episodes_long", "state_age")
+
+
+# ------------------------------------------------------------- open-licence indicators (HX002)
+OWID_SERIES = {  # OWID grapher slug -> column name. V-Dem (CC BY-SA 4.0) as processed by OWID (CC BY 4.0).
+    "electoral-democracy-index": "polyarchy",
+    "liberal-democracy-index": "libdem",
+    "political-regime": "row",  # Regimes of the World (0 closed autocracy .. 3 liberal democracy), from V-Dem
+}
+OWID_URL = "https://ourworldindata.org/grapher/{slug}.csv?v=1&csvType=full&useColumnShortNames=true"
+MADDISON_URLS = ("https://dataverse.nl/api/access/datafile/421302", "https://dataverse.nl/api/access/datafile/421303")
+
+
+def parse_owid(raw: pd.DataFrame, name: str) -> pd.DataFrame:
+    """iso3, year, value from an OWID grapher CSV (OWID aggregates such as OWID_WRL dropped)."""
+    cols = {c.lower(): c for c in raw.columns}
+    code, year = cols.get("code"), cols.get("year")
+    if code is None or year is None:
+        raise ValueError("OWID file lacks Code/Year columns")
+    vals = [c for c in raw.columns if c.lower() not in ("entity", "code", "year", "owid_region")
+            and not c.lower().endswith(("_low", "_high", "_upp", "_lower", "_upper", "_codelow", "_codehigh"))]
+    if not vals:
+        raise ValueError("OWID file has no value column")
+    df = pd.DataFrame({"iso3": raw[code], "year": pd.to_numeric(raw[year], errors="coerce"),
+                       name: pd.to_numeric(raw[vals[0]], errors="coerce")})
+    df = df[df["iso3"].astype(str).str.fullmatch(r"[A-Z]{3}") & df["year"].notna()]
+    df["year"] = df["year"].astype(int)
+    return df.drop_duplicates(["iso3", "year"], keep="last").reset_index(drop=True)
+
+
+def fetch_owid() -> tuple[pd.DataFrame, list[dict]]:
+    out, metas = None, []
+    for slug, name in OWID_SERIES.items():
+        url = OWID_URL.format(slug=slug)
+        d = download(url, f"owid-{slug}.csv", max_age_hours=24 * 7)
+        df = parse_owid(pd.read_csv(d.path), name)
+        metas.append({"source": "vdem", "url": url, "sha256": d.sha256, "bytes": d.bytes,
+                      "rows": len(df), "first_year": int(df["year"].min()), "last_year": int(df["year"].max())})
+        out = df if out is None else out.merge(df, on=["iso3", "year"], how="outer")
+    return out, metas
+
+
+def parse_maddison(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """iso3, year, gdppc, pop from the Maddison Project Database (sheet or table with
+    countrycode, year, gdppc and pop columns)."""
+    for df in frames.values():
+        low = {str(c).lower().strip(): c for c in df.columns}
+        if {"countrycode", "year", "gdppc"} <= set(low):
+            out = pd.DataFrame({"iso3": df[low["countrycode"]].astype(str),
+                                "year": pd.to_numeric(df[low["year"]], errors="coerce"),
+                                "gdppc": pd.to_numeric(df[low["gdppc"]], errors="coerce"),
+                                "pop": pd.to_numeric(df[low["pop"]], errors="coerce") if "pop" in low else np.nan})
+            out = out[out["iso3"].str.fullmatch(r"[A-Z]{3}") & out["year"].notna()]
+            out["year"] = out["year"].astype(int)
+            return out.drop_duplicates(["iso3", "year"]).reset_index(drop=True)
+    raise ValueError("no Maddison table with countrycode, year and gdppc found")
+
+
+def fetch_maddison() -> tuple[pd.DataFrame, dict]:
+    last = None
+    for url in MADDISON_URLS:
+        try:
+            d = download(url, "maddison-" + url.rsplit("/", 1)[-1], max_age_hours=24 * 7)
+            head = d.path.read_bytes()[:4]
+            if head.startswith(b"PK"):
+                frames = pd.read_excel(d.path, sheet_name=None)
+            else:
+                frames = {"dta": pd.read_stata(d.path, convert_categoricals=False)}
+            df = parse_maddison(frames)
+            return df, {"source": "maddison", "url": url, "sha256": d.sha256, "bytes": d.bytes, "rows": len(df),
+                        "first_year": int(df["year"].min()), "last_year": int(df["year"].max())}
+        except Exception as e:  # try the other file
+            last = e
+    raise SourceUnavailable(f"Maddison Project Database not readable: {last}")
+
+
+def _rolling_any(s: pd.Series, k: int) -> pd.Series:
+    return s.rolling(k, min_periods=1).max()
+
+
+def add_indicators(panel: pd.DataFrame, owid: pd.DataFrame, mad: pd.DataFrame) -> pd.DataFrame:
+    """Merge V-Dem and Maddison onto the state-year panel (by ISO3) and derive the HX002
+    indicators. All values describe year t; publication lags are applied later."""
+    df = panel.merge(owid.rename(columns={"year": "t"}), on=["iso3", "t"], how="left")
+    df = df.merge(mad.rename(columns={"year": "t"}), on=["iso3", "t"], how="left")
+    df = df.sort_values(["unit", "t"]).reset_index(drop=True)
+    g = df.groupby("unit")
+    df["d3_polyarchy"] = df["polyarchy"] - g["polyarchy"].shift(3)
+    df["row_change"] = (df["row"] != g["row"].shift(1)).astype(float).where(df["row"].notna() & g["row"].shift(1).notna())
+    df["row_change3"] = g["row_change"].transform(lambda s: _rolling_any(s, 3))
+    df["log_gdppc"] = np.log(df["gdppc"])
+    df["growth1"] = df["gdppc"] / g["gdppc"].shift(1) - 1
+    df["growth3"] = (df["gdppc"] / g["gdppc"].shift(3)) ** (1 / 3) - 1
+    df["contraction"] = (df["growth1"] <= -0.05).astype(float).where(df["growth1"].notna())
+    df["contractions3"] = g["contraction"].transform(lambda s: s.rolling(3, min_periods=1).sum())
+    return df
+
+
+REGIME_FEATURES = ("polyarchy", "libdem", "row", "d3_polyarchy", "row_change3")
+ECON_FEATURES = ("log_gdppc", "growth1", "growth3", "contractions3")
+HIST_FEATURES = REGIME_FEATURES + ECON_FEATURES + ("state_age",)

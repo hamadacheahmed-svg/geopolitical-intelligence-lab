@@ -1,4 +1,4 @@
-name: Lab - historical database (probe and HX001)
+name: Lab - historical database (probe, HX001, HX002)
 
 # Read-only lab job for the 1926-2026 historical database. It never writes to Supabase, never
 # commits, never changes a production forecast and uses no secrets.
@@ -23,7 +23,7 @@ permissions:
 jobs:
   history:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: pipeline
@@ -41,6 +41,8 @@ jobs:
           python -m ewlab.history inventory
       - name: Experiment HX001
         run: python -m ewlab.history hx001 build/history/hx001
+      - name: Experiment HX002
+        run: python -m ewlab.history hx002 build/history/hx002
       - name: Source probe
         continue-on-error: true
         run: python -m ewlab.history probe build/history/probe.json

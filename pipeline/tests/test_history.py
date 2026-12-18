@@ -276,3 +276,90 @@ def test_profile_wide_layout():
     p = profile.profile(df)
     assert p["layout"] == "wide" and (p["first_year"], p["last_year"]) == (1970, 1990)
     assert p["rows_with_data_by_decade"] == {"1970": 1, "1990": 2}
+
+
+# ------------------------------------------------------------------------------------ HX002
+def test_parse_owid_and_maddison():
+    from ewlab.history import data as d
+    raw = pd.DataFrame({"Entity": ["A", "A", "World"], "Code": ["AAA", "AAA", "OWID_WRL"], "Year": [1950, 1951, 1950],
+                        "v2x_polyarchy": [0.2, 0.3, 0.5], "v2x_polyarchy_low": [0.1, 0.2, 0.4]})
+    o = d.parse_owid(raw, "polyarchy")
+    assert list(o["iso3"]) == ["AAA", "AAA"] and list(o["polyarchy"]) == [0.2, 0.3]
+    m = d.parse_maddison({"Notes": pd.DataFrame({"x": [1]}),
+                          "Full data": pd.DataFrame({"countrycode": ["AAA"], "country": ["A"], "year": [1950],
+                                                     "gdppc": [1000.0], "pop": [5.0]})})
+    assert m.iloc[0]["gdppc"] == 1000.0
+    with pytest.raises(ValueError):
+        d.parse_maddison({"x": pd.DataFrame({"a": [1]})})
+
+
+def _hx002_panel(n_states=40, first=1926, last=2020, seed=5):
+    """SYNTHETIC states with regime, income and conflict histories."""
+    from ewlab.history import hx002
+    rng = np.random.default_rng(seed)
+    spells = pd.DataFrame({"gw": range(100, 100 + n_states), "abbrev": "X", "name": "Synthetic",
+                           "start_year": first, "end_year": last})
+    acd_rows, owid_rows, mad_rows = [], [], []
+    for i, gw in enumerate(range(100, 100 + n_states)):
+        iso = f"Z{i:02d}"
+        poly, gdp, state = rng.uniform(0.1, 0.9), 1000.0, 0
+        for t in range(first, last + 1):
+            poly = float(np.clip(poly + rng.normal(0, 0.04), 0, 1))
+            gdp *= 1 + rng.normal(0.02, 0.04 + 0.05 * (poly < 0.3))
+            state = int(rng.random() < (0.7 if state else 0.03 + 0.05 * (poly < 0.3)))
+            if state and t >= 1946:
+                acd_rows.append((gw, t, 1, 0, 0))
+            owid_rows.append((iso, t, poly, poly * 0.8, int(poly * 3.99)))
+            mad_rows.append((iso, t, gdp, 1.0))
+    acd = pd.DataFrame(acd_rows, columns=["gw", "t", "intra", "intra_war", "inter"])
+    owid = pd.DataFrame(owid_rows, columns=["iso3", "year", "polyarchy", "libdem", "row"])
+    mad = pd.DataFrame(mad_rows, columns=["iso3", "year", "gdppc", "pop"])
+    iso_of = {gw: f"Z{i:02d}" for i, gw in enumerate(range(100, 100 + n_states))}
+
+    def build(f):
+        b = data.state_years(spells, f, last)
+        b["iso3"] = b["gw"].map(iso_of)
+        p = data.build_panel(b, acd, data_first_year=f)
+        if f < 1946:
+            for c in ("intra", "intra_war", "inter"):
+                p.loc[p["t"] < 1946, c] = np.nan
+        return data.add_indicators(p, owid, mad)
+    return hx002, build(1946), build(first), owid, mad
+
+
+def test_hx002_targets_have_no_lookahead_in_features():
+    hx002, panel, _, _, _ = _hx002_panel(n_states=5, last=1980)
+    tgt = next(t for t in hx002.TARGETS if t.id == "EC-SHOCK")
+    df = panel.copy()
+    df["y"], df["onset_case"] = hx002.make_target(df, tgt)
+    lagged = hx002.lag_all(df).sort_values(["unit", "t"])
+    u = lagged[lagged.unit == lagged.unit.iloc[0]].set_index("t")
+    raw = panel[panel.unit == lagged.unit.iloc[0]].set_index("t")
+    assert u.loc[1960, "growth1"] == pytest.approx(raw.loc[1958, "growth1"])  # Maddison lag 2
+    assert u.loc[1960, "polyarchy"] == pytest.approx(raw.loc[1959, "polyarchy"])  # V-Dem lag 1
+    # the EL target at t compares t+3 with t
+    el = next(t for t in hx002.TARGETS if t.id == "EL-DECLINE")
+    y, _ = hx002.make_target(panel, el)
+    r = panel[(panel.unit == panel.unit.iloc[0])].set_index("t")
+    yy = y[panel.unit == panel.unit.iloc[0]].set_axis(r.index)
+    assert yy.loc[1950] == float(r.loc[1953, "polyarchy"] - r.loc[1950, "polyarchy"] <= -0.10)
+    assert np.isnan(yy.loc[1980])
+
+
+def test_hx002_end_to_end_synthetic(monkeypatch):
+    hx002, panel, panel_long, owid, mad = _hx002_panel()
+    monkeypatch.setattr(hx002, "N_BOOT", 50)
+    monkeypatch.setattr(hx002, "FIRST_ORIGIN", 1985)
+    for t in hx002.TARGETS:
+        r = hx002.run_target(panel, t, 2020, progress=lambda *_: None)
+        assert r["h_all"]["verdict"] in ("SUPPORTED", "CONTRADICTED", "INCONCLUSIVE", "NOT TESTABLE")
+        assert set(r["gate"]) == {"combined_logit", "combined_xgb"}
+    cov = hx002.pre1946_coverage(panel_long[["gw", "t", "iso3"]], owid, mad)
+    assert cov[0]["period"] == "1926-1935" and cov[0]["with_acd"] == 0.0 and cov[0]["with_vdem"] == 1.0
+    lt = hx002.long_training_test(panel_long, 2020)
+    assert set(lt) == {"EL-DECLINE", "EC-SHOCK", "PI-TRANS"}
+
+
+def test_core_sources_are_commercial_grade():
+    from ewlab.history import hx002
+    licence.require(inventory.load(), hx002.CORE_SOURCES, "commercial")
