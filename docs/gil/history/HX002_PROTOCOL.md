@@ -98,10 +98,11 @@ use other codes. Correlation in these models is not causation.
 
 **v1.0.1 (18 December 2026, implementation correction, no design change).** Run 1
 (GitHub Actions run 50322017274) stopped on PI-TRANS with "no folds". Cause: the Our World in
-Data regime file has a non-numeric column before the regime category, and the parser took the
-first column, so `row` and `row_change3` were 100% missing for every target. The parser now
-takes the first mostly-numeric column (test added), and HX002 now refuses to model if any input
-is more than 50% missing. Targets, features, models, lags, origins and decision rules are
+Data regime file publishes the Regimes of the World category as text labels ("Closed
+autocracy" … "Liberal democracy", checked in the browser on 18 December 2026), so the numeric
+parser read it as 100% missing for every target. The parser now maps the four labels to 0–3
+(tests added), and HX002 refuses to model if any input is more than 50% missing (run 2,
+50323252360, stopped correctly at that check before the label mapping was added). Targets, features, models, lags, origins and decision rules are
 unchanged. For transparency, the interim verdicts of the faulty run 1 (regime-category
 features missing) were: PV-INTRA inconclusive, IS-INTER inconclusive, EL-DECLINE inconclusive,
 EC-SHOCK supported on all cases. They are superseded by the corrected runs and are not results.

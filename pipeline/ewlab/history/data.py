@@ -204,6 +204,7 @@ OWID_SERIES = {  # OWID grapher slug -> column name. V-Dem (CC BY-SA 4.0) as pro
     "liberal-democracy-index": "libdem",
     "political-regime": "row",  # Regimes of the World (0 closed autocracy .. 3 liberal democracy), from V-Dem
 }
+ROW_LABELS = {"closed autocracy": 0, "electoral autocracy": 1, "electoral democracy": 2, "liberal democracy": 3}
 OWID_URL = "https://ourworldindata.org/grapher/{slug}.csv?v=1&csvType=full&useColumnShortNames=true"
 MADDISON_URLS = ("https://dataverse.nl/api/access/datafile/421302", "https://dataverse.nl/api/access/datafile/421303")
 
@@ -218,10 +219,15 @@ def parse_owid(raw: pd.DataFrame, name: str) -> pd.DataFrame:
             and not c.lower().endswith(("_low", "_high", "_upp", "_lower", "_upper", "_codelow", "_codehigh"))]
     # the first mostly-numeric column (some OWID files put a text label or annotation first)
     numeric = [c for c in vals if pd.to_numeric(raw[c], errors="coerce").notna().mean() >= 0.5]
-    if not numeric:
-        raise ValueError("OWID file has no numeric value column")
-    df = pd.DataFrame({"iso3": raw[code], "year": pd.to_numeric(raw[year], errors="coerce"),
-                       name: pd.to_numeric(raw[numeric[0]], errors="coerce")})
+    if numeric:
+        values = pd.to_numeric(raw[numeric[0]], errors="coerce")
+    else:  # Regimes of the World published as labels
+        labelled = [c for c in vals if raw[c].astype(str).str.strip().str.lower().isin(ROW_LABELS).mean() >= 0.5]
+        if not labelled:
+            raise ValueError(f"OWID file has no usable value column; columns {list(raw.columns)}, "
+                             f"first row {raw.iloc[0].to_dict() if len(raw) else {}}")
+        values = raw[labelled[0]].astype(str).str.strip().str.lower().map(ROW_LABELS)
+    df = pd.DataFrame({"iso3": raw[code], "year": pd.to_numeric(raw[year], errors="coerce"), name: values})
     df = df[df["iso3"].astype(str).str.fullmatch(r"[A-Z]{3}") & df["year"].notna()]
     df["year"] = df["year"].astype(int)
     return df.drop_duplicates(["iso3", "year"], keep="last").reset_index(drop=True)
