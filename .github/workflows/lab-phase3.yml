@@ -12,7 +12,7 @@ on:
     paths:
       - "pipeline/ewlab/risk/**"
       - "pipeline/tests/test_risk.py"
-      - "docs/gil/phase3/VALIDATION_PROTOCOL.md"
+      - "docs/gil/phase3/VALIDATION_PROTOCOL*.md"
       - ".github/workflows/lab-phase3.yml"
   workflow_dispatch:
 
@@ -37,7 +37,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pipeline/requirements.txt
-      - run: python -m pip install -r pipeline/requirements.txt
+      - run: python -m pip install -r pipeline/requirements.txt openpyxl
       - name: Unit tests (synthetic data)
         working-directory: pipeline
         run: python -m pytest -q tests/test_risk.py

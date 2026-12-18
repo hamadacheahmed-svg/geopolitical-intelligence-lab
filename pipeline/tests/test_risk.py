@@ -15,11 +15,12 @@ PT = "country\tccode\tyear\tmonth\tday\tcoup\tversion\n" \
 def test_categories_cover_all_domains_once():
     assert {c.domain_id for c in CATEGORIES} == {d.id for d in domains.DOMAINS}
     ids = [t.id for _, t in all_targets()]
-    assert len(ids) == len(set(ids)) == 6
+    assert len(ids) == len(set(ids)) == 8
     for c, t in all_targets():
         assert set(t.history_features) <= set(t.features) | {"ns_events_1", "os_events_1"}
         for i in c.indicators:
-            assert i.evidence in {"verified-event", "external-data", "gil-judgement", "model-forecast"}
+            assert i.evidence in {"verified-event", "reported", "external-data", "gil-judgement", "model-forecast"}
+        assert t.rule is not None
 
 
 def test_parse_powell_thyne():
@@ -130,9 +131,34 @@ def test_lab_run_end_to_end_offline(tmp_path, monkeypatch):
     monkeypatch.setattr(run.vdem, "ingest", lambda rec, u: vd)
     monkeypatch.setattr(run.data, "fetch_powell_thyne", lambda: (cps.sort_values("year"), {"rows": 60}))
     monkeypatch.setattr(run.data, "fetch_acd", lambda: (acd, {"rows": len(acd)}))
+    cow = {"MLI": 432, "TUR": 640}
+    lists = {
+        "leaderlist": pd.DataFrame({"ccode": [432, 432, 640], "leader": ["a", "b", "c"], "sdate": [1, 1, 1],
+                                    "smonth": [1, 6, 1], "syear": [1990, 2012, 2003], "emonth": [5, None, None],
+                                    "eyear": [2012, None, None], "militarycareer": [0, 1, 0]}),
+        "regimelist": pd.DataFrame({"cowcode": [432, 640], "gwf_startdate": ["1992-06-08", "1950-05-14"],
+                                    "gwf_enddate": [None, None], "gwf_regimetype": ["military", "democracy"]}),
+        "electionlist": pd.DataFrame({"ccode": [432, 640, 640], "country": ["Mali", "Turkey", "Turkey"],
+                                      "elec_year": [2013, 2018, 2023], "elec_month": [7, 6, 5],
+                                      "event": ["Vote, As Scheduled"] * 3}),
+    }
+    assert cow  # codes used above
+    monkeypatch.setattr(run.data, "fetch_powell_list", lambda name: lists[name])
+    ff = pd.DataFrame([(i, y, "v2xel_frefair", float(rng.uniform(0, 1))) for i in isos for y in years],
+                      columns=["iso3", "year", "indicator", "value"])
+    monkeypatch.setattr(run.data, "fetch_freefair", lambda u: ff)
+    sanc = {"un": {"MLI": {"regime": "Mali", "designations": 3}},
+            "ofac": {"TUR": {"programmes": ["TURKEY-EO13894"], "designations": 2}}}
+    monkeypatch.setattr(run.data, "fetch_sanctions", lambda: (sanc, {"un_generated": "2026-12-01"}))
+    cal = [{"year": 2027, "month": 4, "day": None, "country": "Mali", "office": "President",
+            "source_url": "https://en.wikipedia.org/wiki/2027_national_electoral_calendar", "iso3": "MLI"}]
+    monkeypatch.setattr(run.data, "fetch_election_calendar", lambda ys: cal)
     assert run.lab(tmp_path) == 0
     mon = json.loads((tmp_path / "monitor.json").read_text())
-    assert set(mon["validation"]) == {"PV-NS", "PV-OS", "PI-COUP", "IS-WAR", "EC-DIST", "EL-BACK"}
+    assert set(mon["validation"]) == {"PV-NS", "PV-OS", "PI-COUP", "PI-COUP2", "IS-WAR", "EC-DIST", "EL-BACK",
+                                      "EL-BACK2"}
+    for v in mon["validation"].values():
+        assert "early_warning" in v and "lead_time" in v
     mli = next(c for c in mon["countries"] if c["iso3"] == "MLI")
     assert mli["political-violence"]["model_ns"]["probability"] is not None
     assert mli["interstate-tensions"]["model"] is None
@@ -145,3 +171,39 @@ def test_latest_powell_thyne_url_picks_newest_file():
     assert data.latest_powell_thyne_url(html).endswith("pt_20260829.csv")
     assert data.latest_powell_thyne_url("<p>none</p>") is None
     assert len(data.parse_powell_thyne(PT.replace("\t", ","))) == 5
+
+
+def test_leader_regime_election_lists():
+    raw = pd.DataFrame({"ccode": [432, 432], "leader": ["a", "b"], "sdate": [1, 1], "smonth": [1, 6],
+                        "syear": [1990, 2012], "emonth": [5, None], "eyear": [2012, None], "militarycareer": [0, 1]})
+    ly = data.leader_years(raw, range(2011, 2014)).set_index("year")
+    assert ly.loc[2011, "leader_military"] == 0 and ly.loc[2012, "leader_military"] == 1
+    assert 0.5 < ly.loc[2012, "leader_tenure"] < 0.6  # in office since June 2012
+    rg = pd.DataFrame({"cowcode": [432, 432], "gwf_startdate": ["1968-11-19", "1992-06-08"],
+                       "gwf_enddate": ["1991-03-26", None], "gwf_regimetype": ["military", "democracy"]})
+    ry = data.regime_years(rg, range(1990, 1994)).set_index("year")
+    assert ry.loc[1990, "gwf_military"] == 1 and ry.loc[1993, "gwf_democracy"] == 1
+    assert 1991 not in ry.index  # transition year: no regime in force on 31 December
+    el = pd.DataFrame({"ccode": [432, 432], "elec_year": [2013, 2028], "event": ["Vote, As Scheduled", "Announced"]})
+    v, last = data.election_years(el)
+    assert list(v["year"]) == [2013] and last == 2013  # announced votes are not "held"
+
+
+def test_lead_times_counts_warnings_before_onset():
+    from ewlab.risk import evaluate
+    oos = pd.DataFrame({"iso3": "AAA", "period": [str(pd.Period("2020-01", "M") + k) for k in range(12)],
+                        "p_xgb": [0.0] * 12})
+    oos.loc[oos["period"] == "2020-04", "p_xgb"] = 0.5  # 2 months before a June onset
+    on = pd.DataFrame({"iso3": ["AAA", "AAA"], "period": ["2020-06", "2020-12"]})
+    lt = evaluate.lead_times(oos, on, "xgb", 0.3)
+    assert lt["onsets"] == 2 and lt["warned_1_3_months"] == 1 and lt["not_warned"] == 1
+    assert lt["median_lead_months"] == 2.0
+
+
+def test_every_v11_target_keeps_v10_outcome():
+    from ewlab.risk.frameworks import all_targets
+    t = {s.id: s for _, s in all_targets()}
+    assert t["PI-COUP2"].outcome == "PI-COUP" and t["PI-COUP2"].protocol == "1.1"
+    assert t["EL-BACK2"].outcome == "EL-BACK" and t["EL-BACK2"].protocol == "1.1"
+    for s in t.values():  # hindsight-coded ERT episodes are never features
+        assert not any("ert" in f for f in s.features)

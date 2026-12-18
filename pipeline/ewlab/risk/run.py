@@ -19,7 +19,7 @@ from ..sources import ucdp, vdem, worldbank
 from . import annual, data, evaluate, monthly
 from .frameworks import CATEGORIES, all_targets
 
-PROTOCOL = "docs/gil/phase3/VALIDATION_PROTOCOL.md v1.0"
+PROTOCOL = "docs/gil/phase3/VALIDATION_PROTOCOL.md v1.0 + VALIDATION_PROTOCOL_V1_1.md v1.1"
 
 
 def _r(x, k=4):
@@ -58,6 +58,27 @@ def lab(out: Path) -> int:
     with log.source("ucdp-acd") as rec:
         acd, meta = data.fetch_acd()
         res["sources"]["ucdp-acd"] = meta
+    leaders = regimes = votes = freefair = sanctions = calendar = None
+    votes_last = 0
+    years = range(1946, now.year + 1)
+    with log.source("powell-leaders") as rec:
+        leaders = data.leader_years(data.fetch_powell_list("leaderlist"), years)
+    with log.source("powell-regimes") as rec:
+        regimes = data.regime_years(data.fetch_powell_list("regimelist"), years)
+    with log.source("powell-elections") as rec:
+        votes, votes_last = data.election_years(data.fetch_powell_list("electionlist"))
+        res["sources"]["powell-elections"] = {"last_year": votes_last, "rows": len(votes)}
+    with log.source("vdem-freefair") as rec:
+        freefair = data.fetch_freefair(universe)
+    with log.source("sanctions") as rec:
+        sanctions, meta = data.fetch_sanctions()
+        res["sources"]["sanctions"] = meta | {"un_countries": len(sanctions["un"]), "ofac_countries": len(sanctions["ofac"])}
+    with log.source("election-calendar") as rec:
+        calendar = data.fetch_election_calendar([now.year, now.year + 1])
+        res["sources"]["election-calendar"] = {"entries": len(calendar),
+                                               "with_source": sum(1 for e in calendar if e["source_url"]),
+                                               "unmapped": sorted({e["country"] for e in calendar if not e["iso3"]})}
+    regions = dict(zip(countries["iso3"], countries["wb_region"])) if "wb_region" in countries else None
     res["sources"]["runlog"] = [{k: r[k] for k in ("source_id", "status", "rows_valid", "message")}
                                 for r in log.as_records()]
     if events is None:
@@ -78,17 +99,21 @@ def lab(out: Path) -> int:
                            "vdem": vdem_complete}
     ap = annual.build(sorted(universe), events, coups, acd, wb, vd, last=this_year,
                       coups_complete=coups_complete, acd_complete=acd_complete,
-                      wb_complete=wb_complete, vdem_complete=vdem_complete)
+                      wb_complete=wb_complete, vdem_complete=vdem_complete, leaders=leaders, regimes=regimes,
+                      votes=votes, votes_last=votes_last, freefair=freefair, regions=regions)
     current: dict[str, dict[str, float]] = {}
     oos_all = []
     for cat, spec in all_targets():
-        ycol = f"y_{spec.id}"
+        ycol = f"y_{spec.outcome or spec.id}"
         if spec.unit == "country-year":
             panel = ap.assign(y=ap[ycol])
             folds = evaluate.annual_folds(panel, 2000)
         else:
             continue
-        src_missing = (spec.id == "PI-COUP" and coups is None) or (spec.id == "IS-WAR" and acd is None)
+        src_missing = ((spec.id.startswith("PI-COUP") and coups is None) or (spec.id == "IS-WAR" and acd is None)
+                       or (spec.id == "PI-COUP2" and (leaders is None or regimes is None or votes is None))
+                       or (spec.id == "EL-BACK2" and (freefair is None or leaders is None or regimes is None
+                                                      or votes is None)))
         if src_missing:
             rep, oos = {"target": spec.id, "status": "not run", "reason": "source unavailable this run",
                         "passed": False, "checks": {}, "best_model": None,
@@ -99,6 +124,15 @@ def lab(out: Path) -> int:
         if rep["status"] != "run":
             continue
         oos_all.append(oos.assign(target=spec.id))
+        if spec.id.startswith("PI-COUP") and coups is not None:
+            # Forecasts are issued on 1 January, so the lead time of a warned coup is its month of the year.
+            first = coups.groupby(["iso3", "year"])["month"].min()
+            hit = oos[(oos["y"] == 1) & (oos[f"p_{rep['best_model']}"] >= spec.threshold)]
+            months = [first.get((r.iso3, int(r.test_year))) for r in hit.itertuples(index=False)]
+            months = [m for m in months if m is not None and m == m]
+            res["targets"][spec.id]["lead_time"] = {"warned_events": len(months), "events": int(oos["y"].sum()),
+                                "median_lead_months": float(np.median(months)) if months else None,
+                                "note": "forecast issued 1 January for the calendar year"}
         if spec.id != "IS-WAR":  # ACD has no data for the current year yet
             cur = panel[panel["year"] == this_year]
             p = evaluate.fit_current(panel, spec, rep["best_model"], cur)
@@ -115,6 +149,11 @@ def lab(out: Path) -> int:
         res["targets"][spec.id] = {"category": cat.id, **rep}
         if rep["status"] != "run":
             continue
+        tag = spec.id[-2:].lower()  # ns | os
+        n = mp[f"{tag}_n"]
+        quiet = n.groupby(mp["iso3"]).transform(lambda x: x.shift(1).rolling(12, min_periods=12).sum()) == 0
+        ons = mp[(n > 0) & quiet][["iso3", "period"]]
+        res["targets"][spec.id]["lead_time"] = evaluate.lead_times(oos, ons, rep["best_model"], spec.threshold)
         oos_all.append(oos.assign(target=spec.id))
         cur = panel[panel["month"] == panel["month"].max()]
         p = evaluate.fit_current(panel, spec, rep["best_model"], cur)
@@ -130,6 +169,13 @@ def lab(out: Path) -> int:
     poly = vd[vd["indicator"] == "v2x_polyarchy"].set_index(["iso3", "year"])["value"] if vd is not None else None
     acd_i = acd.set_index(["iso3", "year"]) if acd is not None else None
     passed = {k: v.get("passed", False) for k, v in res["targets"].items()}
+    today = now.date()
+
+    def _edate(e):
+        return pd.Timestamp(year=e["year"], month=e["month"], day=e["day"] or 28).date()
+
+    upcoming = sorted([dict(e, date=f"{e['year']}-{e['month']:02d}" + (f"-{e['day']:02d}" if e["day"] else ""))
+                       for e in (calendar or []) if e["iso3"] and _edate(e) >= today], key=_edate)
     countries_out = []
     for iso in sorted(universe):
         cps = coups[coups["iso3"] == iso] if coups is not None else pd.DataFrame(columns=["year"])
@@ -153,6 +199,9 @@ def lab(out: Path) -> int:
             inter10 = int(sum(acd_i["inter"].get((iso, y), 0) for y in range(acd_complete - 9, acd_complete + 1)))
 
         def model(tid):
+            alt = f"{tid}2"  # a v1.1 target replaces its v1.0 version once it passes
+            if passed.get(alt):
+                tid = alt
             p = current.get(tid, {}).get(iso)
             return {"target": tid, "probability": _r(p, 4), "validated": bool(passed.get(tid))} if p is not None else None
 
@@ -175,12 +224,15 @@ def lab(out: Path) -> int:
                 "ns_events_12m": ev("ns_events_12"), "os_events_12m": ev("os_events_12"),
                 "os_fat_12m": ev("os_fat_12"), "model_ns": model("PV-NS"), "model_os": model("PV-OS")},
             "economic-crises": {
+                "sanctions_un": (sanctions or {}).get("un", {}).get(iso),
+                "sanctions_ofac": (sanctions or {}).get("ofac", {}).get(iso),
                 "inflation": wbv("FP.CPI.TOTL.ZG"), "gdp_growth": wbv("NY.GDP.MKTP.KD.ZG"),
                 "reserves": wbv("FI.RES.TOTL.MO"), "current_account": wbv("BN.CAB.XOKA.GD.ZS"),
                 "model": model("EC-DIST")},
             "elections-democracy": {
                 "polyarchy": {"value": _r(pv[1], 3), "year": pv[0]} if pv else None,
-                "polyarchy_change_3y": ch3, "model": model("EL-BACK")},
+                "polyarchy_change_3y": ch3, "model": model("EL-BACK"),
+                "elections": [e for e in upcoming if e["iso3"] == iso]},
         })
     monitor = {"generated_at": res["generated_at"], "data_cutoff": res["data_cutoff"], "protocol": PROTOCOL,
                "status": "lab only - not published", "completeness": res["completeness"],
@@ -190,12 +242,18 @@ def lab(out: Path) -> int:
                                "targets": [{"id": t.id, "definition": t.definition, "unit": t.unit,
                                             "validated": bool(passed.get(t.id))} for t in c.targets]}
                               for c in CATEGORIES],
+               "elections": upcoming,
+               "sanctions_meta": res["sources"].get("sanctions"),
                "validation": {k: ({kk: v.get(kk) for kk in ("status", "reason", "passed", "checks", "best_model",
-                                                                      "relative_calibration_error")}
-                              | ({"pooled": {m: {x: v["pooled"][m][x] for x in ("n", "events", "brier", "auc",
-                                                                                 "skill_vs_climatology")}
+                                                                      "relative_calibration_error", "early_warning",
+                                                                      "early_warning_value", "lead_time",
+                                                                      "split_half_skill")}
+                              | ({"pooled": {m: {x: v["pooled"][m].get(x) for x in (
+                                  "n", "events", "brier", "auc", "skill_vs_climatology", "alerts", "hits",
+                                  "false_alarms", "missed", "precision", "recall", "top10", "threshold")}
                                             for m in v["pooled"]},
-                                 "onset": {m: {x: v["onset"][m][x] for x in ("n", "events", "brier", "auc")}
+                                 "onset": {m: {x: v["onset"][m].get(x) for x in (
+                                     "n", "events", "brier", "auc", "alerts", "hits", "false_alarms", "missed")}
                                            for m in v["onset"]}} if v.get("status") == "run" else {}))
                               for k, v in res["targets"].items()},
                "countries": countries_out}

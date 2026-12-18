@@ -30,7 +30,10 @@ def _roll(s: pd.Series, by: pd.Series, w: int) -> pd.Series:
 
 def build(isos: list[str], events: pd.DataFrame | None, coups: pd.DataFrame | None, acd: pd.DataFrame | None,
           wb: pd.DataFrame | None, vdem: pd.DataFrame | None, *, first: int = 1950, last: int,
-          coups_complete: int, acd_complete: int, wb_complete: int, vdem_complete: int) -> pd.DataFrame:
+          coups_complete: int, acd_complete: int, wb_complete: int, vdem_complete: int,
+          leaders: pd.DataFrame | None = None, regimes: pd.DataFrame | None = None,
+          votes: pd.DataFrame | None = None, votes_last: int = 0, freefair: pd.DataFrame | None = None,
+          regions: dict[str, str] | None = None) -> pd.DataFrame:
     grid = pd.MultiIndex.from_product([sorted(isos), range(first, last + 1)], names=["iso3", "year"])
     p = pd.DataFrame(index=grid).reset_index()
     by, yr = p["iso3"], p["year"]
@@ -109,6 +112,49 @@ def build(isos: list[str], events: pd.DataFrame | None, coups: pd.DataFrame | No
     p["vdem_polyarchy_d5"] = poly(1) - poly(6)
     p["vdem_libdem"] = v["lib"].reindex(lag1).values if "lib" in v else np.nan
     p["back_l"] = ((poly(1) - poly(3)) <= -0.05).astype(float)
+
+    # ---- protocol v1.1 features (all known on 1 January of y+1) ----
+    def _join(df, cols):
+        if df is None or df.empty:
+            for c in cols:
+                p[c] = np.nan
+            return
+        j = df.set_index(["iso3", "year"])
+        for c in cols:
+            p[c] = j[c].reindex(key).values if c in j else np.nan
+
+    _join(leaders, ["leader_tenure", "leader_military"])
+    gwf = ["gwf_military", "gwf_personal", "gwf_party", "gwf_monarchy", "gwf_democracy"]
+    _join(regimes, gwf)
+    if votes is not None and len(votes):
+        held = pd.Series(1.0, index=pd.MultiIndex.from_frame(votes[["iso3", "year"]].drop_duplicates()))
+        p["_vote"] = held.reindex(key).fillna(0).values
+        p["years_since_election"] = _years_since(p["_vote"], by, yr)
+        p.loc[yr > votes_last, "years_since_election"] = np.nan
+        p = p.drop(columns="_vote")
+    else:
+        p["years_since_election"] = np.nan
+    ff = _wide(freefair, {"v2xel_frefair": "ff"}).set_index(["iso3", "year"])
+
+    def ffv(k):
+        return ff["ff"].reindex(pd.MultiIndex.from_arrays([by, yr - k])).values if "ff" in ff else np.nan
+
+    p["vdem_freefair"] = ffv(1)
+    p["vdem_freefair_d3"] = ffv(1) - ffv(4)
+    if regions:
+        reg = by.map(regions)
+        p["_reg"] = reg
+        tot = p.groupby(["_reg", "year"])["coup_n"].transform("sum")
+        prev = p.assign(_t=tot).groupby("iso3")["_t"].shift(1).fillna(0)
+        own = p["coup_n"] + p.groupby("iso3")["coup_n"].shift(1).fillna(0)
+        p["region_coups_2y"] = tot + prev - own
+        bsum = p.groupby(["_reg", "year"])["back_l"].transform("sum")
+        bn = p.groupby(["_reg", "year"])["back_l"].transform("count")
+        p["region_back_share"] = (bsum - p["back_l"].fillna(0)) / (bn - p["back_l"].notna()).clip(lower=1)
+        p = p.drop(columns="_reg")
+    else:
+        p["region_coups_2y"] = np.nan
+        p["region_back_share"] = np.nan
 
     # Targets (outcome year y+1), NaN where the outcome year is not fully observed.
     nxt = pd.MultiIndex.from_arrays([by, yr + 1])

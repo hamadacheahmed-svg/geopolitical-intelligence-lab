@@ -197,3 +197,203 @@ def probe(timeout: int = 90) -> list[dict]:
         print(f"[probe] {sid:22s} {'OK ' if row.get('ok') else 'BAD'} {row.get('http', '')} "
               f"{row.get('last_modified') or ''} {row.get('error', row.get('first_line', ''))[:100]}")
     return out
+
+
+# ------------------------------------------------- Powell's leader, regime and election lists (v1.1)
+POWELL_LISTS = "https://jonathanmpowell.com/wp-content/uploads/2026/04/{}.xlsx"
+
+
+def cow_to_iso3(codes) -> list:
+    s = pd.Series(list(codes))
+    iso = gw_to_iso3(pd.to_numeric(s, errors="coerce")).values
+    return [COW_OVERRIDES.get(int(c), i) if pd.notna(c) else None for c, i in zip(pd.to_numeric(s, errors="coerce"), iso)]
+
+
+def fetch_powell_list(name: str) -> pd.DataFrame:
+    url = POWELL_LISTS.format(name)
+    d = download(url, f"powell-{name}.xlsx", max_age_hours=24 * 7)
+    return pd.read_excel(d.path)
+
+
+def leader_years(raw: pd.DataFrame, years: range) -> pd.DataFrame:
+    """Leader in office on 31 December of each year: tenure in years and military career (0/1)."""
+    df = raw.copy()
+    df.columns = [str(c).strip().lower() for c in df.columns]
+    df["iso3"] = cow_to_iso3(df["ccode"])
+    df = df.dropna(subset=["iso3", "syear"])
+    start = pd.to_datetime(dict(year=df["syear"].astype(int), month=df["smonth"].fillna(1).astype(int).clip(1, 12),
+                                day=df["sdate"].fillna(1).astype(int).clip(1, 28)), errors="coerce")
+    end_y = df["eyear"].fillna(9999).astype(int)
+    end_m = df["emonth"].fillna(12).astype(int).clip(1, 12)
+    rows = []
+    for y in years:
+        ref = pd.Timestamp(f"{y}-12-31")
+        on = (start <= ref) & ((end_y > y) | ((end_y == y) & (end_m >= 13)))  # still in office at year end
+        cur = df[on].assign(start=start[on]).sort_values("start").groupby("iso3").tail(1)
+        for r in cur.itertuples(index=False):
+            rows.append((r.iso3, y, (ref - r.start).days / 365.25, float(r.militarycareer) if pd.notna(r.militarycareer) else None))
+    return pd.DataFrame(rows, columns=["iso3", "year", "leader_tenure", "leader_military"])
+
+
+GWF_GROUPS = {"military": "gwf_military", "indirect military": "gwf_military", "military-personal": "gwf_military",
+              "personal": "gwf_personal", "party": "gwf_party", "party-personal": "gwf_party",
+              "party-military": "gwf_party", "party-military-personal": "gwf_party", "oligarchy": "gwf_party",
+              "monarchy": "gwf_monarchy", "presidential": "gwf_democracy", "parliamentary": "gwf_democracy",
+              "democracy": "gwf_democracy"}
+
+
+def regime_years(raw: pd.DataFrame, years: range) -> pd.DataFrame:
+    """Regime type in force on 31 December of each year (Geddes-Wright-Frantz types, Powell's list)."""
+    df = raw.copy()
+    df.columns = [str(c).strip().lower() for c in df.columns]
+    df["iso3"] = cow_to_iso3(df["cowcode"])
+    df["start"] = pd.to_datetime(df["gwf_startdate"], errors="coerce")
+    df["end"] = pd.to_datetime(df["gwf_enddate"], errors="coerce")
+    df["group"] = df["gwf_regimetype"].astype(str).str.strip().str.lower().map(GWF_GROUPS)
+    df = df.dropna(subset=["iso3", "start"])
+    rows = []
+    for y in years:
+        ref = pd.Timestamp(f"{y}-12-31")
+        cur = df[(df["start"] <= ref) & (df["end"].isna() | (df["end"] > ref))]
+        cur = cur.sort_values("start").groupby("iso3").tail(1)
+        rows += [(r.iso3, y, r.group) for r in cur.itertuples(index=False)]
+    out = pd.DataFrame(rows, columns=["iso3", "year", "group"])
+    for g in sorted(set(GWF_GROUPS.values())):
+        out[g] = (out["group"] == g).astype(float)
+    return out.drop(columns="group")
+
+
+def election_years(raw: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """National votes actually held (event starts with "Vote"): iso3, year. Returns (votes, last coded year)."""
+    df = raw.copy()
+    df.columns = [str(c).strip().lower() for c in df.columns]
+    df = df[df["event"].astype(str).str.lower().str.startswith("vote") & df["elec_year"].notna()]
+    df["iso3"] = cow_to_iso3(df["ccode"])
+    v = df.dropna(subset=["iso3"])[["iso3", "elec_year"]].rename(columns={"elec_year": "year"})
+    v["year"] = v["year"].astype(int)
+    return v.drop_duplicates().reset_index(drop=True), int(v["year"].max()) if len(v) else 0
+
+
+# ------------------------------------------------------------------ sanctions lists (official)
+UN_SANCTIONS_URL = "https://scsanctions.un.org/resources/xml/en/consolidated.xml"
+OFAC_SDN_URL = "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV"
+# UN Security Council regimes tied to one country (thematic lists such as Al-Qaida are not).
+UN_REGIME_ISO3 = {"DPRK": "PRK", "Iran": "IRN", "Iraq": "IRQ", "DRC": "COD", "Libya": "LBY", "Somalia": "SOM",
+                  "CAR": "CAF", "Sudan": "SDN", "Haiti": "HTI", "Yemen": "YEM", "SouthSudan": "SSD",
+                  "GB": "GNB", "Taliban": "AFG", "Mali": "MLI", "Lebanon": "LBN"}
+# OFAC programme tags tied to one country (thematic programmes such as SDGT or CYBER are not).
+OFAC_PROGRAM_ISO3 = {"CUBA": "CUB", "IRAN": "IRN", "SYRIA": "SYR", "DPRK": "PRK", "VENEZUELA": "VEN",
+                     "BELARUS": "BLR", "BURMA": "MMR", "SUDAN": "SDN", "SOUTH SUDAN": "SSD", "CAR": "CAF",
+                     "DRCONGO": "COD", "LIBYA": "LBY", "SOMALIA": "SOM", "YEMEN": "YEM", "MALI": "MLI",
+                     "IRAQ": "IRQ", "LEBANON": "LBN", "NICARAGUA": "NIC", "ZIMBABWE": "ZWE", "ETHIOPIA": "ETH",
+                     "HONG KONG": "HKG", "AFGHANISTAN": "AFG", "HAITI": "HTI"}
+
+
+def parse_un_sanctions(xml: bytes) -> tuple[dict[str, dict], str | None]:
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(xml)
+    out: dict[str, dict] = {}
+    for el in list(root.iter("INDIVIDUAL")) + list(root.iter("ENTITY")):
+        t = (el.findtext("UN_LIST_TYPE") or "").strip()
+        iso = UN_REGIME_ISO3.get(t)
+        if iso:
+            d = out.setdefault(iso, {"regime": t, "designations": 0})
+            d["designations"] += 1
+    return out, root.attrib.get("dateGenerated")
+
+
+def _ofac_tag(p: str) -> str | None:
+    p = p.strip().upper()
+    if p in OFAC_PROGRAM_ISO3:
+        return p
+    for k in OFAC_PROGRAM_ISO3:  # e.g. RUSSIA-EO14024, UKRAINE-EO13660, IRAN-EO13902, SYRIA-EO13894
+        if p.startswith(k + "-") or p.startswith(k + "_"):
+            return k
+    if p.startswith("RUSSIA"):
+        return "RUSSIA"
+    return None  # thematic programmes, and UKRAINE-EO1366x tags (which name a conflict, not a target state)
+
+
+def parse_ofac_sdn(text: str) -> dict[str, dict]:
+    df = pd.read_csv(io.StringIO(text), header=None, dtype=str, on_bad_lines="skip")
+    out: dict[str, dict] = {}
+    for v in df[3].fillna(""):
+        tags = {t for t in (_ofac_tag(p) for p in re.split(r"[\]\[]", v)) if t}
+        for t in tags:
+            iso = "RUS" if t == "RUSSIA" else OFAC_PROGRAM_ISO3[t]
+            d = out.setdefault(iso, {"programs": set(), "designations": 0})
+            d["programs"].add(t.title() if t != "DPRK" else "DPRK")
+            d["designations"] += 1
+    return {k: {"programs": sorted(v["programs"]), "designations": v["designations"]} for k, v in out.items()}
+
+
+def fetch_sanctions() -> tuple[dict, dict]:
+    s = session()
+    r = s.get(UN_SANCTIONS_URL, timeout=config.HTTP_TIMEOUT)
+    r.raise_for_status()
+    un, generated = parse_un_sanctions(r.content)
+    r2 = s.get(OFAC_SDN_URL, timeout=config.HTTP_TIMEOUT)
+    r2.raise_for_status()
+    ofac = parse_ofac_sdn(r2.content.decode("latin-1"))
+    return {"un": un, "ofac": ofac}, {"un_generated": generated, "ofac_last_modified": r2.headers.get("Last-Modified")}
+
+
+# --------------------------------------------- election calendar (Wikipedia, CC BY-SA 4.0, cited sources)
+WIKI_API = "https://en.wikipedia.org/w/api.php"
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
+
+
+def parse_wiki_calendar(wikitext: str, year: int) -> list[dict]:
+    """Entries of a Wikipedia "national electoral calendar" page: date (day may be unknown), country,
+    office, and the first cited source URL. Dependent territories map to their own ISO3 when they have one."""
+    out, month, day = [], None, None
+    for line in wikitext.splitlines():
+        h = re.match(r"^==\s*([A-Z][a-z]+)\s*==", line)
+        if h:
+            month = h.group(1) if h.group(1) in MONTHS else None
+            day = None
+            continue
+        if month is None or not line.startswith("*"):
+            continue
+        depth = len(line) - len(line.lstrip("*"))
+        body = line.lstrip("* ").strip()
+        m = re.match(r"^(\d{1,2})(?:[–-]\d{1,2})? %s:?\s*(.*)$" % month, body)
+        if m:
+            day, body = int(m.group(1)), m.group(2)
+        elif depth == 1:
+            day = None
+        links = re.findall(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", body)
+        if len(links) < 2:
+            continue
+        country = (links[0][1] or links[0][0]).strip()
+        office = re.sub(r"<ref.*", "", (links[1][1] or links[1][0])).strip()
+        ref = re.search(r"url\s*=\s*([^\s|}]+)", body)
+        out.append({"year": year, "month": MONTHS.index(month) + 1, "day": day, "country": country,
+                    "office": office, "source_url": ref.group(1) if ref else None})
+    if out:
+        names = _coco().convert([e["country"] for e in out], to="ISO3", not_found=None)
+        names = [names] if isinstance(names, str) else names
+        for e, n in zip(out, names):
+            e["iso3"] = n if isinstance(n, str) and len(n) == 3 else None
+    return out
+
+
+def fetch_election_calendar(years: list[int]) -> list[dict]:
+    out = []
+    for y in years:
+        r = session().get(WIKI_API, params={"action": "parse", "page": f"{y} national electoral calendar",
+                                            "prop": "wikitext", "format": "json", "formatversion": 2},
+                          timeout=config.HTTP_TIMEOUT)
+        r.raise_for_status()
+        out += parse_wiki_calendar(r.json()["parse"]["wikitext"], y)
+    return out
+
+
+def fetch_freefair(universe: set[str]) -> pd.DataFrame:
+    """V-Dem clean elections index (v2xel_frefair) via Our World in Data (CC BY)."""
+    from ..sources.vdem import clean_owid
+    url = f"{config.OWID_GRAPHER.format(slug='free-and-fair-elections-index')}.csv?v=1&csvType=full&useColumnShortNames=true"
+    d = download(url, "owid-free-and-fair-elections-index.csv", max_age_hours=24 * 7)
+    df, _ = clean_owid(pd.read_csv(d.path), "v2xel_frefair", universe)
+    return df

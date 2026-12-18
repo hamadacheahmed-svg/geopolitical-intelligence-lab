@@ -12,7 +12,7 @@ from sklearn.preprocessing import StandardScaler
 
 from .frameworks import TargetSpec
 
-MODELS = ("climatology", "history", "logit", "xgb")
+MODELS = ("climatology", "rule", "history", "logit", "xgb", "xgb_cal")
 BOOTSTRAP = 1000
 
 
@@ -26,17 +26,46 @@ def fit_predict(name: str, train: pd.DataFrame, test: pd.DataFrame, spec: Target
     y = train[ycol].astype(int).values
     if name == "climatology" or y.min() == y.max():
         return np.full(len(test), y.mean())
+    if name == "rule":
+        if spec.rule is None:
+            return np.full(len(test), y.mean())
+        col, op, val = spec.rule
+
+        def flag(df):
+            x = df[col].astype(float)
+            return (x > val) if op == ">" else (x <= val)
+
+        f_tr, f_te = flag(train).values, flag(test).values
+        r1 = y[f_tr].mean() if f_tr.any() else y.mean()
+        r0 = y[~f_tr].mean() if (~f_tr).any() else y.mean()
+        return np.where(f_te, r1, r0)
     if name == "history":
         m = _logit().fit(train[list(spec.history_features)], y)
         return m.predict_proba(test[list(spec.history_features)])[:, 1]
     X, Xt = train[list(spec.features)], test[list(spec.features)]
     if name == "logit":
         return _logit().fit(X, y).predict_proba(Xt)[:, 1]
-    if name == "xgb":
+    if name in ("xgb", "xgb_cal"):
         from xgboost import XGBClassifier
-        m = XGBClassifier(max_depth=3, n_estimators=300, learning_rate=0.05, subsample=0.8,
-                          colsample_bytree=0.8, eval_metric="logloss", random_state=seed, n_jobs=2)
-        return m.fit(X.astype(float), y).predict_proba(Xt.astype(float))[:, 1]
+
+        def xgb():
+            return XGBClassifier(max_depth=3, n_estimators=300, learning_rate=0.05, subsample=0.8,
+                                 colsample_bytree=0.8, eval_metric="logloss", random_state=seed, n_jobs=2)
+
+        p = xgb().fit(X.astype(float), y).predict_proba(Xt.astype(float))[:, 1]
+        if name == "xgb":
+            return p
+        # Platt scaling (protocol v1.1): trees fitted on the earliest 80% of training periods, a logistic
+        # recalibration fitted on the latest 20%, then applied to the full-data trees' forecasts.
+        order = np.argsort(train["period"].astype(str).values, kind="stable")
+        cut = int(len(order) * 0.8)
+        a, b = order[:cut], order[cut:]
+        if y[a].min() == y[a].max() or y[b].min() == y[b].max():
+            return p
+        pa = xgb().fit(X.iloc[a].astype(float), y[a]).predict_proba(X.iloc[b].astype(float))[:, 1]
+        lg = lambda q: np.log(np.clip(q, 1e-6, 1 - 1e-6) / (1 - np.clip(q, 1e-6, 1 - 1e-6)))  # noqa: E731
+        cal = LogisticRegression(max_iter=1000).fit(lg(pa).reshape(-1, 1), y[b])
+        return cal.predict_proba(lg(p).reshape(-1, 1))[:, 1]
     raise ValueError(name)
 
 
@@ -48,6 +77,12 @@ def basic(y: np.ndarray, p: np.ndarray, threshold: float) -> dict:
     a = p >= threshold
     out.update(threshold=threshold, alerts=int(a.sum()), hits=int((a & (y == 1)).sum()),
                false_alarms=int((a & (y == 0)).sum()), missed=int((~a & (y == 1)).sum()))
+    out["precision"] = out["hits"] / out["alerts"] if out["alerts"] else None
+    out["recall"] = out["hits"] / out["events"] if out["events"] else None
+    if len(y):  # alert on the riskiest 10% of cases
+        t10 = p >= np.quantile(p, 0.9)
+        out["top10"] = {"alerts": int(t10.sum()), "hits": int((t10 & (y == 1)).sum()),
+                        "false_alarms": int((t10 & (y == 0)).sum()), "missed": int((~t10 & (y == 1)).sum())}
     return out
 
 
@@ -106,7 +141,8 @@ def validate(panel: pd.DataFrame, spec: TargetSpec, folds, ycol: str = "y") -> t
         rep["pooled"][m]["skill_vs_climatology"] = {"point": pt, "low": lo, "high": hi}
         o = oos["onset"].values
         rep["onset"][m] = basic(y[o], p[o], spec.threshold)
-    best = min(("logit", "xgb"), key=lambda m: rep["pooled"][m]["brier"])
+    cands = ("logit", "xgb") if spec.protocol == "1.0" else ("logit", "xgb", "xgb_cal")
+    best = min(cands, key=lambda m: rep["pooled"][m]["brier"])
     b = rep["pooled"][best]
     rel_cal = abs(b["mean_forecast"] - b["base_rate"]) / b["base_rate"] if b["base_rate"] else None
     checks = {
@@ -114,9 +150,52 @@ def validate(panel: pd.DataFrame, spec: TargetSpec, folds, ycol: str = "y") -> t
         "beats_history": b["brier"] < rep["pooled"]["history"]["brier"],
         "calibrated_in_large": rel_cal is not None and rel_cal <= 0.25,
     }
+    if spec.protocol != "1.0":  # v1.1: skill must hold in both halves of the test period
+        yrs = sorted(oos["test_year"].unique())
+        mid = yrs[len(yrs) // 2]
+        halves = {}
+        for name, m in (("early", oos["test_year"] < mid), ("late", oos["test_year"] >= mid)):
+            yy, pp, cc = y[m.values], oos.loc[m, f"p_{best}"].values, oos.loc[m, "p_climatology"].values
+            den = np.sum((cc - yy) ** 2)
+            halves[name] = float(1 - np.sum((pp - yy) ** 2) / den) if den else None
+        rep["split_half_skill"] = halves
+        checks["stable_in_both_halves"] = all(v is not None and v > 0 for v in halves.values())
+        checks["beats_rule"] = b["brier"] < rep["pooled"]["rule"]["brier"]
+    # Early-warning grade (v1.1, reported for every target): does the model help where the outcome is
+    # new (onset subset), beyond persistence and the simple rule?
+    on = rep["onset"]
+    ew = {"beats_persistence_on_onsets": on[best]["brier"] is not None and on[best]["brier"] < on["history"]["brier"],
+          "beats_rule_on_onsets": on[best]["brier"] is not None and on[best]["brier"] < on["rule"]["brier"],
+          "onset_auc_at_least_0.70": (on[best]["auc"] or 0) >= 0.70}
     rep.update(best_model=best, calibration=calibration(y, oos[f"p_{best}"].values),
-               relative_calibration_error=rel_cal, checks=checks, passed=all(checks.values()))
+               relative_calibration_error=rel_cal, checks=checks, passed=all(checks.values()),
+               early_warning=ew, early_warning_value=all(ew.values()))
     return rep, oos
+
+
+def lead_times(oos: pd.DataFrame, onsets: pd.DataFrame, model: str, threshold: float, window: int = 6) -> dict:
+    """Monthly targets. onsets: iso3, period (YYYY-MM) of the first event after 12 event-free months.
+    A warning is a forecast at or above the threshold issued 1..window months before the onset month.
+    Lead time = onset month minus the month of the earliest such warning."""
+    p = oos.set_index(["iso3", "period"])[f"p_{model}"]
+    rows = []
+    for r in onsets.itertuples(index=False):
+        m0 = pd.Period(r.period, "M")
+        lead = None
+        for k in range(window, 0, -1):
+            v = p.get((r.iso3, str(m0 - k)))
+            if v is not None and v >= threshold:
+                lead = k
+                break
+        covered = any((r.iso3, str(m0 - k)) in p.index for k in range(1, window + 1))
+        if covered:
+            rows.append(lead)
+    n = len(rows)
+    warned = [x for x in rows if x is not None]
+    return {"onsets": n, "warned_1_3_months": sum(1 for x in warned if x <= 3),
+            "warned_4_6_months": sum(1 for x in warned if x > 3), "not_warned": n - len(warned),
+            "median_lead_months": float(np.median(warned)) if warned else None, "window_months": window,
+            "threshold": threshold}
 
 
 def annual_folds(panel: pd.DataFrame, first: int, ycol: str = "y"):

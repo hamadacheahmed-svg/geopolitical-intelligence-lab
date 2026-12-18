@@ -19,7 +19,7 @@ class Indicator:
     id: str
     label: str
     source: str
-    evidence: str  # verified-event | external-data | gil-judgement | model-forecast
+    evidence: str  # verified-event | reported | external-data | gil-judgement | model-forecast
     cadence: str
     direction: str = "higher = more risk"
 
@@ -33,6 +33,11 @@ class TargetSpec:
     history_features: tuple[str, ...]  # the persistence baseline uses only these
     onset_feature: str  # 0 = no outcome event in the previous period (onset subset)
     threshold: float  # probability at which the category flags a country for analyst review
+    # Simple-rule baseline (protocol v1.1): (feature, ">"|"<=", value). The rule's two groups get their
+    # training-sample outcome rates as probabilities.
+    rule: tuple[str, str, float] | None = None
+    outcome: str = ""  # outcome column when shared with another target (e.g. PI-COUP2 uses PI-COUP)
+    protocol: str = "1.0"
 
 
 @dataclass(frozen=True)
@@ -68,7 +73,19 @@ CATEGORIES: tuple[Category, ...] = (
                        ("coup_any_1y", "coup_n_5y", "coup_n_10y", "coup_years_since", "coup_success_10y",
                         "sb_any_y", "sb_log_events_y", "vdem_polyarchy", "vdem_polyarchy_sq", "vdem_polyarchy_d3",
                         "wb_log_pop", "wb_log_gdppc", "wb_gdp_growth"),
-                       ("coup_any_1y", "coup_n_5y", "coup_n_10y", "coup_years_since"), "coup_any_1y", 0.10),
+                       ("coup_any_1y", "coup_n_5y", "coup_n_10y", "coup_years_since"), "coup_any_1y", 0.10,
+                       rule=("coup_n_5y", ">", 0)),
+            TargetSpec("PI-COUP2", "country-year",
+                       "Same outcome as PI-COUP, with protocol v1.1 early-warning features: leader tenure and "
+                       "military background, regime type, coups in the region, time since the last election, "
+                       "free and fair elections.",
+                       ("coup_any_1y", "coup_n_5y", "coup_n_10y", "coup_years_since", "coup_success_10y",
+                        "sb_any_y", "sb_log_events_y", "vdem_polyarchy", "vdem_polyarchy_sq", "vdem_polyarchy_d3",
+                        "wb_log_pop", "wb_log_gdppc", "wb_gdp_growth", "leader_tenure", "leader_military",
+                        "gwf_military", "gwf_personal", "gwf_party", "gwf_monarchy", "gwf_democracy",
+                        "region_coups_2y", "years_since_election", "vdem_freefair"),
+                       ("coup_any_1y", "coup_n_5y", "coup_n_10y", "coup_years_since"), "coup_any_1y", 0.10,
+                       rule=("coup_n_5y", ">", 0), outcome="PI-COUP", protocol="1.1"),
         ),
         "Coup attempts are rare and cluster in countries with recent coups, hybrid regimes, low income and "
         "armed conflict. GIL monitors the verified coup record and the structural conditions, and runs a "
@@ -91,7 +108,8 @@ CATEGORIES: tuple[Category, ...] = (
                        "Primary or secondary party to an interstate armed conflict (UCDP/PRIO ACD type 2) in year y+1.",
                        ("inter_any_y", "inter_n_10y", "inter_years_since", "intra_any_y", "sb_log_events_y",
                         "wb_milex", "wb_log_pop", "wb_log_gdppc", "vdem_polyarchy"),
-                       ("inter_any_y", "inter_n_10y", "inter_years_since"), "inter_any_y", 0.10),
+                       ("inter_any_y", "inter_n_10y", "inter_years_since"), "inter_any_y", 0.10,
+                       rule=("inter_any_y", ">", 0)),
         ),
         "Interstate war is very rare and highly persistent, so the record of current and recent interstate "
         "conflict carries most of the signal. GIL pairs it with military burden and conflict activity, and "
@@ -114,12 +132,14 @@ CATEGORIES: tuple[Category, ...] = (
                        "At least one UCDP GED non-state conflict event (type 2) in months t+1..t+3.",
                        ("ns_events_1", "ns_events_3", "ns_events_12", "ns_months_since", "os_events_12", "os_fat_12",
                         "sb_events_12", "sb_any_12", *STRUCT),
-                       ("ns_events_1", "ns_events_3", "ns_events_12", "ns_months_since"), "ns_any_12", 0.30),
+                       ("ns_events_1", "ns_events_3", "ns_events_12", "ns_months_since"), "ns_any_12", 0.30,
+                       rule=("ns_any_12", ">", 0)),
             TargetSpec("PV-OS", "country-month",
                        "At least one UCDP GED one-sided violence event (type 3) in months t+1..t+3.",
                        ("os_events_1", "os_events_3", "os_events_12", "os_months_since", "os_fat_12", "ns_events_12",
                         "sb_events_12", "sb_any_12", *STRUCT),
-                       ("os_events_1", "os_events_3", "os_events_12", "os_months_since"), "os_any_12", 0.30),
+                       ("os_events_1", "os_events_3", "os_events_12", "os_months_since"), "os_any_12", 0.30,
+                       rule=("os_any_12", ">", 0)),
         ),
         "UCDP's verified event data cover violence between non-state groups and deliberate attacks on "
         "civilians, the core of terrorism and insurgent violence. Two monthly models are validated separately.",
@@ -137,8 +157,10 @@ CATEGORIES: tuple[Category, ...] = (
                       "lower = more risk"),
             Indicator("current_account", "Current account balance, % of GDP", "worldbank-wdi", "external-data", "annual",
                       "lower = more risk"),
-            Indicator("sanctions", "Listed under UN, EU, US or UK sanctions programmes", "sanctions-lists",
-                      "verified-event", "daily"),
+            Indicator("sanctions_un", "Subject to a UN Security Council sanctions regime (designations listed)",
+                      "un-sanctions", "verified-event", "daily"),
+            Indicator("sanctions_ofac", "US Treasury (OFAC) country sanctions programmes and listed designations",
+                      "ofac-sdn", "verified-event", "daily"),
         ),
         (
             TargetSpec("EC-DIST", "country-year",
@@ -146,7 +168,8 @@ CATEGORIES: tuple[Category, ...] = (
                        ("dist_l1", "dist_n_5", "wb_gdp_growth", "wb_gdp_growth_d", "wb_log_infl", "wb_reserves_months",
                         "wb_current_account", "sb_any_y", "sb_log_events_y", "coup_any_1y", "vdem_polyarchy",
                         "wb_log_pop", "wb_log_gdppc"),
-                       ("dist_l1", "dist_n_5"), "dist_l1", 0.30),
+                       ("dist_l1", "dist_n_5"), "dist_l1", 0.30,
+                       rule=("dist_l1", ">", 0)),
         ),
         "Macroeconomic distress is measured from World Bank data. Because those data arrive with a lag, the "
         "model looks two years ahead from the latest published year. Sanctions are monitored from the official "
@@ -162,8 +185,9 @@ CATEGORIES: tuple[Category, ...] = (
                       "lower = more risk"),
             Indicator("polyarchy_change_3y", "Change in the electoral democracy index over three years", "vdem",
                       "external-data", "annual", "falling = more risk"),
-            Indicator("elections", "Scheduled national elections (sourced calendar)", "gil-calendar", "gil-judgement",
-                      "updated by analysts"),
+            Indicator("elections", "Scheduled national elections, each with its cited source (Wikipedia national "
+                      "electoral calendar, CC BY-SA 4.0); not yet verified by GIL", "wikipedia-calendar",
+                      "reported", "weekly"),
         ),
         (
             TargetSpec("EL-BACK", "country-year",
@@ -171,7 +195,18 @@ CATEGORIES: tuple[Category, ...] = (
                        ("vdem_polyarchy", "vdem_polyarchy_sq", "vdem_polyarchy_d1", "vdem_polyarchy_d3",
                         "vdem_polyarchy_d5", "vdem_libdem", "back_l", "coup_n_5y", "sb_any_y", "wb_log_gdppc",
                         "wb_gdp_growth", "wb_log_pop"),
-                       ("vdem_polyarchy_d1", "vdem_polyarchy_d3", "back_l"), "back_l", 0.30),
+                       ("vdem_polyarchy_d1", "vdem_polyarchy_d3", "back_l"), "back_l", 0.30,
+                       rule=("vdem_polyarchy_d1", "<=", -0.02)),
+            TargetSpec("EL-BACK2", "country-year",
+                       "Same outcome as EL-BACK, with protocol v1.1 features (free and fair elections and their "
+                       "change, leader tenure, regime type, recent elections, regional backsliding) and a "
+                       "calibrated model option.",
+                       ("vdem_polyarchy", "vdem_polyarchy_sq", "vdem_polyarchy_d1", "vdem_polyarchy_d3",
+                        "vdem_polyarchy_d5", "vdem_libdem", "back_l", "coup_n_5y", "sb_any_y", "wb_log_gdppc",
+                        "wb_gdp_growth", "wb_log_pop", "vdem_freefair", "vdem_freefair_d3", "leader_tenure",
+                        "gwf_personal", "gwf_democracy", "years_since_election", "region_back_share"),
+                       ("vdem_polyarchy_d1", "vdem_polyarchy_d3", "back_l"), "back_l", 0.30,
+                       rule=("vdem_polyarchy_d1", "<=", -0.02), outcome="EL-BACK", protocol="1.1"),
         ),
         "Democratic backsliding is measured with V-Dem's expert-coded index. Elections are tracked in a "
         "sourced calendar written by analysts; GIL does not forecast election results.",
