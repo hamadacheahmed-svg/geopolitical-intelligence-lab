@@ -4,6 +4,23 @@ Status: proposal, 18 December 2026. Every phase is lab work on branches until Me
 merge. Production (model ew-cm-sb-1.0.0, its forecasts, Supabase, the live site) changes only
 with Med's explicit approval.
 
+## Status after HX002 (18 December 2026)
+
+HX001 and HX002 are done and reproduced. Med's licence decision is implemented (core =
+commercially usable licences only). Neither experiment has produced a publishable model. The
+order of work below replaces the earlier H1 list; it puts first the experiment most likely to
+improve GIL's live product.
+
+| Order | Experiment | Area | Inputs (all core unless stated) | Needs Med? | Success test (frozen before the run) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **HX003**: confirmatory test of combined indicators for new intrastate conflict, 1990+ origins, WDI economic data to 2025 | Political violence | UCDP/PRIO, V-Dem (OWID), Maddison, WDI | No | Onset skill vs ten-year model with 95% CI > 0 at 5 years; ≥25% fewer false alarms at equal recall; calibration rule; gain in 1990–2004 and 2005–2020 |
+| 2 | HX004: coups and irregular leader exits; sanctions episodes | Political instability | Cline coups (CC BY, manual download), official sanctions lists | One download | Skill vs recent-history baseline with CI > 0 on onsets; recall ≥30% at precision ≥20% |
+| 3 | HX005: confirm or drop EC-SHOCK on 1990+ origins with WDI and inflation data | Economic crises | Maddison, WDI, World Bank inflation database (licence to verify) | No | Same rule as HX002, origins 1990+ only |
+| 4 | HX006: democratic-decline episodes (V-Dem ERT via OWID if published there) instead of a fixed 0.10 fall | Elections and democracy | V-Dem | No | As HX002 plus calibration rule |
+| – | Interstate tensions: paused until rivalry/crisis/alliance data with usable licences exist (ICB, ATOP, Thompson replies) | Interstate | – | Licence enquiries | – |
+
+Details and the expected value of HX003: [HX002_RESULTS.md](HX002_RESULTS.md) §7.
+
 ## Phase H0: foundations (this branch, done)
 
 * Inventory of 37 sources with coverage, licence evidence, biases and tiers; licence checker;

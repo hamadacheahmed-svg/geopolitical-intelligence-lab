@@ -15,6 +15,7 @@ live site are unchanged.
 | 4 | Predictive modelling and validation strategy | [MODELLING_AND_VALIDATION.md](MODELLING_AND_VALIDATION.md) |
 | 5 | Phased roadmap and first tasks | [ROADMAP.md](ROADMAP.md) |
 | 6 | First implemented tasks and the first historical experiment | code below; [HX001_PROTOCOL.md](HX001_PROTOCOL.md), [HX001_RESULTS.md](HX001_RESULTS.md) |
+| 7 | Second stage (Med's decisions of 18 December 2026): commercial-grade core, HX002 across the five coverage areas, pre-1946 limits, next experiment | [ARCHITECTURE.md](ARCHITECTURE.md) §6, [HX002_PROTOCOL.md](HX002_PROTOCOL.md), [HX002_RESULTS.md](HX002_RESULTS.md), [ROADMAP.md](ROADMAP.md) |
 | – | Bibliography (DOIs checked against Crossref) | [BIBLIOGRAPHY.md](BIBLIOGRAPHY.md) |
 
 ## 1. Audit (18 December 2026)
@@ -39,9 +40,11 @@ live site are unchanged.
 | `history/probe.py` | Reaches every source from GitHub; downloads only where no new terms are accepted | restricted sources never downloaded |
 | `history/walkforward.py` | Walk-forward harness: availability lags, leakage-safe folds, baselines, Brier skill with cluster bootstrap, precision/recall, false alarms, missed events, calibration, lead time, region and decade breakdowns, publication gate | leakage rules, metrics, gate |
 | `history/data.py`, `history/hx001.py` | Gleditsch-Ward state-year backbone, ACD parser, memory features; experiment HX001 | end-to-end on synthetic data |
-| `.github/workflows/lab-history.yml` | Runs tests, probe and HX001 on push to this branch; read-only, no secrets | – |
+| `history/licence.py` `environment()` | Med's rule: core = verified licence allowing commercial use; research environment = non-commercial or research-only licences; everything else on hold | follows the decision; core sources commercial-grade |
+| `history/hx002.py` | Experiment HX002: core-licence panel (UCDP/PRIO, V-Dem via OWID, Maddison), one target per coverage area, pre-1946 coverage and long-training test; refuses to run if an input is mostly missing | end-to-end on synthetic data |
+| `.github/workflows/lab-history.yml` | Runs tests, HX001, HX002 and the probe on push to this branch; read-only, no secrets | – |
 
-Commands: `python -m ewlab.history inventory | licences --use commercial | cite-check | probe OUT | hx001 OUT`.
+Commands: `python -m ewlab.history inventory | licences --use commercial | cite-check | probe OUT | hx001 OUT | hx002 OUT`.
 
 ## 3. First result in one paragraph
 
@@ -51,3 +54,16 @@ interval −0.026 to +0.016: inconclusive). The ten-year-memory model itself bea
 persistence by about 7% in Brier score, including on new conflicts, and passes the lab gate.
 Deep history is therefore unlikely to help by remembering more of the same outcome; the next
 experiments add different kinds of historical information. Details: [HX001_RESULTS.md](HX001_RESULTS.md).
+
+## 4. Second result in one paragraph
+
+HX002 (protocol frozen, two identical runs) added democracy, regime and economic history to the
+ten-year conflict model for one target in each of GIL's five coverage areas, using only
+commercially usable sources. One target (economic shocks) improved significantly and passed the
+lab gate, but the gain comes from 1960–1989 and the model is over-confident above 50%; the
+other four were inconclusive. Under the protocol (two SUPPORTED targets needed) the programme
+has **not** yet shown genuine historical value, and no probability is published. The combined
+indicators rank new conflicts better (AUC 0.61 → 0.72) and cut low-threshold false alarms by
+38%, which makes political violence the area for the next, confirmatory experiment (HX003).
+Data before 1946 covers only ~69 states, lacks GDP for a third of them and has no open conflict
+series; adding 1926–1945 to training gave no gain. Details: [HX002_RESULTS.md](HX002_RESULTS.md).
