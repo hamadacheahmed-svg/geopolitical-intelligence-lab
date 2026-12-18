@@ -298,6 +298,12 @@ OFAC_PROGRAM_ISO3 = {"CUBA": "CUB", "IRAN": "IRN", "SYRIA": "SYR", "DPRK": "PRK"
                      "HONG KONG": "HKG", "AFGHANISTAN": "AFG", "HAITI": "HTI"}
 
 
+OFAC_LABELS = {"DPRK": "North Korea", "CAR": "Central African Republic", "DRCONGO": "Democratic Republic of the Congo",
+               "BURMA": "Burma", "HONG KONG": "Hong Kong"}
+UN_LABELS = {"DPRK": "North Korea", "Taliban": "Taliban (Afghanistan)", "DRC": "Democratic Republic of the Congo",
+             "CAR": "Central African Republic", "GB": "Guinea-Bissau", "SouthSudan": "South Sudan"}
+
+
 def parse_un_sanctions(xml: bytes) -> tuple[dict[str, dict], str | None]:
     import xml.etree.ElementTree as ET
     root = ET.fromstring(xml)
@@ -306,7 +312,7 @@ def parse_un_sanctions(xml: bytes) -> tuple[dict[str, dict], str | None]:
         t = (el.findtext("UN_LIST_TYPE") or "").strip()
         iso = UN_REGIME_ISO3.get(t)
         if iso:
-            d = out.setdefault(iso, {"regime": t, "designations": 0})
+            d = out.setdefault(iso, {"regime": UN_LABELS.get(t, t), "designations": 0})
             d["designations"] += 1
     return out, root.attrib.get("dateGenerated")
 
@@ -331,7 +337,7 @@ def parse_ofac_sdn(text: str) -> dict[str, dict]:
         for t in tags:
             iso = "RUS" if t == "RUSSIA" else OFAC_PROGRAM_ISO3[t]
             d = out.setdefault(iso, {"programs": set(), "designations": 0})
-            d["programs"].add(t.title() if t != "DPRK" else "DPRK")
+            d["programs"].add(OFAC_LABELS.get(t, t.title()))
             d["designations"] += 1
     return {k: {"programs": sorted(v["programs"]), "designations": v["designations"]} for k, v in out.items()}
 
@@ -358,8 +364,8 @@ def parse_wiki_calendar(wikitext: str, year: int) -> list[dict]:
     office, and the first cited source URL. Dependent territories map to their own ISO3 when they have one."""
     out, month, day = [], None, None
     for line in wikitext.splitlines():
-        h = re.match(r"^==\s*([A-Z][a-z]+)\s*==", line)
-        if h:
+        h = re.match(r"^==(?!=)\s*(.*?)\s*==\s*$", line)
+        if h:  # a level-2 heading that is not a month (e.g. "Indirect elections", "Unknown date") ends dated entries
             month = h.group(1) if h.group(1) in MONTHS else None
             day = None
             continue

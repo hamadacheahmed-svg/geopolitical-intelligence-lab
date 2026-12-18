@@ -215,3 +215,10 @@ def test_annual_panel_builds_without_world_bank():
     p = annual.build(isos, None, None, None, None, None, last=2025, coups_complete=2025, acd_complete=0,
                      wb_complete=0, vdem_complete=0)
     assert p["wb_log_pop"].isna().all()  # builds; no crash on a missing source
+
+
+def test_calendar_stops_at_non_month_heading():
+    w = ("== December ==\n* 13 December: [[France]], [[Senate of France|Senate]]\n"
+         "== Indirect elections ==\n* [[Iran]], [[Supreme Leader of Iran|Supreme Leader]]\n")
+    e = data.parse_wiki_calendar(w, 2026)
+    assert [x["country"] for x in e] == ["France"]
