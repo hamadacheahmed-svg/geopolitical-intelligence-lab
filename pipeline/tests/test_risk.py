@@ -207,3 +207,11 @@ def test_every_v11_target_keeps_v10_outcome():
     assert t["EL-BACK2"].outcome == "EL-BACK" and t["EL-BACK2"].protocol == "1.1"
     for s in t.values():  # hindsight-coded ERT episodes are never features
         assert not any("ert" in f for f in s.features)
+
+
+def test_annual_panel_builds_without_world_bank():
+    from ewlab.risk import annual
+    isos = ["AAA", "BBB"]
+    p = annual.build(isos, None, None, None, None, None, last=2025, coups_complete=2025, acd_complete=0,
+                     wb_complete=0, vdem_complete=0)
+    assert p["wb_log_pop"].isna().all()  # builds; no crash on a missing source

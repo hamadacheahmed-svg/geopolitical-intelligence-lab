@@ -111,6 +111,7 @@ def lab(out: Path) -> int:
         else:
             continue
         src_missing = ((spec.id.startswith("PI-COUP") and coups is None) or (spec.id == "IS-WAR" and acd is None)
+                       or (spec.id == "EC-DIST" and wb is None)
                        or (spec.id == "PI-COUP2" and (leaders is None or regimes is None or votes is None))
                        or (spec.id == "EL-BACK2" and (freefair is None or leaders is None or regimes is None
                                                       or votes is None)))

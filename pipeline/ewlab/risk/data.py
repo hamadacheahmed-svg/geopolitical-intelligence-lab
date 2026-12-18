@@ -29,8 +29,17 @@ WB_EXTRA = {
 
 def fetch_worldbank(universe: set[str], start: int = 1985) -> pd.DataFrame:
     frames = []
+    import time
     for code in WB_EXTRA:
-        rows, _ = worldbank._pages(f"country/all/indicator/{code}", {"date": f"{start}:{pd.Timestamp.now().year}"})
+        for attempt in range(4):  # the API returns occasional 502s; retry with backoff
+            try:
+                rows, _ = worldbank._pages(f"country/all/indicator/{code}",
+                                           {"date": f"{start}:{pd.Timestamp.now().year}"})
+                break
+            except Exception:
+                if attempt == 3:
+                    raise
+                time.sleep(20 * (attempt + 1))
         df, _ = worldbank.clean_indicator(rows, code, universe)
         frames.append(df)
     return pd.concat(frames, ignore_index=True)

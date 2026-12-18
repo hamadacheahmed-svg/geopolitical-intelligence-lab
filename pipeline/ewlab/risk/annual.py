@@ -13,7 +13,7 @@ CAP = 75  # "years since" when there was no event since 1950
 
 def _wide(long: pd.DataFrame | None, codes: dict[str, str]) -> pd.DataFrame:
     if long is None or long.empty:
-        return pd.DataFrame(columns=["iso3", "year", *codes.values()])
+        return pd.DataFrame(columns=["iso3", "year", *codes.values()]).astype({c: float for c in codes.values()})
     d = long[long["indicator"].isin(codes)].pivot_table(index=["iso3", "year"], columns="indicator",
                                                          values="value", aggfunc="last")
     return d.rename(columns=codes).reset_index()
