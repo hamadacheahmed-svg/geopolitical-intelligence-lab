@@ -228,6 +228,13 @@ def main(out_dir: str) -> int:
     return 0
 
 
+def _brier_table(groups: dict) -> dict:
+    """Brier and event count per group for the baselines and the test model (reporting only)."""
+    names = ("climatology", "recent", "ten_year", "combined_logit")
+    return {g: {"n": next(iter(m.values()))["n"], "events": next(iter(m.values()))["events"],
+                **{k: m[k]["brier"] for k in names if k in m}} for g, m in groups.items() if m}
+
+
 def summary(res: dict) -> dict:
     keep = ("n", "events", "brier", "auc", "mean_forecast", "base_rate", "skill_vs_climatology", "skill_vs_best_baseline")
     ts = []
@@ -241,6 +248,8 @@ def summary(res: dict) -> dict:
                    "thresholds_onsets": {k: v["thresholds"] for k, v in rep.get("onsets_only", {}).items() if k in ("recent", "ten_year", "combined_logit")},
                    "gate": r["gate"], "lead_times": {k: v for k, v in r["lead_times"].items() if k in ("recent", "ten_year", "combined_logit")},
                    "eras_brier": {e: {k: v["brier"] for k, v in m.items()} for e, m in r["eras"].items()},
-                   "calibration_combined": rep["calibration"]["combined_logit"]})
+                   "calibration_combined": rep["calibration"]["combined_logit"],
+                   "by_region_brier": _brier_table(rep.get("by_region", {})),
+                   "by_decade_brier": _brier_table(rep.get("by_period", {}))})
     return {"protocol_version": res["protocol_version"], "data": res["data"], "coverage_by_period": res["coverage_by_period"],
             "targets": ts, "long_training": res["long_training"]}
