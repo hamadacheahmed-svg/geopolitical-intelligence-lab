@@ -167,6 +167,8 @@ def lab(out: Path) -> int:
                 "model": model("PI-COUP")},
             "interstate-tensions": {
                 "interstate_now": bool(acd_i["inter"].get((iso, acd_complete), 0)) if acd_i is not None else None,
+                "interstate_primary": (bool(acd_i["inter_primary"].get((iso, acd_complete), 0))
+                                       if acd_i is not None and "inter_primary" in acd_i else None),
                 "interstate_year": acd_complete, "interstate_10y": inter10,
                 "milex": wbv("MS.MIL.XPND.GD.ZS"), "sb_events_12m": ev("sb_events_12"), "model": None},
             "political-violence": {

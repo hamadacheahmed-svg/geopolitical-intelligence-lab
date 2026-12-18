@@ -111,15 +111,16 @@ def parse_acd(raw: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for r in raw.itertuples(index=False):
         t = int(r.type_of_conflict)
-        parties = set()
-        for col in ("gwno_a", "gwno_a_2nd", "gwno_b", "gwno_b_2nd"):
+        primary = set(_gw_list(getattr(r, "gwno_a", None))) | set(_gw_list(getattr(r, "gwno_b", None)))
+        parties = set(primary)
+        for col in ("gwno_a_2nd", "gwno_b_2nd"):
             parties.update(_gw_list(getattr(r, col, None)))
         for g in parties:
-            rows.append((g, int(r.year), int(t == 2), int(t in (3, 4))))
-    df = pd.DataFrame(rows, columns=["gw", "year", "inter", "intra"])
+            rows.append((g, int(r.year), int(t == 2), int(t == 2 and g in primary), int(t in (3, 4))))
+    df = pd.DataFrame(rows, columns=["gw", "year", "inter", "inter_primary", "intra"])
     df["iso3"] = gw_to_iso3(df["gw"]).values
     df = df.dropna(subset=["iso3"])
-    return df.groupby(["iso3", "year"], as_index=False)[["inter", "intra"]].max()
+    return df.groupby(["iso3", "year"], as_index=False)[["inter", "inter_primary", "intra"]].max()
 
 
 def fetch_acd(version: str | None = None) -> tuple[pd.DataFrame, dict]:

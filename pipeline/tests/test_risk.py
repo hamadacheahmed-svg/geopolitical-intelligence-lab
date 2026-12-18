@@ -36,6 +36,7 @@ def test_parse_acd_interstate_and_intrastate():
     assert df.loc[("RUS", 2022), "inter"] == 1 and df.loc[("UKR", 2022), "inter"] == 1
     assert df.loc[("MLI", 2022), "intra"] == 1 and df.loc[("MLI", 2022), "inter"] == 0
     assert df.loc[("USA", 2023), "intra"] == 1 and df.loc[("GBR", 2023), "intra"] == 1
+    assert df.loc[("RUS", 2022), "inter_primary"] == 1 and df.loc[("USA", 2023), "inter_primary"] == 0
 
 
 def _wb(isos, years):
