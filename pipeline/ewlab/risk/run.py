@@ -217,7 +217,11 @@ def main(argv=None) -> int:
     s = sub.add_parser("lab")
     s.add_argument("out", type=Path)
     sub.add_parser("probe")
+    sub.add_parser("inspect")
     a = ap.parse_args(argv)
+    if a.cmd == "inspect":
+        from .inspect import main as inspect_main
+        return inspect_main()
     if a.cmd == "probe":
         print(json.dumps(data.probe(), indent=1))
         return 0
