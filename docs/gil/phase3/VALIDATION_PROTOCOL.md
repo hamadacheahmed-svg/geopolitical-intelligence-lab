@@ -68,3 +68,5 @@ as verified events and data. No target replaces or changes the production model.
 ## Version history
 
 * v1.0 (17 December 2026): first version, frozen before the first run.
+* v1.1 (18 December 2026): added in `VALIDATION_PROTOCOL_V1_1.md` (second-attempt coup and
+  backsliding targets, simple-rule baselines, early-warning measures). This file is otherwise unchanged.
