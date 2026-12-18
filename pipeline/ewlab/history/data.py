@@ -73,12 +73,28 @@ def state_years(spells: pd.DataFrame, first: int, last: int) -> pd.DataFrame:
     return df.sort_values(["gw", "t"]).reset_index(drop=True)
 
 
-def fetch_gw() -> tuple[pd.DataFrame, dict]:
-    d = download(GW_URL, "gw_iisystem.dat", max_age_hours=24 * 7)
-    text = d.path.read_text(encoding="latin-1")
-    spells = parse_gw_states(text)
-    return spells, {"url": d.url, "sha256": d.sha256, "bytes": d.bytes, "last_modified": d.last_modified,
-                    "rows": len(spells), "last_end_year": int(spells["end_year"].max())}
+def fetch_gw(attempts: int = 4, wait: float = 20.0) -> tuple[pd.DataFrame, dict]:
+    """Download and parse the state list. The host sometimes answers with a different, short
+    page (seen on 18 Dec 2026: 7,103 bytes instead of 9,093), so a response that does not parse
+    into a plausible list is discarded and fetched again."""
+    import time
+
+    last = None
+    for i in range(attempts):
+        d = download(GW_URL, "gw_iisystem.dat", max_age_hours=0 if i else 24 * 7)
+        text = d.path.read_text(encoding="latin-1")
+        try:
+            spells = parse_gw_states(text)
+            if len(spells) < 150:
+                raise ValueError(f"only {len(spells)} state spells")
+        except ValueError as e:
+            last = f"{e}; {d.bytes} bytes; starts {text[:80]!r}"
+            d.path.unlink(missing_ok=True)
+            time.sleep(wait * (i + 1))
+            continue
+        return spells, {"url": d.url, "sha256": d.sha256, "bytes": d.bytes, "last_modified": d.last_modified,
+                        "rows": len(spells), "last_end_year": int(spells["end_year"].max()), "attempts": i + 1}
+    raise SourceUnavailable(f"Gleditsch-Ward list unusable after {attempts} attempts: {last}")
 
 
 # ----------------------------------------------------------------------------------- ACD

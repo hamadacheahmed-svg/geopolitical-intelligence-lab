@@ -39,11 +39,11 @@ jobs:
         run: |
           python -m pytest -q tests/test_history.py
           python -m ewlab.history inventory
+      - name: Experiment HX001
+        run: python -m ewlab.history hx001 build/history/hx001
       - name: Source probe
         continue-on-error: true
         run: python -m ewlab.history probe build/history/probe.json
-      - name: Experiment HX001
-        run: python -m ewlab.history hx001 build/history/hx001
       - uses: actions/upload-artifact@v4
         if: always()
         with:

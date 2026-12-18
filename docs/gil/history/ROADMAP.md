@@ -1,0 +1,56 @@
+# Phased implementation roadmap and first tasks
+
+Status: proposal, 18 December 2026. Every phase is lab work on branches until Med approves a
+merge. Production (model ew-cm-sb-1.0.0, its forecasts, Supabase, the live site) changes only
+with Med's explicit approval.
+
+## Phase H0: foundations (this branch, done)
+
+* Inventory of 37 sources with coverage, licence evidence, biases and tiers; licence checker;
+  provenance manifests; coverage probe on GitHub Actions; walk-forward validation harness with
+  the publication gate; HX001 frozen, run twice and reported.
+
+## Phase H1: open long-run panel (next)
+
+1. Parsers and tests for V-Dem (OWID copy, incl. ERT), Maddison 2023, Powell-Thyne and Cline
+   coups (Cline by one manual download, checksum recorded).
+2. One annual state-year panel 1946–2025 (1926–2025 for the variables that allow it), built
+   "as of" each origin with publication lags, written as a versioned Parquet artefact.
+3. HX002 and HX003 protocols frozen, then run.
+4. Send the licence enquiries (Med) for ICB, Archigos, ATOP, NELDA, BMR, NAVCO, Powell-Thyne.
+
+## Phase H2: interstate and economic history
+
+1. ICB, ATOP, UNGA voting (after licence replies); HX004 (interstate crises 1918–2021).
+2. BoC-BoE defaults (Valet API), World Bank inflation database, Laeven-Valencia; HX005.
+3. HX006: cross-category links (e.g. default → coup within three years).
+
+## Phase H3: database and products (needs Med's approval of the architecture)
+
+1. Supabase `hist_` tables from [schema_draft.sql](schema_draft.sql) as a migration, with
+   row-level security and public views limited to open-licence releases.
+2. Country-profile "historical record" section: dated events with evidence class and source;
+   no model output unless the model passed the gate and Med approved it.
+3. Historical analogues tool for analysts (nearest situations on indicators as known at the
+   time), labelled "analytical aid, not a forecast".
+
+## Phase H4: models in service
+
+1. Models that passed two identical lab runs and the gate are written up as a GIL publication
+   (method, validation, limits) and proposed to Med as production candidates, each with its own
+   production protocol, version number and rollback plan.
+2. Track record: every published historical-model forecast is archived and scored like the
+   production forecasts.
+3. API: read-only, open-licence views only, after the website versions are stable.
+
+## First practical tasks (ready to start)
+
+| # | Task | Output | Needs Med? |
+| --- | --- | --- | --- |
+| 1 | Review this PR and decide on the open questions in [ARCHITECTURE.md](ARCHITECTURE.md) §6 | Decision | Yes |
+| 2 | Send licence enquiries (drafted on request) | Replies recorded in `sources.json` | Yes (sender) |
+| 3 | Download Cline coups v2.2.x once on the laptop (Illinois refuses GitHub) | File + checksum in the lab folder | Yes (one click) |
+| 4 | V-Dem/Maddison/coup parsers + tests | Code | No |
+| 5 | Freeze HX002 (leader exits and coups) and HX003 (regime episodes, income shocks) | Protocols | No |
+| 6 | Run HX002/HX003 twice on Actions | Results docs | No |
+| 7 | Decide whether to accept COW terms for internal benchmarks | Decision | Yes |

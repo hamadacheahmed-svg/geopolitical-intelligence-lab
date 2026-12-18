@@ -25,6 +25,9 @@ FIRST_ORIGIN = 1960
 LEAD_THRESHOLDS = (0.1, 0.3)
 N_BOOT = 1000
 SEED = 20261218
+# Inputs of run 1 (GitHub Actions run 50317443761). Later runs report whether they used the same bytes.
+RUN1_SHA256 = {"ucdp-prio-acd": "5f951743222964674a446e32a5a871077b29bd13349588d85fc59953d89c878a",
+               "gw-statelist": "c9e559020492c246d2d7b60ac5b6fbd75ba1e681136be2212ed1444b0a28e067"}
 
 
 def specs() -> list[wf.ModelSpec]:
@@ -108,7 +111,9 @@ def main(out_dir: str) -> int:
     meta = {"gw": gmeta, "acd": ameta, "panel_rows": len(panel), "states": int(panel["unit"].nunique()),
             "years": [int(panel["t"].min()), int(panel["t"].max())],
             "intra_state_years": int(panel["intra"].sum()), "onsets": int(len(onsets(panel))),
-            "acd_gw_codes_not_in_state_list": unmatched}
+            "acd_gw_codes_not_in_state_list": unmatched,
+            "inputs_identical_to_run1": {"ucdp-prio-acd": ameta["sha256"] == RUN1_SHA256["ucdp-prio-acd"],
+                                         "gw-statelist": gmeta["sha256"] == RUN1_SHA256["gw-statelist"]}}
     print(json.dumps(meta, indent=1))
     res = run_experiment(panel, last)
     res["data"] = meta
