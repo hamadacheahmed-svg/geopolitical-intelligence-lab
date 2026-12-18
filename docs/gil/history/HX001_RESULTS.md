@@ -67,5 +67,16 @@ about 10%), so lead times are not used to rank models here.
 
 ## Reproducibility
 
-Run 2 (same code, re-triggered by a documentation and probe commit) is compared with run 1
-before these results are used anywhere; see the last section once it is filled in.
+* Run 2 (50318297138) failed before modelling: the state-list host answered with a short
+  7,103-byte page instead of the 9,093-byte file. The fetch now discards an unparseable answer
+  and retries; this changes retrieval only, not data, features, models or rules, so the
+  protocol stays at v1.0.
+* Run 3 (50319295357, commit 7e32457) used **byte-identical inputs** (both SHA-256 checksums
+  match run 1) and produced **identical results** in every number of the summary. The results
+  above are therefore reproduced.
+
+## Known gaps in the source probe
+
+The probe could not yet profile wide-format files (World Bank inflation database) or Dataverse
+files served without a file extension (Maddison). Dedicated parsers for these sources are
+roadmap phase H1; the stated coverage in the inventory is used until then.
