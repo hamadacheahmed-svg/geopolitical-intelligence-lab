@@ -1,0 +1,52 @@
+name: Lab - historical database (probe and HX001)
+
+# Read-only lab job for the 1926-2026 historical database. It never writes to Supabase, never
+# commits, never changes a production forecast and uses no secrets.
+#   1. Unit tests and the inventory check (sources.json schema and licence rules).
+#   2. Source probe: reach each source's page; download and profile only files whose licence
+#      allows it without accepting new terms (see pipeline/ewlab/history/probe.py).
+#   3. Experiment HX001 under the frozen protocol docs/gil/history/HX001_PROTOCOL.md.
+# Results are printed in the job log between marker lines and uploaded as an artefact.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/project-thread-jc8sxd"]
+    paths:
+      - "pipeline/ewlab/history/**"
+      - "pipeline/tests/test_history.py"
+      - ".github/workflows/lab-history.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r requirements.txt openpyxl xlrd
+      - name: Tests and inventory check
+        run: |
+          python -m pytest -q tests/test_history.py
+          python -m ewlab.history inventory
+      - name: Source probe
+        continue-on-error: true
+        run: python -m ewlab.history probe build/history/probe.json
+      - name: Experiment HX001
+        run: python -m ewlab.history hx001 build/history/hx001
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-history-results
+          path: pipeline/build/history/
+          retention-days: 90
