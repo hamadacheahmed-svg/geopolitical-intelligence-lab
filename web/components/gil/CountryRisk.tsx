@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { EvidenceTag, SectionHead } from "@/components/gil/ui";
 import { formatDate, pct } from "@/lib/gil/data";
-import { RISK, riskFor, type ModelP } from "@/lib/gil/risk";
+import { RISK, riskFor, safeUrl, type ModelP } from "@/lib/gil/risk";
 
 const n = (v: number | null | undefined, d = 0) =>
   v == null ? "n/a" : v.toLocaleString("en-GB", { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -33,11 +33,14 @@ export function CountryRisk({ iso3, name }: { iso3: string; name: string }) {
       title: "Political instability",
       id: "political-instability",
       items: (
-        <li className="flex flex-wrap items-center gap-2">
-          <EvidenceTag kind="verified" />
-          {pi.coups_5y} coup attempt{pi.coups_5y === 1 ? "" : "s"} in the last five years
-          {pi.last_coup && ` (most recent ${formatDate(pi.last_coup.date)}, ${pi.last_coup.outcome})`}
-        </li>
+        <>
+          <li className="flex flex-wrap items-center gap-2">
+            <EvidenceTag kind="verified" />
+            {pi.coups_5y} coup attempt{pi.coups_5y === 1 ? "" : "s"} in the last five years
+            {pi.last_coup && ` (most recent ${formatDate(pi.last_coup.date)}, ${pi.last_coup.outcome})`}
+          </li>
+          <Model m={pi.model} label="Coup attempt next year" />
+        </>
       ),
     },
     {
@@ -78,6 +81,20 @@ export function CountryRisk({ iso3, name }: { iso3: string; name: string }) {
             Inflation {n(ec.inflation?.value, 1)}% ({ec.inflation?.year ?? "n/a"}); GDP growth{" "}
             {n(ec.gdp_growth?.value, 1)}% ({ec.gdp_growth?.year ?? "n/a"})
           </li>
+          {(ec.sanctions_un || ec.sanctions_ofac) && (
+            <li className="flex flex-wrap items-center gap-2">
+              <EvidenceTag kind="verified" />
+              Sanctions:{" "}
+              {[
+                ec.sanctions_un &&
+                  `UN Security Council regime (${ec.sanctions_un.designations} designations)`,
+                ec.sanctions_ofac &&
+                  `US OFAC ${ec.sanctions_ofac.programs.join(", ")} (${ec.sanctions_ofac.designations} designations)`,
+              ]
+                .filter(Boolean)
+                .join("; ")}
+            </li>
+          )}
           <Model m={ec.model} label="Macroeconomic distress two years ahead" />
         </>
       ),
@@ -86,12 +103,38 @@ export function CountryRisk({ iso3, name }: { iso3: string; name: string }) {
       title: "Elections and democracy",
       id: "elections-democracy",
       items: (
-        <li className="flex flex-wrap items-center gap-2">
-          <EvidenceTag kind="external" />
-          Electoral democracy index {n(el.polyarchy?.value, 3)} ({el.polyarchy?.year ?? "n/a"})
-          {el.polyarchy_change_3y != null &&
-            `, ${el.polyarchy_change_3y > 0 ? "+" : ""}${el.polyarchy_change_3y.toFixed(3)} over three years`}
-        </li>
+        <>
+          <li className="flex flex-wrap items-center gap-2">
+            <EvidenceTag kind="external" />
+            Electoral democracy index {n(el.polyarchy?.value, 3)} ({el.polyarchy?.year ?? "n/a"})
+            {el.polyarchy_change_3y != null &&
+              `, ${el.polyarchy_change_3y > 0 ? "+" : ""}${el.polyarchy_change_3y.toFixed(3)} over three years`}
+          </li>
+          {(el.elections ?? []).map((e) => {
+            const u = safeUrl(e.source_url);
+            return (
+              <li key={`${e.date}-${e.office}`} className="flex flex-wrap items-center gap-2">
+                <EvidenceTag kind="reported" />
+                <span>
+                  {e.office}: {e.date}{" "}
+                  <span className="text-dim text-[12.5px]">
+                    (Wikipedia national electoral calendar, CC BY-SA 4.0
+                    {u && (
+                      <>
+                        {"; "}
+                        <a href={u} rel="nofollow noopener noreferrer" className="underline">
+                          cited source
+                        </a>
+                      </>
+                    )}
+                    )
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+          <Model m={el.model} label="Democracy index decline of 0.05 or more" />
+        </>
       ),
     },
   ];

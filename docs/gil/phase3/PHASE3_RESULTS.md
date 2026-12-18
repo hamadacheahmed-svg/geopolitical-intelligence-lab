@@ -59,3 +59,8 @@ warning of *new* events is weak everywhere; the onset subsets are in results.jso
    new frozen protocol version.
 3. Recalibrate the backsliding model and test it again under a new protocol version.
 4. Sourced election calendar maintained by analysts.
+
+## Update 18 December 2026 (protocol v1.1)
+
+See `VALIDATION_REPORT.md` for the consolidated validation report covering all five categories
+(second-attempt coup and backsliding models, sanctions, election calendar, early-warning measures).

@@ -2,7 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EvidenceTag, PageTitle, SectionHead, type EvidenceKind } from "@/components/gil/ui";
 import { formatDate, pct } from "@/lib/gil/data";
-import { RISK, type RiskCountry, type RiskMonitor, type Validation } from "@/lib/gil/risk";
+import {
+  RISK,
+  safeUrl,
+  validatedTarget,
+  type Election,
+  type RiskCountry,
+  type RiskMonitor,
+  type Validation,
+} from "@/lib/gil/risk";
 
 export const metadata: Metadata = {
   title: "Risk monitor: five categories",
@@ -12,15 +20,18 @@ export const metadata: Metadata = {
 
 const MODEL_NAMES: Record<string, string> = {
   climatology: "Base rate",
+  rule: "Simple rule",
   history: "Persistence",
   logit: "Logistic model",
   xgb: "Boosted trees",
+  xgb_cal: "Boosted trees, recalibrated",
 };
 
 function evidenceOf(source: string, evidence: string): EvidenceKind {
   if (evidence === "model-forecast") return "model";
   if (evidence === "gil-judgement") return "judgement";
   if (evidence === "external-data") return "external";
+  if (evidence === "reported") return "reported";
   // UCDP counts for the last 12 months include Candidate (preliminary) events.
   return source === "ucdp-ged" ? "reported" : "verified";
 }
@@ -34,24 +45,38 @@ const signed = (v: number | null | undefined, d = 2) =>
 function Result({ v }: { v: Validation | undefined }) {
   if (!v || v.status !== "run")
     return <span className="text-dim">Not run{v?.reason ? ` (${v.reason})` : ""}</span>;
-  return v.passed ? (
-    <span className="text-ok font-semibold">Passed</span>
-  ) : (
-    <span className="text-warn font-semibold">Not passed</span>
+  if (v.passed) return <span className="text-ok font-semibold">Passed</span>;
+  const failed = Object.entries(v.checks)
+    .filter(([, ok]) => !ok)
+    .map(([k]) => CHECK_NAMES[k] ?? k);
+  return (
+    <span>
+      <span className="text-warn font-semibold">Not passed</span>
+      <span className="text-dim block text-[11.5px]">Failed: {failed.join("; ")}</span>
+    </span>
   );
 }
+
+const CHECK_NAMES: Record<string, string> = {
+  skill_above_zero: "skill above zero",
+  beats_history: "beats persistence",
+  calibrated_in_large: "calibration",
+  beats_rule: "beats simple rule",
+  stable_in_both_halves: "stable over time",
+};
 
 function ValidationTable({ risk }: { risk: RiskMonitor }) {
   const rows = risk.categories.flatMap((c) => c.targets.map((t) => ({ c, t, v: risk.validation[t.id] })));
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[900px] text-[14px] [&_td]:px-2 [&_th]:px-2">
+      <table className="w-full min-w-[980px] text-[14px] [&_td]:px-2 [&_th]:px-2">
         <thead className="text-mut text-left text-[12px]">
           <tr>
             <th className="py-1 font-normal">Category and target</th>
             <th className="py-1 text-right font-normal">Cases / events</th>
             <th className="py-1 text-right font-normal">Brier, best model</th>
             <th className="py-1 text-right font-normal">Brier, persistence</th>
+            <th className="py-1 text-right font-normal">Brier, simple rule</th>
             <th className="py-1 text-right font-normal">Skill vs base rate (95% interval)</th>
             <th className="py-1 pl-4 text-right font-normal">AUC</th>
             <th className="py-1 pl-5 font-normal">Protocol result</th>
@@ -79,11 +104,118 @@ function ValidationTable({ risk }: { risk: RiskMonitor }) {
                 </td>
                 <td className="py-1.5 text-right font-mono tabular-nums">{h ? h.brier.toFixed(4) : "n/a"}</td>
                 <td className="py-1.5 text-right font-mono tabular-nums">
+                  {v?.pooled?.rule ? v.pooled.rule.brier.toFixed(4) : "n/a"}
+                </td>
+                <td className="py-1.5 text-right font-mono tabular-nums">
                   {s ? `${signed(s.point)} (${signed(s.low)} to ${signed(s.high)})` : "n/a"}
                 </td>
                 <td className="py-1.5 pl-4 text-right font-mono tabular-nums">{f3(b?.auc)}</td>
                 <td className="py-1.5 pl-5">
                   <Result v={v} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function leadText(v: Validation): string {
+  const l = v.lead_time;
+  if (!l) return "Issued 1 January for the next year; the source dates events by year only";
+  if (l.onsets != null)
+    return `${l.onsets} new outbreaks: ${l.warned_1_3_months ?? 0} warned 1-3 months ahead, ${l.warned_4_6_months ?? 0} warned 4-6 months ahead, ${l.not_warned ?? 0} not warned`;
+  if (l.events != null)
+    return `${l.warned_events ?? 0} of ${l.events} events had a forecast at or above ${pct(v.pooled?.[v.best_model ?? ""]?.threshold ?? null)} on 1 January${l.median_lead_months != null ? `; median ${num(l.median_lead_months, 1)} months before the event` : ""}`;
+  return "Issued 1 January for the next year; the source dates events by year only";
+}
+
+function EarlyWarningTable({ risk }: { risk: RiskMonitor }) {
+  const rows = risk.categories.flatMap((c) =>
+    c.targets
+      .map((t) => ({ c, t, v: risk.validation[t.id] }))
+      .filter(({ v }) => v?.status === "run" && v.best_model),
+  );
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[980px] text-[14px] [&_td]:px-2 [&_th]:px-2">
+        <thead className="text-mut text-left text-[12px]">
+          <tr>
+            <th className="py-1 font-normal">Target</th>
+            <th className="py-1 text-right font-normal">Top 10% alerts: hits / false alarms / missed</th>
+            <th className="py-1 text-right font-normal">New cases only: AUC, model vs persistence</th>
+            <th className="py-1 pl-5 font-normal">Better than persistence on new cases?</th>
+            <th className="py-1 font-normal">Lead time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ t, v }) => {
+            const b = v.pooled![v.best_model!];
+            const t10 = b.top10;
+            const ob = v.onset?.[v.best_model!];
+            const oh = v.onset?.history;
+            return (
+              <tr key={t.id} className="border-line border-t align-top">
+                <td className="py-1.5 font-mono text-[12.5px] whitespace-nowrap">{t.id}</td>
+                <td className="py-1.5 text-right font-mono tabular-nums">
+                  {t10 ? `${num(t10.hits)} / ${num(t10.false_alarms)} / ${num(t10.missed)}` : "n/a"}
+                </td>
+                <td className="py-1.5 text-right font-mono tabular-nums">
+                  {f3(ob?.auc)} vs {f3(oh?.auc)}
+                  <span className="text-dim block text-[11.5px]">{num(ob?.events)} new cases</span>
+                </td>
+                <td className="py-1.5 pl-5">
+                  {v.early_warning_value ? (
+                    <span className={v.passed ? "text-ok font-semibold" : "text-mut"}>
+                      Yes{v.passed ? "" : " (model failed the protocol)"}
+                    </span>
+                  ) : (
+                    <span className="text-mut">No: tracks continuing situations</span>
+                  )}
+                </td>
+                <td className="text-mut py-1.5 text-[13px]">{leadText(v)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ElectionsTable({ rows }: { rows: Election[] }) {
+  if (!rows.length) return <p className="text-mut m-0 text-[14px]">No elections listed for this period.</p>;
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[620px] text-[14px] [&_td]:px-2 [&_th]:px-2">
+        <thead className="text-mut text-left text-[12px]">
+          <tr>
+            <th className="py-1 font-normal">Date</th>
+            <th className="py-1 font-normal">Country</th>
+            <th className="py-1 font-normal">Vote</th>
+            <th className="py-1 font-normal">Cited source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((e) => {
+            const u = safeUrl(e.source_url);
+            return (
+              <tr key={`${e.iso3}-${e.date}-${e.office}`} className="border-line border-t">
+                <td className="py-1.5 font-mono tabular-nums">{e.date}</td>
+                <td className="py-1.5">
+                  <Link href={`/countries/${e.iso3}`}>{e.country}</Link>
+                </td>
+                <td className="py-1.5">{e.office}</td>
+                <td className="py-1.5">
+                  {u ? (
+                    <a href={u} rel="nofollow noopener noreferrer" className="underline">
+                      {new URL(u).hostname.replace(/^www\./, "")}
+                    </a>
+                  ) : (
+                    <span className="text-dim">none cited</span>
+                  )}
                 </td>
               </tr>
             );
@@ -130,6 +262,44 @@ function WatchTable({ rows, cols }: { rows: RiskCountry[]; cols: Col[] }) {
   );
 }
 
+function Sanctions({ risk }: { risk: RiskMonitor }) {
+  const rows = risk.countries.filter(
+    (c) => c["economic-crises"].sanctions_un || c["economic-crises"].sanctions_ofac,
+  );
+  const m = risk.sanctions_meta;
+  return (
+    <div>
+      <h3 className="font-display mt-0 mb-1 text-[16px] font-bold">Country sanctions regimes</h3>
+      <p className="text-mut mt-0 mb-2 flex flex-wrap items-center gap-2 text-[13px]">
+        <EvidenceTag kind="verified" />
+        UN Security Council consolidated list
+        {m?.un_generated ? ` (generated ${m.un_generated.slice(0, 10)})` : ""} and US Treasury OFAC SDN list.
+        Only regimes and programmes tied to one country are counted; terrorism, cyber and narcotics lists are
+        not. Monitoring only: not used in any model.
+      </p>
+      <WatchTable
+        rows={rows}
+        cols={[
+          {
+            head: "UN regime (designations)",
+            cell: (c) => {
+              const u = c["economic-crises"].sanctions_un;
+              return u ? `${u.regime} (${u.designations})` : "None";
+            },
+          },
+          {
+            head: "OFAC programmes (designations)",
+            cell: (c) => {
+              const o = c["economic-crises"].sanctions_ofac;
+              return o ? `${o.programs.join(", ")} (${o.designations})` : "None";
+            },
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
 function probCol(get: (c: RiskCountry) => { probability: number | null } | null, head: string): Col {
   return { head, right: true, cell: (c) => pct(get(c)?.probability ?? null) };
 }
@@ -161,7 +331,7 @@ function watchlist(risk: RiskMonitor, id: string): { rule: string; rows: RiskCou
           cell: (c) => f3(c["political-instability"].polyarchy?.value),
         },
       ];
-      if (passed("PI-COUP"))
+      if (validatedTarget(risk, "PI-COUP"))
         cols.push(probCol((c) => c["political-instability"].model, "Coup attempt next year"));
       return { rule: "Countries with at least one coup attempt in the last five years.", rows, cols };
     }
@@ -278,8 +448,8 @@ function watchlist(risk: RiskMonitor, id: string): { rule: string; rows: RiskCou
           cell: (c) => signed(c["elections-democracy"].polyarchy_change_3y, 3),
         },
       ];
-      if (passed("EL-BACK"))
-        cols.push(probCol((c) => c["elections-democracy"].model, "Decline of 0.05 or more"));
+      if (validatedTarget(risk, "EL-BACK"))
+        cols.push(probCol((c) => c["elections-democracy"].model, "Decline of 0.05+ by 2027 (experimental)"));
       return {
         rule: "Countries whose V-Dem electoral democracy index fell by 0.05 or more over the last three published years.",
         rows,
@@ -323,6 +493,18 @@ export default function RiskMonitorPage() {
         <ValidationTable risk={risk} />
       </section>
 
+      <section>
+        <SectionHead
+          title="Early warning: false alarms, missed events and lead time"
+          id="early-warning-measures"
+        >
+          Passing the protocol can mean a model mostly recognises situations that are already under way. These
+          measures ask whether it also warns of new cases (no event in the previous year or 12 months). Top
+          10% alerts: the riskiest tenth of all forecasts treated as warnings.
+        </SectionHead>
+        <EarlyWarningTable risk={risk} />
+      </section>
+
       {risk.categories.map((c) => {
         const w = watchlist(risk, c.id);
         return (
@@ -350,6 +532,18 @@ export default function RiskMonitorPage() {
               <p className="text-mut mt-0 mb-2 text-[13px]">{w.rule}</p>
               <WatchTable rows={w.rows} cols={w.cols} />
             </div>
+            {c.id === "economic-crises" && <Sanctions risk={risk} />}
+            {c.id === "elections-democracy" && (
+              <div>
+                <h3 className="font-display mt-0 mb-1 text-[16px] font-bold">Upcoming national votes</h3>
+                <p className="text-mut mt-0 mb-2 flex flex-wrap items-center gap-2 text-[13px]">
+                  <EvidenceTag kind="reported" />
+                  From Wikipedia&apos;s national electoral calendar (CC BY-SA 4.0), with the source each entry
+                  cites. Dates are reported, not yet checked by GIL against electoral authorities.
+                </p>
+                <ElectionsTable rows={(risk.elections ?? []).slice(0, 40)} />
+              </div>
+            )}
             {c.limits.length > 0 && (
               <div className="text-mut text-[13.5px]">
                 <b className="text-ink">Limits.</b> {c.limits.join(" ")}
