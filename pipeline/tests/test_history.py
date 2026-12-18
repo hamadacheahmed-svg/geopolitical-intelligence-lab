@@ -376,3 +376,10 @@ def test_environments_follow_med_decision():
     assert licence.environment(src["acled"]) == licence.HOLD
     from ewlab.history import hx002
     assert all(licence.environment(src[i]) == licence.CORE for i in hx002.CORE_SOURCES)
+
+
+def test_parse_owid_skips_text_columns():
+    from ewlab.history import data as d
+    raw = pd.DataFrame({"Entity": ["A", "A"], "Code": ["AAA", "AAA"], "Year": [1950, 1951],
+                        "annotation": ["closed autocracy", "electoral autocracy"], "regime_row_owid": [0, 1]})
+    assert list(d.parse_owid(raw, "row")["row"]) == [0, 1]

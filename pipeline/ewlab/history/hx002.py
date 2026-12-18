@@ -20,7 +20,7 @@ import pandas as pd
 from . import data, inventory, licence, provenance, walkforward as wf
 from ..countries import gw_to_iso3
 
-PROTOCOL_VERSION = "1.0"
+PROTOCOL_VERSION = "1.0.1"
 CORE_SOURCES = ["ucdp-prio-acd", "vdem", "maddison"]
 REFERENCE_LISTS = ["gw-statelist"]  # state membership facts; licence enquiry pending (see protocol)
 FIRST_ORIGIN = 1960
@@ -209,6 +209,9 @@ def main(out_dir: str) -> int:
     last = am["last_year"]
     panel = build(spells, acd, owid, mad, 1946, last)
     panel_long = build(spells, acd, owid, mad, 1926, last)
+    for c in VDEM_COLS + MAD_COLS:  # an all-missing input means a parsing fault: stop, do not model
+        if panel[c].isna().mean() > 0.5:
+            raise ValueError(f"input {c} is more than 50% missing; check the source parser")
     meta = {"inputs": {"gw": gm, "acd": am, "owid": om, "maddison": mm},
             "panel_rows": len(panel), "states": int(panel["unit"].nunique()),
             "missing_share": {c: round(float(panel[c].isna().mean()), 3) for c in VDEM_COLS + MAD_COLS},

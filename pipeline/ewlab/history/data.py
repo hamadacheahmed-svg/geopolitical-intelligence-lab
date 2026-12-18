@@ -216,10 +216,12 @@ def parse_owid(raw: pd.DataFrame, name: str) -> pd.DataFrame:
         raise ValueError("OWID file lacks Code/Year columns")
     vals = [c for c in raw.columns if c.lower() not in ("entity", "code", "year", "owid_region")
             and not c.lower().endswith(("_low", "_high", "_upp", "_lower", "_upper", "_codelow", "_codehigh"))]
-    if not vals:
-        raise ValueError("OWID file has no value column")
+    # the first mostly-numeric column (some OWID files put a text label or annotation first)
+    numeric = [c for c in vals if pd.to_numeric(raw[c], errors="coerce").notna().mean() >= 0.5]
+    if not numeric:
+        raise ValueError("OWID file has no numeric value column")
     df = pd.DataFrame({"iso3": raw[code], "year": pd.to_numeric(raw[year], errors="coerce"),
-                       name: pd.to_numeric(raw[vals[0]], errors="coerce")})
+                       name: pd.to_numeric(raw[numeric[0]], errors="coerce")})
     df = df[df["iso3"].astype(str).str.fullmatch(r"[A-Z]{3}") & df["year"].notna()]
     df["year"] = df["year"].astype(int)
     return df.drop_duplicates(["iso3", "year"], keep="last").reset_index(drop=True)
@@ -230,8 +232,9 @@ def fetch_owid() -> tuple[pd.DataFrame, list[dict]]:
     for slug, name in OWID_SERIES.items():
         url = OWID_URL.format(slug=slug)
         d = download(url, f"owid-{slug}.csv", max_age_hours=24 * 7)
-        df = parse_owid(pd.read_csv(d.path), name)
-        metas.append({"source": "vdem", "url": url, "sha256": d.sha256, "bytes": d.bytes,
+        raw = pd.read_csv(d.path)
+        df = parse_owid(raw, name)
+        metas.append({"source": "vdem", "columns": [str(c) for c in raw.columns], "url": url, "sha256": d.sha256, "bytes": d.bytes,
                       "rows": len(df), "first_year": int(df["year"].min()), "last_year": int(df["year"].max())})
         out = df if out is None else out.merge(df, on=["iso3", "year"], how="outer")
     return out, metas

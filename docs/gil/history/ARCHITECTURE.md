@@ -74,12 +74,25 @@ The SQL sketch is in [`schema_draft.sql`](schema_draft.sql); it lives in `docs/`
 * **Multiple independent models** sharing one validation harness and one audit trail.
 * **An API** later: the public views are the API's contract.
 
-## 6. Open questions for Med
+## 6. Decisions by Med (18 December 2026)
+
+1. **The core is built for future commercial use.** Only sources whose licence is verified and
+   allows commercial use (and redistribution where needed) may be dependencies of the core
+   forecasting system and database. Today that is UCDP (GED, ACD, non-state, one-sided), V-Dem
+   (share-alike), Maddison, World Bank WDI, OWID energy and Cline coups. `licence.environment()`
+   classifies every source; `licence.require(..., "commercial")` is called by core experiments.
+2. **Restricted data live in a separate research environment**, and only where the verified
+   terms permit non-commercial research: COW, Center for Systemic Peace, GSDB, GTD. They never
+   enter Supabase, the website, an API or a core model.
+3. **Everything else is on hold** (22 sources, mostly "licence not stated") until the owner's
+   terms are confirmed in writing. The Gleditsch-Ward state list is used as a reference list of
+   independence dates in the lab; its licence must be confirmed before product use.
+4. The production model ew-cm-sb-1.0.0 already uses only core sources (UCDP GED, WDI, V-Dem via
+   OWID).
+
+## 7. Open questions for Med
 
 1. Supabase or files? Country-year history could live as versioned Parquet files in the
    repository or Storage, with Supabase holding only what the website needs. Files are cheaper
    and easier to audit; Supabase is better for the API. Recommendation: files for the lab now,
    Supabase tables only when a page or API needs them.
-2. Commercial ambitions change the source list: with a paid service, the COW, GSDB, GTD, JST
-   and Center for Systemic Peace data could not be used in any product. Deciding early avoids
-   building on them.
