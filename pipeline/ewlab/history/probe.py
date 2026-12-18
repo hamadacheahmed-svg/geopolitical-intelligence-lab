@@ -102,7 +102,7 @@ def probe_source(sid: str, src: dict, manifest: Path | None = None) -> dict:
     if sid == "ucdp-prio-acd":
         found = ["https://ucdp.uu.se/downloads/ucdpprio/ucdp-prio-acd-261-csv.zip"] + found
     if sid == "gw-statelist":
-        found = ["http://ksgleditsch.com/data/iisystem.dat"] + found
+        found = ["http://ksgleditsch.com/data/iisystem.dat"] + [u for u in found if not u.endswith("iisystem.dat")]
     if not may_download:
         return rec
     files = []
@@ -116,6 +116,9 @@ def probe_source(sid: str, src: dict, manifest: Path | None = None) -> dict:
                 files.append(f)
                 continue
             name = re.sub(r"[^A-Za-z0-9._-]", "_", url.rsplit("/", 1)[-1])[:80] or "file"
+            cd = re.search(r'filename\*?=(?:UTF-8\'\')?"?([^";]+)', head.headers.get("Content-Disposition", ""))
+            if cd and not name.lower().endswith(DATA_EXT):
+                name = re.sub(r"[^A-Za-z0-9._-]", "_", cd.group(1))[:80]
             d = download(url, f"probe_{sid}_{name}", max_age_hours=24)
             f.update(sha256=d.sha256, bytes=d.bytes, last_modified=d.last_modified)
             if manifest:

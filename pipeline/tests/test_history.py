@@ -269,3 +269,10 @@ def test_hx001_runs_end_to_end_on_synthetic_states():
         assert r["origins"][1] == 2020 - r["horizon_years"]
     s = hx001._summary(res)
     assert s["runs"][0]["best_baseline"] in ("climatology", "persistence")
+
+
+def test_profile_wide_layout():
+    df = pd.DataFrame({"Country": ["A", "B"], 1970: [1.0, None], 1971: [2.0, None], 1990: [3.0, 4.0]})
+    p = profile.profile(df)
+    assert p["layout"] == "wide" and (p["first_year"], p["last_year"]) == (1970, 1990)
+    assert p["rows_with_data_by_decade"] == {"1970": 1, "1990": 2}

@@ -168,7 +168,7 @@
 #### International Crisis Behavior (ICB) Project data, version 16 (`icb`)
 
 - **Owner:** ICB Project (Duke University / University of Maryland) (https://sites.duke.edu/icbdata/data-collections/)
-- **Coverage:** 1918–2021 (stated-on-page). 'all crises occurring during the 1918-2021 period': 512 crises, 1,131 crisis actors, 1,000 crisis dyads.
+- **Coverage:** 1918–2021 (stated-on-page). Page: 'all crises occurring during the 1918-2021 period' (512 crises, 1,131 crisis actors, 1,000 dyads). GIL probe 18 Dec 2026: the linked CSV (1,388 rows) has years 1918-2022, so the end year needs checking in the codebook.
 - **Unit and geography:** crisis; crisis-actor; crisis-dyad; Global (interstate)
 - **GIL categories:** Interstate tensions
 - **Variables:** trigger; crisis start/end dates; gravity of threat; violence level; outcome; great-power involvement; crisis management technique
@@ -209,7 +209,7 @@
 #### Global instances of coups (Powell and Thyne) (`powell-thyne`)
 
 - **Owner:** J. Powell and C. Thyne (https://jonathanmpowell.com/coups/)
-- **Coverage:** 1950–2026 (observed-in-gil). Phase 3 lab read 497 attempts, updated to Aug 2026 (file pt_20260829.csv).
+- **Coverage:** 1950–2026 (observed-in-gil). GIL probe 18 Dec 2026: pt_20260829.csv, 497 attempts, 1950-2026, 97 countries. The same page also offers election, leader and regime lists (xlsx), not yet assessed.
 - **Unit and geography:** coup attempt (day); Global
 - **GIL categories:** Political instability
 - **Variables:** date; success/failure
@@ -222,7 +222,7 @@
 #### Archigos: a dataset of political leaders (`archigos`)
 
 - **Owner:** H. Goemans, K.S. Gleditsch and G. Chiozza (https://rochester.edu/college/faculty/hgoemans/data.htm)
-- **Coverage:** 1875–2025 (stated-on-page). v5.0 page: 1875-2025, updated to 31 Dec 2025. Separate election-dates file 1919-2006.
+- **Coverage:** 1875–2025 (stated-on-page). Page describes v5.0 (1875-2025) but the only files linked for download are v2.9 (GIL probe 18 Dec 2026: 3,042 leader spells, years 1840-2004) and an elections file (1900-2006). v4.1/v5.0 files must be obtained from the authors.
 - **Unit and geography:** leader spell; Global (state system)
 - **GIL categories:** Political instability, Elections and democracy
 - **Variables:** entry and exit dates; manner of entry/exit (regular, irregular, foreign); post-tenure fate
@@ -415,7 +415,7 @@
 #### Gleditsch-Ward list of independent states (`gw-statelist`)
 
 - **Owner:** K.S. Gleditsch and M.D. Ward
-- **Coverage:** 1816–? (unverified). Updated by Gleditsch; end year to check.
+- **Coverage:** 1816–2017 (observed-in-gil). GIL HX001 run 18 Dec 2026: iisystem.dat, 216 spells, last end date 2017, server date 4 Jul 2018. Surviving states are carried forward to 2025 in GIL panels; states created after 2017 would be missed (none so far).
 - **Unit and geography:** state spell; Global state system
 - **GIL categories:** Interstate tensions, Political instability, Terrorism and political violence, Economic and geopolitical crises, Elections and democracy
 - **Variables:** state code; start/end of independence

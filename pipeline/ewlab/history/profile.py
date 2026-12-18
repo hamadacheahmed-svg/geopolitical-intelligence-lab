@@ -6,6 +6,8 @@ countries, missing years, truncated last year)."""
 
 from __future__ import annotations
 
+import re
+
 import pandas as pd
 
 YEAR_NAMES = ("year", "yr", "date", "start_date", "startdate", "start_year", "styear")
@@ -15,7 +17,7 @@ UNIT_NAMES = ("iso3", "iso", "country_text_id", "countrycode", "ccode", "gwno", 
 
 def guess_columns(df: pd.DataFrame) -> tuple[str | None, str | None]:
     """Best guess of the year and unit columns, by name."""
-    low = {c.lower().strip(): c for c in df.columns}
+    low = {str(c).lower().strip(): c for c in df.columns}
     year = next((low[n] for n in YEAR_NAMES if n in low), None)
     unit = next((low[n] for n in UNIT_NAMES if n in low), None)
     return year, unit
@@ -29,12 +31,32 @@ def to_year(s: pd.Series) -> pd.Series:
     return pd.to_numeric(found, errors="coerce")
 
 
+def wide_years(df: pd.DataFrame) -> list[int]:
+    """Years used as column names (wide files such as the World Bank inflation database)."""
+    out = []
+    for c in df.columns:
+        m = re.fullmatch(r"\s*(?:YR|y|X)?((?:1[5-9]|20)\d\d)(?:\.0)?\s*", str(c))
+        if m:
+            out.append(int(m.group(1)))
+    return sorted(out)
+
+
 def profile(df: pd.DataFrame, year_col: str | None = None, unit_col: str | None = None,
             window: tuple[int, int] = (1926, 2026)) -> dict:
     gy, gu = guess_columns(df)
     year_col, unit_col = year_col or gy, unit_col or gu
     out = {"rows": int(len(df)), "columns": int(df.shape[1]), "year_column": year_col, "unit_column": unit_col}
     if year_col is None:
+        wy = wide_years(df)
+        if len(wy) >= 3:
+            out.update(layout="wide", first_year=wy[0], last_year=wy[-1], units=int(len(df)),
+                       year_columns=len(wy))
+            first_value = df[[c for c in df.columns if str(c).strip().lstrip("YRyX").split(".")[0].isdigit()]].notna()
+            out["rows_with_data_by_decade"] = {
+                str(d): int(first_value[[c for c in first_value.columns
+                                         if int(re.sub(r"\D", "", str(c))[:4]) // 10 * 10 == d]].any(axis=1).sum())
+                for d in sorted({y // 10 * 10 for y in wy})}
+            return out
         out["note"] = "no year column found"
         return out
     y = to_year(df[year_col])
