@@ -350,10 +350,14 @@ def test_hx002_end_to_end_synthetic(monkeypatch):
     hx002, panel, panel_long, owid, mad = _hx002_panel()
     monkeypatch.setattr(hx002, "N_BOOT", 50)
     monkeypatch.setattr(hx002, "FIRST_ORIGIN", 1985)
+    runs = []
     for t in hx002.TARGETS:
         r = hx002.run_target(panel, t, 2020, progress=lambda *_: None)
         assert r["h_all"]["verdict"] in ("SUPPORTED", "CONTRADICTED", "INCONCLUSIVE", "NOT TESTABLE")
         assert set(r["gate"]) == {"combined_logit", "combined_xgb"}
+        runs.append(r)
+    s = hx002.summary({"protocol_version": "test", "data": {}, "coverage_by_period": [], "targets": runs, "long_training": {}})
+    assert s["targets"][0]["by_decade_brier"] and "combined_logit" in next(iter(s["targets"][0]["by_decade_brier"].values()))
     cov = hx002.pre1946_coverage(panel_long[["gw", "t", "iso3"]], owid, mad)
     assert cov[0]["period"] == "1926-1935" and cov[0]["with_acd"] == 0.0 and cov[0]["with_vdem"] == 1.0
     lt = hx002.long_training_test(panel_long, 2020)
