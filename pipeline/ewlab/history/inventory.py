@@ -100,12 +100,14 @@ def to_markdown(sources: list[dict]) -> str:
         early = [s["id"] for s in ss if (s["coverage"].get("start") or 9999) <= 1926]
         lines.append(f"| {label} | {len(ss)} | {min(starts) if starts else '?'} | {', '.join(early) or 'none'} |")
     lines += ["", "## Licence position for each use", "",
-              "| Source | Licence | Verified | Internal research | Publish derived | Redistribute raw | Commercial |",
-              "| --- | --- | --- | --- | --- | --- | --- |"]
+              "Environment follows Med's decision of 18 December 2026: only verified commercial licences in the core; "
+              "verified non-commercial research terms in a separate research environment; everything else on hold.", "",
+              "| Source | Licence | Verified | Environment | Internal research | Publish derived | Redistribute raw | Commercial |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for s in sources:
         ds = [licence.check(s, u).decision for u in licence.USES]
         lines.append(f"| {s['id']} | {esc(s['licence']['name'])} | {'yes' if s['licence'].get('verified') else 'no'} | "
-                     + " | ".join(ds) + " |")
+                     f"{licence.environment(s)} | " + " | ".join(ds) + " |")
     lines += ["", "## Sources", ""]
     for tier, label in TIERS.items():
         ss = [s for s in sources if s["tier"] == tier]

@@ -105,3 +105,27 @@ def require(sources: list[dict], ids: list[str], use: str) -> None:
     bad = [check(by_id[i], use) for i in ids if not check(by_id[i], use).ok]
     if bad:
         raise PermissionError("; ".join(f"{d.source}: {d.decision} ({d.note})" for d in bad))
+
+
+# ------------------------------------------------------------------ environments (Med, 18 Dec 2026)
+CORE, RESEARCH, HOLD = "core", "research-only environment", "on hold until licence confirmed"
+
+
+def environment(source: dict) -> str:
+    """Where a source may live, following Med's decisions of 18 December 2026:
+
+    * core: the licence is verified and allows commercial use (and redistribution where GIL would
+      need it). Only these may be dependencies of the core forecasting system and database.
+    * research-only environment: the verified terms permit non-commercial research but not
+      commercial use or redistribution. Kept outside the core, never in products.
+    * on hold: the licence is unverified or not stated, or access needs an account. Not used
+      anywhere until the owner's terms are confirmed in writing.
+    """
+    lic = source["licence"]
+    if not lic.get("verified"):
+        return HOLD
+    if check(source, "commercial").ok:
+        return CORE
+    if lic["class"] in ("research-only", "noncommercial-public") and check(source, "internal_research").ok:
+        return RESEARCH
+    return HOLD

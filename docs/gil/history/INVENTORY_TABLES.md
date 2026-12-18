@@ -12,45 +12,47 @@
 
 ## Licence position for each use
 
-| Source | Licence | Verified | Internal research | Publish derived | Redistribute raw | Commercial |
-| --- | --- | --- | --- | --- | --- | --- |
-| ucdp-prio-acd | CC BY 4.0 | yes | allowed | allowed | allowed | allowed |
-| ucdp-ged | CC BY 4.0 | yes | allowed | allowed | allowed | allowed |
-| ucdp-nonstate-onesided | CC BY 4.0 | yes | allowed | allowed | allowed | allowed |
-| icb | No licence stated; citation requested | yes | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| cow-war | COW Terms and Conditions | yes | allowed-with-conditions | ask-owner | blocked | blocked |
-| cow-mid | COW Terms and Conditions | yes | allowed-with-conditions | ask-owner | blocked | blocked |
-| cow-nmc | COW Terms and Conditions | yes | allowed-with-conditions | ask-owner | blocked | blocked |
-| cow-alliance-diplomatic | COW Terms and Conditions | yes | allowed-with-conditions | ask-owner | blocked | blocked |
-| atop | Not stated on the page checked | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| thompson-rivalry | Book (copyright) | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| unga-votes | To check on Dataverse | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| powell-thyne | Free academic data; terms to confirm with the authors | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| cline-coups | CC BY | yes | allowed | allowed | allowed | allowed |
-| archigos | No licence stated; citation requested | yes | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| vdem | CC BY-SA 4.0 | yes | allowed | allowed-with-conditions | allowed-with-conditions | allowed-with-conditions |
-| bmr | Not stated on the page checked | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| csp-inscr | Copyright Center for Systemic Peace | yes | allowed-with-conditions | ask-owner | blocked | blocked |
-| navco | To check on Dataverse | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| mass-mobilization | To check | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| epr | To check | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| gtd | GTD Terms of Use | yes | allowed-with-conditions | allowed-with-conditions | blocked | blocked |
-| maddison | CC BY 4.0 | yes | allowed | allowed | allowed | allowed |
-| jst-macrohistory | JST licence terms | no | allowed | ask-owner | ask-owner | blocked |
-| reinhart-rogoff | No terms stated | yes | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| laeven-valencia | IMF copyright and usage terms | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| imf-hpdd | IMF Copyright and Usage | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| boc-boe-defaults | Bank of Canada Terms of Use | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| wb-inflation | Not stated on the page | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| worldbank-wdi | CC BY 4.0 | yes | allowed | allowed | allowed | allowed |
-| gsdb | GSDB terms | yes | allowed-with-conditions | ask-owner | blocked | blocked |
-| official-sanctions-lists | Public government data (US works public domain; UN and EU reuse terms to check) | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| owid-energy | CC BY 4.0 (OWID processing); upstream terms apply | yes | allowed | allowed | allowed | allowed |
-| energy-institute | EI terms and conditions (not read) | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| nelda | Not stated on the page checked | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| gw-statelist | To check | no | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
-| gdelt | Free use with citation | no | allowed | ask-owner | ask-owner | ask-owner |
-| acled | ACLED terms of use | yes | ask-owner | ask-owner | blocked | ask-owner |
+Environment follows Med's decision of 18 December 2026: only verified commercial licences in the core; verified non-commercial research terms in a separate research environment; everything else on hold.
+
+| Source | Licence | Verified | Environment | Internal research | Publish derived | Redistribute raw | Commercial |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ucdp-prio-acd | CC BY 4.0 | yes | core | allowed | allowed | allowed | allowed |
+| ucdp-ged | CC BY 4.0 | yes | core | allowed | allowed | allowed | allowed |
+| ucdp-nonstate-onesided | CC BY 4.0 | yes | core | allowed | allowed | allowed | allowed |
+| icb | No licence stated; citation requested | yes | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| cow-war | COW Terms and Conditions | yes | research-only environment | allowed-with-conditions | ask-owner | blocked | blocked |
+| cow-mid | COW Terms and Conditions | yes | research-only environment | allowed-with-conditions | ask-owner | blocked | blocked |
+| cow-nmc | COW Terms and Conditions | yes | research-only environment | allowed-with-conditions | ask-owner | blocked | blocked |
+| cow-alliance-diplomatic | COW Terms and Conditions | yes | research-only environment | allowed-with-conditions | ask-owner | blocked | blocked |
+| atop | Not stated on the page checked | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| thompson-rivalry | Book (copyright) | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| unga-votes | To check on Dataverse | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| powell-thyne | Free academic data; terms to confirm with the authors | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| cline-coups | CC BY | yes | core | allowed | allowed | allowed | allowed |
+| archigos | No licence stated; citation requested | yes | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| vdem | CC BY-SA 4.0 | yes | core | allowed | allowed-with-conditions | allowed-with-conditions | allowed-with-conditions |
+| bmr | Not stated on the page checked | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| csp-inscr | Copyright Center for Systemic Peace | yes | research-only environment | allowed-with-conditions | ask-owner | blocked | blocked |
+| navco | To check on Dataverse | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| mass-mobilization | To check | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| epr | To check | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| gtd | GTD Terms of Use | yes | research-only environment | allowed-with-conditions | allowed-with-conditions | blocked | blocked |
+| maddison | CC BY 4.0 | yes | core | allowed | allowed | allowed | allowed |
+| jst-macrohistory | JST licence terms | no | on hold until licence confirmed | allowed | ask-owner | ask-owner | blocked |
+| reinhart-rogoff | No terms stated | yes | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| laeven-valencia | IMF copyright and usage terms | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| imf-hpdd | IMF Copyright and Usage | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| boc-boe-defaults | Bank of Canada Terms of Use | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| wb-inflation | Not stated on the page | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| worldbank-wdi | CC BY 4.0 | yes | core | allowed | allowed | allowed | allowed |
+| gsdb | GSDB terms | yes | research-only environment | allowed-with-conditions | ask-owner | blocked | blocked |
+| official-sanctions-lists | Public government data (US works public domain; UN and EU reuse terms to check) | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| owid-energy | CC BY 4.0 (OWID processing); upstream terms apply | yes | core | allowed | allowed | allowed | allowed |
+| energy-institute | EI terms and conditions (not read) | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| nelda | Not stated on the page checked | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| gw-statelist | To check | no | on hold until licence confirmed | allowed-with-conditions | ask-owner | ask-owner | ask-owner |
+| gdelt | Free use with citation | no | on hold until licence confirmed | allowed | ask-owner | ask-owner | ask-owner |
+| acled | ACLED terms of use | yes | on hold until licence confirmed | ask-owner | ask-owner | blocked | ask-owner |
 
 ## Sources
 

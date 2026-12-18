@@ -363,3 +363,16 @@ def test_hx002_end_to_end_synthetic(monkeypatch):
 def test_core_sources_are_commercial_grade():
     from ewlab.history import hx002
     licence.require(inventory.load(), hx002.CORE_SOURCES, "commercial")
+
+
+def test_environments_follow_med_decision():
+    src = {s["id"]: s for s in inventory.load()}
+    assert licence.environment(src["ucdp-prio-acd"]) == licence.CORE
+    assert licence.environment(src["maddison"]) == licence.CORE
+    assert licence.environment(src["vdem"]) == licence.CORE  # share-alike, commercial allowed
+    assert licence.environment(src["cow-mid"]) == licence.RESEARCH
+    assert licence.environment(src["gtd"]) == licence.RESEARCH
+    assert licence.environment(src["archigos"]) == licence.HOLD  # licence not stated
+    assert licence.environment(src["acled"]) == licence.HOLD
+    from ewlab.history import hx002
+    assert all(licence.environment(src[i]) == licence.CORE for i in hx002.CORE_SOURCES)
