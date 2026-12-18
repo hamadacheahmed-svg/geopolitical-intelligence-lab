@@ -99,7 +99,10 @@ export function CountryRisk({ iso3, name }: { iso3: string; name: string }) {
     <section>
       <SectionHead title="Five risk categories (in development)">
         Lab monitoring of {name} across GIL&apos;s five categories, from the{" "}
-        <Link href="/risk-monitor">risk monitor</Link>. Data, not analyst judgement.
+        <Link href="/risk-monitor" className="underline">
+          risk monitor
+        </Link>
+        . Data, not analyst judgement.
       </SectionHead>
       <dl className="grid gap-x-6 gap-y-3 text-[14px] min-[800px]:grid-cols-[240px_1fr]">
         {rows.map((x) => (
