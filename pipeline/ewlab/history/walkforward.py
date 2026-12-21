@@ -172,7 +172,7 @@ def scores(y: np.ndarray, p: np.ndarray) -> dict:
 
 
 def _cluster_boot(groups, n_boot: int, seed: int):
-    g = pd.Series(groups).astype("category").cat.codes.to_numpy()
+    g = pd.Series(groups).astype("category").cat.codes.to_numpy().astype(np.int64)
     k = int(g.max()) + 1
     w = np.random.default_rng(seed).multinomial(k, np.full(k, 1 / k), size=n_boot)
     return g, k, w
@@ -272,3 +272,68 @@ def gate(report: dict, model: str, max_rel_calibration_error: float = 0.25) -> d
     if r["base_rate"] > 0 and abs(r["mean_forecast"] - r["base_rate"]) / r["base_rate"] > max_rel_calibration_error:
         reasons.append("mean forecast more than 25% away from the observed rate")
     return {"model": model, "passed": not reasons, "reasons": reasons}
+
+
+# ------------------------------------------------------------ dependence-robust intervals
+def _brier_sums(y, p, ref, codes, k):
+    return (np.bincount(codes, (p - y) ** 2, minlength=k), np.bincount(codes, (ref - y) ** 2, minlength=k))
+
+
+def block_skill(y, p, ref, blocks, n_boot: int = 1000, seed: int = 0) -> dict:
+    """Brier skill of p against ref with a bootstrap over time blocks (e.g. 5-year groups of
+    origins): every forecast issued in a block is kept or dropped together, so shocks common to
+    all countries in the same years (end of the Cold War, the 2011 uprisings) are resampled as
+    one unit. Few blocks make this interval crude; it is reported next to the country one."""
+    return skill_vs(y, p, ref, blocks, n_boot, seed)
+
+
+def twoway_skill(y, p, ref, units, blocks, n_boot: int = 1000, seed: int = 0) -> dict:
+    """Two-way ("pigeonhole") bootstrap: countries and time blocks are resampled independently
+    and each (country, block) cell gets the product of the two draw counts. It allows for
+    dependence within a country over time *and* across countries within the same years."""
+    u = pd.Series(units).astype("category").cat.codes.to_numpy().astype(np.int64)
+    b = pd.Series(blocks).astype("category").cat.codes.to_numpy().astype(np.int64)
+    ku, kb = int(u.max()) + 1, int(b.max()) + 1
+    cell = u * kb + b
+    a, r = _brier_sums(y, p, ref, cell, ku * kb)
+    a, r = a.reshape(ku, kb), r.reshape(ku, kb)
+    rng = np.random.default_rng(seed)
+    wu = rng.multinomial(ku, np.full(ku, 1 / ku), size=n_boot)
+    wb = rng.multinomial(kb, np.full(kb, 1 / kb), size=n_boot)
+    num = np.einsum("iu,ub,ib->i", wu, a, wb)
+    den = np.einsum("iu,ub,ib->i", wu, r, wb)
+    s = 1 - num[den > 0] / den[den > 0]
+    point = 1 - a.sum() / r.sum() if r.sum() else float("nan")
+    return {"skill": float(point), "lo": float(np.quantile(s, 0.025)), "hi": float(np.quantile(s, 0.975))}
+
+
+def leave_one_group_out(y, p, ref, groups, units, n_boot: int = 1000, seed: int = 0) -> dict:
+    """Skill of p against ref with each group (e.g. region) removed in turn, so a gain that
+    lives in one region only shows up as a large drop."""
+    groups = np.asarray(groups, dtype=object)
+    out = {}
+    for g in sorted({x for x in groups if x is not None and x == x}):
+        m = groups != g
+        if m.sum() and y[m].sum():
+            out[str(g)] = skill_vs(y[m], p[m], ref[m], np.asarray(units)[m], n_boot, seed)
+    return out
+
+
+def matched_recall_false_alarms(y, p, ref, ref_threshold: float = 0.1) -> dict:
+    """False alarms of p at the highest threshold whose recall is at least the recall of ref at
+    `ref_threshold`, compared with ref's false alarms at that threshold."""
+    y = y.astype(int)
+    ev = y.sum()
+    ra = ref >= ref_threshold
+    target_recall = (ra & (y == 1)).sum() / ev if ev else float("nan")
+    ref_fa = int((ra & (y == 0)).sum())
+    cand = np.unique(np.round(p, 6))[::-1]
+    th_ok = None
+    for th in cand:  # descending: first threshold reaching the recall is the highest one
+        if ((p >= th) & (y == 1)).sum() / ev >= target_recall:
+            th_ok = float(th)
+            break
+    fa = int(((p >= th_ok) & (y == 0)).sum()) if th_ok is not None else None
+    return {"ref_threshold": ref_threshold, "recall": float(target_recall), "ref_false_alarms": ref_fa,
+            "threshold": th_ok, "false_alarms": fa,
+            "reduction": (1 - fa / ref_fa) if fa is not None and ref_fa else None}

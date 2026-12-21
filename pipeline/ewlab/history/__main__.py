@@ -6,6 +6,8 @@
     python -m ewlab.history probe OUT.json                # reach sources, profile open files (Actions)
     python -m ewlab.history hx001 OUT_DIR                 # run experiment HX001 (Actions)
     python -m ewlab.history hx002 OUT_DIR                 # run experiment HX002 (Actions)
+    python -m ewlab.history hx003-inputs OUT_DIR          # describe HX003 inputs, no model (Actions)
+    python -m ewlab.history hx003 OUT_DIR                 # run experiment HX003 (Actions)
 """
 
 from __future__ import annotations
@@ -69,6 +71,10 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("out")
     f = sub.add_parser("hx002")
     f.add_argument("out")
+    g = sub.add_parser("hx003-inputs")
+    g.add_argument("out")
+    h = sub.add_parser("hx003")
+    h.add_argument("out")
     args = ap.parse_args(argv)
 
     if args.cmd == "inventory":
@@ -96,6 +102,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "hx002":
         from . import hx002
         return hx002.main(args.out)
+    if args.cmd == "hx003-inputs":
+        from . import hx003
+        return hx003.inputs(args.out)
+    if args.cmd == "hx003":
+        from . import hx003
+        return hx003.main(args.out)
     return 2
 
 

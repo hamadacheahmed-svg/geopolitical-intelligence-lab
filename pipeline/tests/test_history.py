@@ -3,6 +3,7 @@ the code, not real conflicts, states or crises."""
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -394,3 +395,66 @@ def test_parse_owid_regime_labels():
     raw = pd.DataFrame({"Entity": ["A", "A"], "Code": ["AAA", "AAA"], "Year": [1950, 1951],
                         "regime_row_owid": ["Closed autocracy", "Liberal democracy"]})
     assert list(d.parse_owid(raw, "row")["row"]) == [0, 3]
+
+
+# ------------------------------------------------------------------------------ HX003
+def test_twoway_and_block_intervals_are_wider_than_needed_when_years_are_shocked():
+    """SYNTHETIC: a model gain that exists only in some years must give a wide time-block and
+    two-way interval, while the country bootstrap (which ignores common shocks) stays narrow."""
+    rng = np.random.default_rng(1)
+    units = np.repeat(np.arange(100), 30)
+    years = np.tile(np.arange(30), 100)
+    y = (rng.random(3000) < 0.2).astype(float)
+    ref = np.full(3000, 0.2)
+    good = (years // 5) % 2 == 0                       # model helps only in alternate 5-year blocks
+    p = np.where(good, np.where(y == 1, 0.5, 0.1), np.where(y == 1, 0.1, 0.35))
+    blocks = years // 5
+    c = wf.skill_vs(y, p, ref, units, 300, 0)
+    b = wf.block_skill(y, p, ref, blocks, 300, 0)
+    t = wf.twoway_skill(y, p, ref, units, blocks, 300, 0)
+    assert (b["hi"] - b["lo"]) > 2 * (c["hi"] - c["lo"])
+    assert (t["hi"] - t["lo"]) >= (b["hi"] - b["lo"]) * 0.9
+    assert abs(t["skill"] - c["skill"]) < 1e-12
+
+
+def test_matched_recall_false_alarms():
+    y = np.array([1, 1, 0, 0, 0, 0, 1, 0])
+    ref = np.array([.2, .2, .2, .2, .2, .2, .05, .2])     # recall 2/3 at 0.1 with 5 false alarms
+    p = np.array([.6, .5, .4, .1, .1, .1, .1, .1])
+    r = wf.matched_recall_false_alarms(y, p, ref, 0.1)
+    assert r["ref_false_alarms"] == 5 and r["threshold"] == 0.5 and r["false_alarms"] == 0 and r["reduction"] == 1.0
+
+
+def test_hx003_end_to_end_synthetic(monkeypatch):
+    from ewlab.history import hx003
+    hx002, panel, _, _, _ = _hx002_panel(n_states=40, first=1946, last=2020)
+    regions = ["Africa", "Americas", "Asia and Oceania", "Europe", "Middle East"]
+    monkeypatch.setattr(data, "region_of", lambda g: regions[int(g) % 5])
+    monkeypatch.setattr(hx003, "N_BOOT", 40)
+    rng = np.random.default_rng(3)
+    wdi = pd.DataFrame([(f"Z{i:02d}", t, rng.normal(2, 3), rng.lognormal(1.5, 1)) for i in range(40) for t in range(1960, 2021)],
+                       columns=["iso3", "year", "wdi_growth", "wdi_infl_raw"])
+    p = hx003.add_hx003_features(panel, wdi, None)
+    assert p["region_conflict_share"].between(0, 1).all()
+    # the spillover share excludes the state itself
+    row = p[(p["t"] == 2000)].iloc[0]
+    same = p[(p["t"] == 2000) & (p["region"] == row["region"]) & (p["unit"] != row["unit"])]
+    assert abs(row["region_conflict_share"] - same["intra"].mean()) < 1e-12
+    sp = hx003.specs([])
+    res = {}
+    for h in hx003.HORIZONS:
+        df = hx003.prepare(p, h, [])
+        # features are lagged: the value used at t is the true value of t-1
+        u = df[df["unit"] == df["unit"].iloc[0]].set_index("t")
+        tru = p[p["unit"] == df["unit"].iloc[0]].set_index("t")
+        assert u.loc[2000, "wdi_growth"] == tru.loc[1999, "wdi_growth"]
+        assert u.loc[2000, "log_gdppc"] == tru.loc[1998, "log_gdppc"]
+        pred = hx003.predict(df, sp, h, 2020 - h)
+        assert pred["t"].min() == 1990
+        plc = hx003.placebo_skills(df, pred, h, 2020 - h, [], n=2) if h == 5 else None
+        res[f"h{h}"] = hx003.analyse(pred, sp, h, plc)
+    d = hx003.verdict(res["h5"], res["h1"])
+    assert d["verdict"] in ("FAILED", "SUPPORTED-FRAGILE", "SUPPORTED-ROBUST")
+    assert set(res["h5"]["leave_one_region_out"]) == set(regions)
+    s = hx003.summary({"protocol_version": "t", "data": {}, "results": res, "decision": d})
+    json.dumps(s, default=float)
