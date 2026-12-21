@@ -353,14 +353,16 @@ def _recal_design(p: np.ndarray, onset: np.ndarray) -> np.ndarray:
 
 def run_recalibrated(df: pd.DataFrame, specs: list[ModelSpec], h: int, first_origin: int,
                      last_origin: int | None = None, seed: int = 0, window: int = 10,
-                     n_folds: int = 5, min_events: int = 10) -> pd.DataFrame:
+                     n_folds: int = 5, min_events: int = 10, onset_col: str = "onset_case") -> pd.DataFrame:
     """Walk-forward forecasts plus a recalibrated copy (column `<name>_rc`) of every non-
     climatology model. At origin T, using only resolved rows (t + h <= T):
     1. out-of-fold predictions for every resolved row from a country-grouped K-fold fit;
     2. a logistic recalibration on the rows of the last `window` resolved years,
        y ~ logit(p) + onset + onset * logit(p) (separate intercept and slope for onset cases);
     3. the model refitted on all resolved rows, its forecasts for the rows dated T passed
-       through that recalibration. Fewer than `min_events` events in the window -> no change."""
+       through that recalibration. Fewer than `min_events` events in the window -> no change.
+    `onset_col` is the onset flag given to the recalibration. It is a model input, so it must
+    respect the publication lags; `onset_case` (true status in year t) does not."""
     from sklearn.model_selection import GroupKFold
 
     parts = []
@@ -382,8 +384,8 @@ def run_recalibrated(df: pd.DataFrame, specs: list[ModelSpec], h: int, first_ori
             for a, b in GroupKFold(n_splits=n_folds).split(train, groups=train["unit"]):
                 oof[b] = s.fit_predict(train.iloc[a], train.iloc[b], seed=seed)
             cal = LogisticRegression(C=1e6, max_iter=2000)
-            cal.fit(_recal_design(oof[win], train["onset_case"].to_numpy()[win]), yw.astype(int))
-            out[s.name + "_rc"] = np.clip(cal.predict_proba(_recal_design(p_test, test["onset_case"].to_numpy()))[:, 1], EPS, 1 - EPS)
+            cal.fit(_recal_design(oof[win], train[onset_col].to_numpy()[win]), yw.astype(int))
+            out[s.name + "_rc"] = np.clip(cal.predict_proba(_recal_design(p_test, test[onset_col].to_numpy()))[:, 1], EPS, 1 - EPS)
         parts.append(out)
     if not parts:
         raise ValueError("no folds: not enough history before the first origin")

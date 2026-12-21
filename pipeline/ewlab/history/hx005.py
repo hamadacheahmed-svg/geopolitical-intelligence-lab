@@ -16,11 +16,19 @@ import pandas as pd
 
 from . import hx002, hx003, hx004, inventory, licence, provenance, walkforward as wf
 
-PROTOCOL_VERSION = "1.0"
+PROTOCOL_VERSION = "1.1"
 SEED = 20261223
 N_BOOT = 1000
 N_PLACEBO = 20
 WINDOW, N_FOLDS, MIN_EVENTS = 10, 5, 10
+
+
+def add_known_onset(df: pd.DataFrame) -> pd.DataFrame:
+    """v1.1: the onset flag as known at forecast time (one-year publication lag, as for every
+    ACD and coup feature). A state's first year has no earlier record and counts as onset."""
+    df = df.sort_values(["unit", "t"]).copy()
+    df["onset_known"] = df.groupby("unit")["onset_case"].shift(1).fillna(1).astype(int)
+    return df
 
 
 def _specs(names: list[tuple[str, bool]]) -> list[wf.ModelSpec]:
@@ -38,7 +46,7 @@ def placebo_rc(df, pred, test_spec: wf.ModelSpec, added: list[str], comparator: 
         for _, idx in sh.groupby("t").groups.items():
             idx = np.asarray(idx)
             sh.loc[idx, added] = sh.loc[rng.permutation(idx), added].to_numpy()
-        pp = wf.run_recalibrated(sh, [test_spec], h, first, last, seed=SEED, window=WINDOW, n_folds=N_FOLDS, min_events=MIN_EVENTS)
+        pp = wf.run_recalibrated(sh, [test_spec], h, first, last, seed=SEED, window=WINDOW, n_folds=N_FOLDS, min_events=MIN_EVENTS, onset_col="onset_known")
         p = pred[["unit", "t"]].merge(pp[["unit", "t", test_spec.name + "_rc"]], on=["unit", "t"], how="left")[test_spec.name + "_rc"].to_numpy()[m]
         out.append(float(1 - np.mean((p - y) ** 2) / np.mean((r - y) ** 2)))
     return out
@@ -46,9 +54,10 @@ def placebo_rc(df, pred, test_spec: wf.ModelSpec, added: list[str], comparator: 
 
 def run_target(df: pd.DataFrame, ref: wf.ModelSpec, test: wf.ModelSpec, added: list[str], h: int,
                last: int, splits, n_placebo: int = N_PLACEBO) -> dict:
+    df = add_known_onset(df)
     sp = [wf.ModelSpec("climatology", "climatology", baseline=True), ref, test]
     pred = wf.run_recalibrated(df, sp, h, hx004.FIRST_ORIGIN, last, seed=SEED, window=WINDOW, n_folds=N_FOLDS,
-                               min_events=MIN_EVENTS)
+                               min_events=MIN_EVENTS, onset_col="onset_known")
     pred = pred.merge(df[["unit", "t", "block"]], on=["unit", "t"], how="left")
     on = pred["onset_case"].to_numpy(bool)
     y = pred["y"].to_numpy(float)[on]
@@ -95,10 +104,18 @@ def experiment(panel: pd.DataFrame, extra_cols: list[str], last_pv: int, last_co
                                           last_pv, hx003.SPLITS, n_placebo),
             "PI_new_coup": run_target(coup_df, c_ref, c_test, hx004.coup_added(extra_cols), hx004.H_COUP,
                                       last_coup, hx004.SPLITS_COUP, n_placebo)}
+    # Sensitivity (v1.1, not decisive): outcomes also known one year later, so training and
+    # recalibration rows need t + h <= T - 1. Passing h + 1 changes only that cutoff.
+    strict = {"PV_new_conflict": run_target(pv_df, pv_ref, pv_test, hx003.added_features(extra_cols),
+                                            hx003.PRIMARY_H + 1, last_pv, hx003.SPLITS, 0),
+              "PI_new_coup": run_target(coup_df, c_ref, c_test, hx004.coup_added(extra_cols), hx004.H_COUP + 1,
+                                        last_coup, hx004.SPLITS_COUP, 0)}
     # Protocol section 6: the recalibration hypothesis holds only if at least one target is not
     # FAILED and also passes the onset calibration rule (S3).
     res["programme_decision"] = {"recalibration_hypothesis_supported": any(
         r["decision"]["verdict"] != "FAILED" and r["decision"]["criteria"]["S3_onset_calibration"] for r in res.values())}
+    res["sensitivity_strict_outcome_lag"] = {k: {c: v[c] for c in ("comparator", "primary", "two_way", "splits", "scores_onset", "calibration_onset_rule")}
+                                             for k, v in strict.items()}
     return res
 
 

@@ -1,4 +1,8 @@
-# HX005 protocol v1.0: one pre-specified recalibration test
+# HX005 protocol v1.1: one pre-specified recalibration test
+
+**v1.1 was frozen on 21 December 2026 after the v1.0 results had been seen.** It corrects one
+timing flaw and three wording errors; see §9. Decision rules, data, models, window and seeds are
+unchanged. The text below is v1.0 as frozen (commit 04acf52); where §9 differs, §9 applies.
 
 Frozen 21 December 2026, before any HX005 model was fitted on real data. Med chose HX005 on 21
 December 2026 (decision card "Choose the next step after HX004", option "HX005 recalibration
@@ -105,4 +109,18 @@ project files.
 
 ## 9. Deviation log
 
-None yet.
+**v1.1 (21 December 2026, after runs 50894244314 and 50894263103 of v1.0).**
+
+1. *Timing flaw (changes the computation).* The recalibration in §4 used the onset flag for
+   year T itself. Every other conflict and coup input is lagged one year, so v1.0 gave the
+   recalibration information the lag rule forbids. v1.1 uses the flag as known one year earlier
+   (`onset_known`); a state's first year counts as onset. The evaluation population is
+   unchanged. **The v1.1 verdict replaces the v1.0 verdict, whichever way it goes.** Both are
+   reported.
+2. *Added sensitivity (not decisive).* Training and recalibration outcomes also delayed one
+   year (t + h ≤ T − 1), because outcome data for year T are published in T + 1.
+3. *Wording errors in v1.0.* (a) §1 describes the PV-NEW population as "no conflict in the last
+   ten years". The HX003 primary population, and the code, is no intrastate conflict in years
+   t and t − 1. (b) The AUCs quoted for new conflicts (0.61→0.72) are HX002's; HX003's are
+   0.71→0.82. (c) "Brier skill is not positive" is true of HX004 only; HX003's was +3.6% with
+   an interval that just included zero.

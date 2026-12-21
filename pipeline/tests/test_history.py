@@ -557,3 +557,25 @@ def test_hx005_end_to_end_synthetic(monkeypatch):
         assert r["comparator"] in (("ten_year", "ten_year_rc") if k.startswith("PV") else ("recent_coup", "recent_coup_rc"))
         assert len(r["placebo"]["skills"]) == 2 if "skills" in r["placebo"] else True
     json.dumps(res, default=float)
+
+
+def test_hx005_onset_flag_respects_publication_lag():
+    from ewlab.history import hx005
+    df = pd.DataFrame({"unit": ["A"] * 4 + ["B"] * 2, "t": [2000, 2001, 2002, 2003, 2000, 2001],
+                       "onset_case": [1, 0, 0, 1, 0, 1]})
+    out = hx005.add_known_onset(df)
+    assert out["onset_known"].tolist() == [1, 1, 0, 0, 1, 0]
+    assert out["onset_case"].tolist() == df["onset_case"].tolist()
+
+
+def test_run_recalibrated_uses_the_given_onset_column():
+    from ewlab.history import walkforward as wf
+    rng = np.random.default_rng(4)
+    df = pd.DataFrame([(f"U{u}", t, rng.normal(), int(rng.random() < 0.2), "R", int(rng.random() < 0.7))
+                       for u in range(40) for t in range(1970, 2003)], columns=["unit", "t", "x", "y", "region", "onset_case"])
+    df["onset_known"] = 1 - df["onset_case"].shift(1).fillna(0).astype(int)
+    sp = [wf.ModelSpec("m", "logit", ("x",))]
+    a = wf.run_recalibrated(df, sp, 1, 2000, 2001, onset_col="onset_known")
+    flipped = df.assign(onset_case=1 - df["onset_case"])
+    b = wf.run_recalibrated(flipped, sp, 1, 2000, 2001, onset_col="onset_known")
+    assert np.allclose(a["m_rc"], b["m_rc"])
