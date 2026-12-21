@@ -1,0 +1,621 @@
+{
+  "run_id": "20261221T202748Z-exp002-da6bdc",
+  "experiment": "exp002-forecast-evaluation",
+  "lab_model_version": "lab-benchmarks-0.1.0",
+  "sources": [
+    {
+      "dataset": "Version 2 public snapshot: meta.json",
+      "path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/meta.json",
+      "sha256": "c1e110c7644a550b1ffe7fcc889dd89bfeb1b0faabaa6b048d4916af30ed4f8e"
+    },
+    {
+      "dataset": "Version 2 public snapshot: forecasts.json",
+      "path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/forecasts.json",
+      "sha256": "578a5754dc12badf7a3af96d23d8a86aa339675dee547c672865f7eb7d6c466d"
+    },
+    {
+      "dataset": "Version 2 public snapshot: history.json",
+      "path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/history.json",
+      "sha256": "ce9c6f44c78053f7164e1b48a58896f80929cc2e86a83c53e0e111784327fcde"
+    },
+    {
+      "dataset": "Version 2 public snapshot: evaluation.json",
+      "path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/evaluation.json",
+      "sha256": "c9102cf8aa96fd8fee1a8c42a2766c9ae83f90279442ee6d8f4fff02f496fcf1"
+    },
+    {
+      "dataset": "Supabase ew_forecasts and ew_latest_forecasts (read-only, publishable key)",
+      "url": "https://ecctvimxaioqfzyusacx.supabase.co",
+      "rows": 1302
+    },
+    {
+      "dataset": "Version 2 public snapshot: backtest-90d.csv",
+      "path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/backtest-90d.csv",
+      "sha256": "b2235a2ec58d542b9f3b25a2a47994d9d9f246f74f068d4076a8696a07433e4a"
+    }
+  ],
+  "collection_date": "V2 snapshot generated 2026-12-21T20:23:31+00:00 (data cutoff 2026-11-30)",
+  "processing": "Forecast validation rules; prospective Brier/log-loss/AUC/Murphy scoring of resolved V2 forecasts; independent yearly rolling-origin backtest (train to Nov of the previous year) of climatology, persistence and a 3-feature pooled logit on the 30-day target.",
+  "software": {
+    "python": "3.12.16",
+    "python_executable": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+    "pandas": "3.0.5",
+    "numpy": "2.5.5",
+    "statsmodels": "0.15.0",
+    "httpx": "0.29.0"
+  },
+  "geographic_scope": {
+    "description": "217 countries (V2 forecast universe), country-months 2012-11 to 2026-10",
+    "unit": "country-month",
+    "iso3_count": 217,
+    "iso3": [
+      "ABW",
+      "AFG",
+      "AGO",
+      "ALB",
+      "AND",
+      "ARE",
+      "ARG",
+      "ARM",
+      "ASM",
+      "ATG",
+      "AUS",
+      "AUT",
+      "AZE",
+      "BDI",
+      "BEL",
+      "BEN",
+      "BFA",
+      "BGD",
+      "BGR",
+      "BHR",
+      "BHS",
+      "BIH",
+      "BLR",
+      "BLZ",
+      "BMU",
+      "BOL",
+      "BRA",
+      "BRB",
+      "BRN",
+      "BTN",
+      "BWA",
+      "CAF",
+      "CAN",
+      "CHE",
+      "CHI",
+      "CHL",
+      "CHN",
+      "CIV",
+      "CMR",
+      "COD",
+      "COG",
+      "COL",
+      "COM",
+      "CPV",
+      "CRI",
+      "CUB",
+      "CUW",
+      "CYM",
+      "CYP",
+      "CZE",
+      "DEU",
+      "DJI",
+      "DMA",
+      "DNK",
+      "DOM",
+      "DZA",
+      "ECU",
+      "EGY",
+      "ERI",
+      "ESP",
+      "EST",
+      "ETH",
+      "FIN",
+      "FJI",
+      "FRA",
+      "FRO",
+      "FSM",
+      "GAB",
+      "GBR",
+      "GEO",
+      "GHA",
+      "GIB",
+      "GIN",
+      "GMB",
+      "GNB",
+      "GNQ",
+      "GRC",
+      "GRD",
+      "GRL",
+      "GTM",
+      "GUM",
+      "GUY",
+      "HKG",
+      "HND",
+      "HRV",
+      "HTI",
+      "HUN",
+      "IDN",
+      "IMN",
+      "IND",
+      "IRL",
+      "IRN",
+      "IRQ",
+      "ISL",
+      "ISR",
+      "ITA",
+      "JAM",
+      "JOR",
+      "JPN",
+      "KAZ",
+      "KEN",
+      "KGZ",
+      "KHM",
+      "KIR",
+      "KNA",
+      "KOR",
+      "KWT",
+      "LAO",
+      "LBN",
+      "LBR",
+      "LBY",
+      "LCA",
+      "LIE",
+      "LKA",
+      "LSO",
+      "LTU",
+      "LUX",
+      "LVA",
+      "MAC",
+      "MAF",
+      "MAR",
+      "MCO",
+      "MDA",
+      "MDG",
+      "MDV",
+      "MEX",
+      "MHL",
+      "MKD",
+      "MLI",
+      "MLT",
+      "MMR",
+      "MNE",
+      "MNG",
+      "MNP",
+      "MOZ",
+      "MRT",
+      "MUS",
+      "MWI",
+      "MYS",
+      "NAM",
+      "NCL",
+      "NER",
+      "NGA",
+      "NIC",
+      "NLD",
+      "NOR",
+      "NPL",
+      "NRU",
+      "NZL",
+      "OMN",
+      "PAK",
+      "PAN",
+      "PER",
+      "PHL",
+      "PLW",
+      "PNG",
+      "POL",
+      "PRI",
+      "PRK",
+      "PRT",
+      "PRY",
+      "PSE",
+      "PYF",
+      "QAT",
+      "ROU",
+      "RUS",
+      "RWA",
+      "SAU",
+      "SDN",
+      "SEN",
+      "SGP",
+      "SLB",
+      "SLE",
+      "SLV",
+      "SMR",
+      "SOM",
+      "SRB",
+      "SSD",
+      "STP",
+      "SUR",
+      "SVK",
+      "SVN",
+      "SWE",
+      "SWZ",
+      "SXM",
+      "SYC",
+      "SYR",
+      "TCA",
+      "TCD",
+      "TGO",
+      "THA",
+      "TJK",
+      "TKM",
+      "TLS",
+      "TON",
+      "TTO",
+      "TUN",
+      "TUR",
+      "TUV",
+      "TZA",
+      "UGA",
+      "UKR",
+      "URY",
+      "USA",
+      "UZB",
+      "VCT",
+      "VEN",
+      "VGB",
+      "VIR",
+      "VNM",
+      "VUT",
+      "WSM",
+      "XKX",
+      "YEM",
+      "ZAF",
+      "ZMB",
+      "ZWE"
+    ],
+    "period": [
+      "2012-11",
+      "2026-10"
+    ]
+  },
+  "assumptions": [
+    "The 30-day target equals 'any state-based GED event in the next calendar month', as V2 defines it.",
+    "Countries absent from history.json (no GED event of any type since 2011-11) are given zero counts.",
+    "Lab benchmarks use fewer features than V2 on purpose: they are yardsticks, not competitors.",
+    "V2's yearly Brier scores are copied from evaluation.json; only the lab's numbers are recomputed here."
+  ],
+  "confidence_and_limitations": [
+    "Lab and V2 backtests use the same test years but not necessarily identical rows, so compare levels, not tiny gaps.",
+    "No prospective (live) scores exist until V2 forecast windows close and are resolved.",
+    "Conflict persistence makes every model look good on Brier; skill vs persistence is the more honest yardstick.",
+    "All numbers are experimental research outputs, not confirmed predictions."
+  ],
+  "status": "experimental",
+  "created_at": "2026-12-21T20:27:48+00:00",
+  "git_commit": "84ce542d9eb52fa8b940c87d681a3cf981cf31b9",
+  "results": {
+    "snapshot_validation": {
+      "name": "forecasts",
+      "rows": 651,
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        "11 point forecasts fall outside their own p10-p90 interval"
+      ]
+    },
+    "supabase_consistency": {
+      "supabase_rows_total": 1302,
+      "latest_rows": 651,
+      "matched_rows": 651,
+      "max_abs_probability_difference": 0.0,
+      "same_data_cutoff": true
+    },
+    "prospective": {
+      "resolved_forecasts": 217,
+      "by_horizon": {
+        "30": {
+          "n": 217,
+          "positives": 38,
+          "base_rate": 0.17511520737327188,
+          "brier": 0.03361137907834102,
+          "log_loss": 0.10932676440291855,
+          "roc_auc": 0.987797706556895,
+          "murphy_reliability": 0.005268350487132918,
+          "murphy_resolution": 0.11532635114399556,
+          "murphy_uncertainty": 0.14444987151988786,
+          "murphy_brier_from_decomposition": 0.034391870863025226
+        }
+      }
+    },
+    "lab_backtest_30d": {
+      "climatology": {
+        "n": 33418,
+        "positives": 4827,
+        "base_rate": 0.14444311448919744,
+        "brier": 0.12375008238695877,
+        "log_loss": 0.4137204870214108,
+        "roc_auc": 0.5144673210845598,
+        "murphy_reliability": 0.00018763468368281842,
+        "murphy_resolution": 0.0,
+        "murphy_uncertainty": 0.12357930116585804,
+        "murphy_brier_from_decomposition": 0.12376693584954086,
+        "brier_skill_vs_reference": 0.0
+      },
+      "persistence": {
+        "n": 33418,
+        "positives": 4827,
+        "base_rate": 0.14444311448919744,
+        "brier": 0.036483296320862744,
+        "log_loss": 0.15229339959128635,
+        "roc_auc": 0.9172397009560778,
+        "murphy_reliability": 1.2778454115566747e-05,
+        "murphy_resolution": 0.0871348658357922,
+        "murphy_uncertainty": 0.12357930116585804,
+        "murphy_brier_from_decomposition": 0.0364572137841814,
+        "brier_skill_vs_reference": 0.7051856805494339
+      },
+      "lab_logit": {
+        "n": 33418,
+        "positives": 4827,
+        "base_rate": 0.14444311448919744,
+        "brier": 0.02592597985423708,
+        "log_loss": 0.09185763114417887,
+        "roc_auc": 0.9807006920582583,
+        "murphy_reliability": 5.4501448383791825e-05,
+        "murphy_resolution": 0.09760592466967498,
+        "murphy_uncertainty": 0.12357930116585804,
+        "murphy_brier_from_decomposition": 0.026027877944566846,
+        "brier_skill_vs_reference": 0.7904972719681256
+      }
+    },
+    "r_scoring_cross_check": {
+      "packages": "R_SCORE_OK verification 1.45 scoringRules 1.1.3",
+      "max_abs_difference": 2.1933857508038557e-11,
+      "agrees": true,
+      "differences": {
+        "climatology": {
+          "brier": 2.7102348143515087e-12,
+          "log_loss": 2.220446049250313e-16,
+          "roc_auc": 1.1102230246251565e-16
+        },
+        "persistence": {
+          "brier": 2.1933857508038557e-11,
+          "log_loss": 3.608224830031759e-16,
+          "roc_auc": 2.220446049250313e-16
+        },
+        "lab_logit": {
+          "brier": 7.893921627477596e-12,
+          "log_loss": 2.7755575615628914e-17,
+          "roc_auc": 2.220446049250313e-16
+        }
+      }
+    },
+    "common_test_years": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "mean_brier_by_model": {
+      "V2 xgb": 0.024393880047406055,
+      "V2 logit": 0.024719197758490068,
+      "lab logit": 0.02602811403413924,
+      "V2 history": 0.033179987567710525,
+      "lab persistence": 0.036611128138157395,
+      "lab climatology": 0.12397219208771643,
+      "V2 climatology": 0.12478098718343536
+    },
+    "v2_backtest_90d_rescored": {
+      "p_climatology": {
+        "n": 38192,
+        "positives": 6466,
+        "base_rate": 0.16930247172182655,
+        "brier": 0.14147703120268118,
+        "log_loss": 0.4581019842777245,
+        "roc_auc": 0.5255334792406189,
+        "murphy_reliability": 0.0009645100824480993,
+        "murphy_resolution": 0.0,
+        "murphy_uncertainty": 0.14063914479070666,
+        "murphy_brier_from_decomposition": 0.14160365487315477,
+        "brier_skill_vs_reference": 0.0
+      },
+      "p_history": {
+        "n": 38192,
+        "positives": 6466,
+        "base_rate": 0.16930247172182655,
+        "brier": 0.03306390283804985,
+        "log_loss": 0.12609673066415567,
+        "roc_auc": 0.95844204266508,
+        "murphy_reliability": 0.00029571404315154205,
+        "murphy_resolution": 0.1078778669156006,
+        "murphy_uncertainty": 0.14063914479070666,
+        "murphy_brier_from_decomposition": 0.0330569919182576,
+        "brier_skill_vs_reference": 0.7662949062686916
+      },
+      "p_logit": {
+        "n": 38192,
+        "positives": 6466,
+        "base_rate": 0.16930247172182655,
+        "brier": 0.026779372070339338,
+        "log_loss": 0.09531771061716719,
+        "roc_auc": 0.9875459122330688,
+        "murphy_reliability": 0.00016255411410343777,
+        "murphy_resolution": 0.11353020700730726,
+        "murphy_uncertainty": 0.14063914479070666,
+        "murphy_brier_from_decomposition": 0.027271491897502845,
+        "brier_skill_vs_reference": 0.8107157618258544
+      },
+      "p_xgb": {
+        "n": 38192,
+        "positives": 6466,
+        "base_rate": 0.16930247172182655,
+        "brier": 0.026342340198677733,
+        "log_loss": 0.09427111634593267,
+        "roc_auc": 0.9880824498681186,
+        "murphy_reliability": 0.00015055598349177044,
+        "murphy_resolution": 0.1141371738671683,
+        "murphy_uncertainty": 0.14063914479070666,
+        "murphy_brier_from_decomposition": 0.026652526907030127,
+        "brier_skill_vs_reference": 0.8138048277183632
+      }
+    }
+  },
+  "schema_version": "2",
+  "confidence": {
+    "level": "medium",
+    "rationale": "Benchmarks are recomputed independently and cross-checked in R, but V2's own backtest rows are not available, so lab-vs-V2 gaps are approximate; no live forecast is resolved yet."
+  },
+  "upstream_sources": [
+    {
+      "source_id": "ucdp-ged",
+      "name": "UCDP Georeferenced Event Dataset (GED) and Candidate Events",
+      "provider": "Uppsala Conflict Data Program",
+      "url": "https://ucdp.uu.se/downloads/",
+      "licence": "CC BY 4.0",
+      "citation": "Sundberg, R. and Melander, E. (2013) 'Introducing the UCDP Georeferenced Event Dataset', Journal of Peace Research, 50(4), pp. 523-532. Candidate data: Hegre, H., Croicu, M., Eck, K. and H\u00f6gbladh, S. (2020) 'Introducing the UCDP Candidate Events Dataset', Research & Politics, 7(3). Also cite the annual release article listed on the UCDP download page.",
+      "version": "GED 26.1 + Candidate 26.0.11",
+      "retrieved_at": "2026-12-21T20:16:03+00:00",
+      "ingestion_status": "success",
+      "coverage": [
+        "1989-01-01",
+        "2026-11-30"
+      ],
+      "v2_run_id": "a3751b66-0cb4-4e78-96b2-4eb6b2387878"
+    },
+    {
+      "source_id": "vdem",
+      "name": "V-Dem democracy indices (via Our World in Data, or the official CSV)",
+      "provider": "V-Dem Institute; republished by Our World in Data",
+      "url": "https://v-dem.net/",
+      "licence": "CC BY-SA 4.0 (V-Dem); OWID processing CC BY 4.0",
+      "citation": "Coppedge, M. et al. (2026) V-Dem Country-Year Dataset v16. Varieties of Democracy (V-Dem) Project. Processed by Our World in Data. Check the exact citation in the V-Dem codebook.",
+      "version": "V-Dem (2026) \u2013 processed by Our World in Data",
+      "retrieved_at": "2026-12-21T20:18:03+00:00",
+      "ingestion_status": "success",
+      "coverage": [
+        "1789",
+        "2025"
+      ],
+      "v2_run_id": "a3751b66-0cb4-4e78-96b2-4eb6b2387878"
+    },
+    {
+      "source_id": "worldbank-wdi",
+      "name": "World Development Indicators",
+      "provider": "World Bank",
+      "url": "https://data.worldbank.org/",
+      "licence": "CC BY 4.0",
+      "citation": "World Bank (2026) World Development Indicators. Washington, DC: World Bank. Available at: https://data.worldbank.org/ (Accessed: date of the pipeline run).",
+      "version": "World Development Indicators (API v2)",
+      "retrieved_at": "2026-12-21T20:16:10+00:00",
+      "ingestion_status": "success",
+      "coverage": [
+        "1995",
+        "2025"
+      ],
+      "v2_run_id": "a3751b66-0cb4-4e78-96b2-4eb6b2387878"
+    }
+  ],
+  "inputs_archive": [
+    {
+      "name": "meta.json",
+      "original_path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/meta.json",
+      "sha256": "c1e110c7644a550b1ffe7fcc889dd89bfeb1b0faabaa6b048d4916af30ed4f8e",
+      "bytes": 999,
+      "archived_at": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/lab/workspace/evidence/inputs/c1e110c7644a550b1ffe7fcc889dd89bfeb1b0faabaa6b048d4916af30ed4f8e/meta.json"
+    },
+    {
+      "name": "forecasts.json",
+      "original_path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/forecasts.json",
+      "sha256": "578a5754dc12badf7a3af96d23d8a86aa339675dee547c672865f7eb7d6c466d",
+      "bytes": 184787,
+      "archived_at": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/lab/workspace/evidence/inputs/578a5754dc12badf7a3af96d23d8a86aa339675dee547c672865f7eb7d6c466d/forecasts.json"
+    },
+    {
+      "name": "history.json",
+      "original_path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/history.json",
+      "sha256": "ce9c6f44c78053f7164e1b48a58896f80929cc2e86a83c53e0e111784327fcde",
+      "bytes": 178151,
+      "archived_at": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/lab/workspace/evidence/inputs/ce9c6f44c78053f7164e1b48a58896f80929cc2e86a83c53e0e111784327fcde/history.json"
+    },
+    {
+      "name": "evaluation.json",
+      "original_path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/evaluation.json",
+      "sha256": "c9102cf8aa96fd8fee1a8c42a2766c9ae83f90279442ee6d8f4fff02f496fcf1",
+      "bytes": 71997,
+      "archived_at": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/lab/workspace/evidence/inputs/c9102cf8aa96fd8fee1a8c42a2766c9ae83f90279442ee6d8f4fff02f496fcf1/evaluation.json"
+    },
+    {
+      "name": "forecasts-2026-10.csv",
+      "original_path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/archive/forecasts-2026-10.csv",
+      "sha256": "141132e8c0715cd81f38053b60788375502e2e7c066ccae7f9ba1ad700e06b3b",
+      "bytes": 157588,
+      "archived_at": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/lab/workspace/evidence/inputs/141132e8c0715cd81f38053b60788375502e2e7c066ccae7f9ba1ad700e06b3b/forecasts-2026-10.csv"
+    },
+    {
+      "name": "forecasts-2026-11.csv",
+      "original_path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/archive/forecasts-2026-11.csv",
+      "sha256": "89229c5a038d7cae37ed8549d268394c1792187b9c38c0092301e9dbb3636b52",
+      "bytes": 157609,
+      "archived_at": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/lab/workspace/evidence/inputs/89229c5a038d7cae37ed8549d268394c1792187b9c38c0092301e9dbb3636b52/forecasts-2026-11.csv"
+    },
+    {
+      "name": "backtest-90d.csv",
+      "original_path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/backtest-90d.csv",
+      "sha256": "b2235a2ec58d542b9f3b25a2a47994d9d9f246f74f068d4076a8696a07433e4a",
+      "bytes": 2299093,
+      "archived_at": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/lab/workspace/evidence/inputs/b2235a2ec58d542b9f3b25a2a47994d9d9f246f74f068d4076a8696a07433e4a/backtest-90d.csv"
+    },
+    {
+      "name": "sources.json",
+      "original_path": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/sources.json",
+      "sha256": "177a814d6b5c718f0a6a732ab33c242ea5c9a7d436459aefe64a1cb314ce60a9",
+      "bytes": 11622,
+      "archived_at": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/lab/workspace/evidence/inputs/177a814d6b5c718f0a6a732ab33c242ea5c9a7d436459aefe64a1cb314ce60a9/sources.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "REPORT.md",
+      "sha256": "52d5767cf8c4e958c859ddc68f373baf41e1badcbb8564cee31e065e898597ce",
+      "bytes": 2106
+    },
+    {
+      "path": "brier_by_year_lab_vs_v2.csv",
+      "sha256": "54abbe8ec7f8af4530946d965231ba1c3490646c4981c6b55dadd0ef6209ba53",
+      "bytes": 2187
+    },
+    {
+      "path": "lab_backtest_30d.csv",
+      "sha256": "b32a4d4bad32249796607f3a72811e7cb111db03e7c6d010cbaece980a897346",
+      "bytes": 2681344
+    },
+    {
+      "path": "preds_for_r.csv",
+      "sha256": "6f45d95771bb327024dc793e3d7b65cc06e84f951bfb020077e0dbc727327596",
+      "bytes": 1944180
+    },
+    {
+      "path": "r_scores.csv",
+      "sha256": "9f309f4d6636c26ae831033be1206938fcd11ea8d8a0bb1b1e7384864abeb038",
+      "bytes": 262
+    },
+    {
+      "path": "reliability_lab_logit.csv",
+      "sha256": "a7ab0a1934480f2496e7b2cd1b98b00c9f6df4e849d79d236c0b3e2e57648eaa",
+      "bytes": 655
+    },
+    {
+      "path": "results.json",
+      "sha256": "bb548a695b4f963c515c0e51d8322ada805cb75a67167e8ad12fdfb934dab03b",
+      "bytes": 5446
+    },
+    {
+      "path": "supabase_ew_forecasts.csv",
+      "sha256": "d144d05b5205fc42aebad075e4ac94f330b117c5665367f5d6859fe10e066bb6",
+      "bytes": 509473
+    }
+  ]
+}
