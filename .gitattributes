@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Third-party data files are kept byte-for-byte (their SHA-256 is checked)
+data/history/** -text
