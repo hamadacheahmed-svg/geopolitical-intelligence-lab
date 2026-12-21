@@ -1,0 +1,1644 @@
+{
+ "schema_version": 1,
+ "compiled": "2026-12-18",
+ "note": "GIL historical data-source inventory. 'status' says how coverage was established: observed-in-gil (read by a GIL pipeline run), stated-on-page (read on the publisher's page on the 'checked' date), unverified (from literature; must be confirmed). Licence 'verified' means the terms were read on the publisher's page or are already recorded in GIL; it is not legal advice.",
+ "sources": [
+  {
+   "id": "ucdp-prio-acd",
+   "name": "UCDP/PRIO Armed Conflict Dataset",
+   "owner": "Uppsala Conflict Data Program (UCDP) and PRIO",
+   "url": "https://ucdp.uu.se/downloads/",
+   "categories": [
+    "IS",
+    "PV",
+    "PI"
+   ],
+   "themes": [
+    "wars-armed-conflict"
+   ],
+   "unit": "conflict-year",
+   "coverage": {
+    "start": 1946,
+    "end": 2025,
+    "status": "observed-in-gil",
+    "note": "Version 26.1 is read by GIL's Phase 3 lab (draft PR 11)."
+   },
+   "geography": "Global (state system)",
+   "variables": [
+    "conflict type (extrasystemic, interstate, intrastate, internationalised)",
+    "intensity (25+ / 1,000+ battle deaths)",
+    "parties incl. supporting states",
+    "start dates",
+    "incompatibility (territory/government)"
+   ],
+   "update": "Annual (June)",
+   "access": "open-download",
+   "licence": {
+    "name": "CC BY 4.0",
+    "class": "open-commercial",
+    "verified": true,
+    "evidence": "Recorded in GIL's source catalogue (pipeline/ewlab/catalog.py) for UCDP data."
+   },
+   "quality": "Gold standard for 1946+; 25-death threshold misses low-level violence; state-centred; party coding changes between versions.",
+   "gil_use": "Core outcome table for interstate and intrastate war onsets 1946-2025; recurrence and duration features.",
+   "tier": "A",
+   "citation": "Gleditsch, N.P., Wallensteen, P., Eriksson, M., Sollenberg, M. and Strand, H. (2002) 'Armed conflict 1946-2001: A new dataset', Journal of Peace Research, 39(5), pp. 615-637.",
+   "doi": "10.1177/0022343302039005007",
+   "evidence": []
+  },
+  {
+   "id": "ucdp-ged",
+   "name": "UCDP Georeferenced Event Dataset and Candidate Events",
+   "owner": "UCDP",
+   "url": "https://ucdp.uu.se/downloads/",
+   "categories": [
+    "PV",
+    "IS"
+   ],
+   "themes": [
+    "wars-armed-conflict",
+    "political-violence"
+   ],
+   "unit": "event (day, location)",
+   "coverage": {
+    "start": 1989,
+    "end": 2026,
+    "status": "observed-in-gil",
+    "note": "GED 26.1 to 31 Dec 2025; Candidate to Oct 2026 (Phase 2 audit, 17 Dec 2026)."
+   },
+   "geography": "Global (Syria and some others partial in early years)",
+   "variables": [
+    "type of violence (state-based, non-state, one-sided)",
+    "fatalities best/low/high",
+    "date and location precision",
+    "actors"
+   ],
+   "update": "Annual + monthly candidate",
+   "access": "open-download",
+   "licence": {
+    "name": "CC BY 4.0",
+    "class": "open-commercial",
+    "verified": true,
+    "evidence": "pipeline/ewlab/catalog.py"
+   },
+   "quality": "Media-based; reporting density varies by country and era; candidate events are preliminary.",
+   "gil_use": "Production target (model 1.0.0); monthly granularity from 1989 only.",
+   "tier": "A",
+   "citation": "Sundberg, R. and Melander, E. (2013) 'Introducing the UCDP Georeferenced Event Dataset', Journal of Peace Research, 50(4), pp. 523-532.",
+   "doi": "10.1177/0022343313484347",
+   "evidence": []
+  },
+  {
+   "id": "ucdp-nonstate-onesided",
+   "name": "UCDP Non-State Conflict and One-Sided Violence datasets",
+   "owner": "UCDP",
+   "url": "https://ucdp.uu.se/downloads/",
+   "categories": [
+    "PV"
+   ],
+   "themes": [
+    "political-violence",
+    "terrorism-insurgency"
+   ],
+   "unit": "actor-year",
+   "coverage": {
+    "start": 1989,
+    "end": 2025,
+    "status": "observed-in-gil",
+    "note": "Version 26.1 reached from GitHub Actions in Phase 3."
+   },
+   "geography": "Global",
+   "variables": [
+    "non-state dyads",
+    "one-sided violence by actor",
+    "fatalities"
+   ],
+   "update": "Annual",
+   "access": "open-download",
+   "licence": {
+    "name": "CC BY 4.0",
+    "class": "open-commercial",
+    "verified": true,
+    "evidence": "pipeline/ewlab/catalog.py"
+   },
+   "quality": "Starts 1989; no historical depth.",
+   "gil_use": "Political violence outcomes 1989+.",
+   "tier": "A",
+   "citation": "Sundberg, R., Eck, K. and Kreutz, J. (2012) 'Introducing the UCDP Non-State Conflict Dataset', Journal of Peace Research, 49(2), pp. 351-362.",
+   "doi": "10.1177/0022343311431598",
+   "evidence": []
+  },
+  {
+   "id": "icb",
+   "name": "International Crisis Behavior (ICB) Project data, version 16",
+   "owner": "ICB Project (Duke University / University of Maryland)",
+   "url": "https://sites.duke.edu/icbdata/data-collections/",
+   "categories": [
+    "IS"
+   ],
+   "themes": [
+    "interstate-tensions",
+    "alliances-rivalries"
+   ],
+   "unit": "crisis; crisis-actor; crisis-dyad",
+   "coverage": {
+    "start": 1918,
+    "end": 2021,
+    "status": "stated-on-page",
+    "note": "Page: 'all crises occurring during the 1918-2021 period' (512 crises, 1,131 crisis actors, 1,000 dyads). GIL probe 18 Dec 2026: the linked CSV (1,388 rows) has years 1918-2022, so the end year needs checking in the codebook."
+   },
+   "geography": "Global (interstate)",
+   "variables": [
+    "trigger",
+    "crisis start/end dates",
+    "gravity of threat",
+    "violence level",
+    "outcome",
+    "great-power involvement",
+    "crisis management technique"
+   ],
+   "update": "Irregular (v16 is current)",
+   "access": "open-download",
+   "licence": {
+    "name": "No licence stated; citation requested",
+    "class": "unknown",
+    "verified": true,
+    "evidence": "Data page names no licence and asks users to cite Brecher and Wilkenfeld (2000) and the v16 codebook."
+   },
+   "quality": "Covers the whole 1926-2021 window: the best long-run record of interstate crises below war. Crises are coded retrospectively, so 'onset' dates may reflect hindsight.",
+   "gil_use": "Interstate tension outcomes and crisis recurrence features for 1926+; historical analogues for scenario analysis.",
+   "tier": "B",
+   "citation": "Brecher, M. and Wilkenfeld, J. (2000) A Study of Crisis. Ann Arbor: University of Michigan Press.",
+   "doi": null,
+   "evidence": [
+    {
+     "url": "https://sites.duke.edu/icbdata/data-collections/",
+     "checked": "2026-12-18",
+     "note": "Coverage, counts and citation request read on the page."
+    }
+   ]
+  },
+  {
+   "id": "cow-war",
+   "name": "Correlates of War: Inter-State, Intra-State, Extra-State and Non-State War data (v4)",
+   "owner": "Correlates of War Project",
+   "url": "https://correlatesofwar.org/data-sets/",
+   "categories": [
+    "IS",
+    "PV"
+   ],
+   "themes": [
+    "wars-armed-conflict"
+   ],
+   "unit": "war; war-participant",
+   "coverage": {
+    "start": 1816,
+    "end": 2007,
+    "status": "unverified",
+    "note": "Commonly cited range for v4.0; to confirm from the codebook."
+   },
+   "geography": "Global (state system)",
+   "variables": [
+    "war type",
+    "participants",
+    "start/end dates",
+    "battle deaths",
+    "outcome"
+   ],
+   "update": "Irregular",
+   "access": "open-download",
+   "licence": {
+    "name": "COW Terms and Conditions",
+    "class": "research-only",
+    "verified": true,
+    "evidence": "'Data are not to be used for any commercial activity.' No distribution to third parties without written permission; permission needed for dissemination or posting."
+   },
+   "quality": "1,000 battle-death threshold; only war-level violence; ends 2007.",
+   "gil_use": "Long-run (pre-1946) war onsets for internal research only.",
+   "tier": "C",
+   "citation": "Sarkees, M.R. and Wayman, F.W. (2010) Resort to War: 1816-2007. Washington, DC: CQ Press.",
+   "doi": null,
+   "evidence": [
+    {
+     "url": "https://correlatesofwar.org/?p=66",
+     "checked": "2026-12-18",
+     "note": "Terms and Conditions read."
+    }
+   ]
+  },
+  {
+   "id": "cow-mid",
+   "name": "Correlates of War: Militarized Interstate Disputes (MID) v5.0",
+   "owner": "Correlates of War Project",
+   "url": "https://correlatesofwar.org/data-sets/mids/",
+   "categories": [
+    "IS"
+   ],
+   "themes": [
+    "interstate-tensions"
+   ],
+   "unit": "dispute; dispute-participant; incident",
+   "coverage": {
+    "start": 1816,
+    "end": 2014,
+    "status": "unverified",
+    "note": "v5.0 commonly cited as 1816-2014; MID5 article covers the 2011-2014 update."
+   },
+   "geography": "Global",
+   "variables": [
+    "threat, display, use of force",
+    "hostility level",
+    "fatality level",
+    "revision type"
+   ],
+   "update": "Irregular",
+   "access": "open-download",
+   "licence": {
+    "name": "COW Terms and Conditions",
+    "class": "research-only",
+    "verified": true,
+    "evidence": "Same COW terms: no commercial use, no redistribution without permission."
+   },
+   "quality": "Ends 2014; coding of low-level incidents depends on historical records available.",
+   "gil_use": "Interstate tension history for internal models; not publishable as raw data.",
+   "tier": "C",
+   "citation": "Palmer, G., McManus, R.W., D'Orazio, V., Kenwick, M.R., Karstens, M., Bloch, C., Dietrich, N., Kahn, K., Ritter, K. and Soules, M.J. (2022) 'The MID5 Dataset, 2011-2014: Procedures, coding rules, and description', Conflict Management and Peace Science, 39(4), pp. 470-482.",
+   "doi": "10.1177/0738894221995743",
+   "evidence": [
+    {
+     "url": "https://correlatesofwar.org/?p=66",
+     "checked": "2026-12-18",
+     "note": "Terms read."
+    }
+   ]
+  },
+  {
+   "id": "cow-nmc",
+   "name": "Correlates of War: National Material Capabilities (v6.0)",
+   "owner": "Correlates of War Project",
+   "url": "https://correlatesofwar.org/data-sets/",
+   "categories": [
+    "IS",
+    "EC"
+   ],
+   "themes": [
+    "interstate-tensions",
+    "energy-security"
+   ],
+   "unit": "country-year",
+   "coverage": {
+    "start": 1816,
+    "end": 2016,
+    "status": "unverified",
+    "note": "To confirm from the v6.0 codebook."
+   },
+   "geography": "Global",
+   "variables": [
+    "military expenditure",
+    "military personnel",
+    "iron and steel",
+    "energy consumption",
+    "population",
+    "CINC"
+   ],
+   "update": "Irregular",
+   "access": "open-download",
+   "licence": {
+    "name": "COW Terms and Conditions",
+    "class": "research-only",
+    "verified": true,
+    "evidence": "COW terms."
+   },
+   "quality": "Many interpolated values; energy series spliced from several sources.",
+   "gil_use": "Power balance and energy-use history (internal).",
+   "tier": "C",
+   "citation": "Singer, J.D., Bremer, S. and Stuckey, J. (1972) 'Capability distribution, uncertainty, and major power war, 1820-1965', in Russett, B. (ed.) Peace, War, and Numbers. Beverly Hills: Sage, pp. 19-48.",
+   "doi": null,
+   "evidence": [
+    {
+     "url": "https://correlatesofwar.org/?p=66",
+     "checked": "2026-12-18",
+     "note": "Terms read."
+    }
+   ]
+  },
+  {
+   "id": "cow-alliance-diplomatic",
+   "name": "Correlates of War: Formal Alliances (v4.1) and Diplomatic Exchange (v2006.1)",
+   "owner": "Correlates of War Project",
+   "url": "https://correlatesofwar.org/data-sets/",
+   "categories": [
+    "IS"
+   ],
+   "themes": [
+    "alliances-rivalries",
+    "diplomatic-disputes"
+   ],
+   "unit": "dyad-year",
+   "coverage": {
+    "start": 1816,
+    "end": 2012,
+    "status": "unverified",
+    "note": "Alliances commonly cited 1816-2012; diplomatic exchange 1817-2005. To confirm."
+   },
+   "geography": "Global",
+   "variables": [
+    "defence pact, neutrality, entente",
+    "diplomatic representation level"
+   ],
+   "update": "Irregular",
+   "access": "open-download",
+   "licence": {
+    "name": "COW Terms and Conditions",
+    "class": "research-only",
+    "verified": true,
+    "evidence": "COW terms."
+   },
+   "quality": "Diplomatic exchange is sampled every 5 years in places.",
+   "gil_use": "Alliance and diplomatic-tie history (internal).",
+   "tier": "C",
+   "citation": "Gibler, D.M. (2009) International Military Alliances, 1648-2008. Washington, DC: CQ Press.",
+   "doi": null,
+   "evidence": [
+    {
+     "url": "https://correlatesofwar.org/?p=66",
+     "checked": "2026-12-18",
+     "note": "Terms read."
+    }
+   ]
+  },
+  {
+   "id": "atop",
+   "name": "Alliance Treaty Obligations and Provisions (ATOP) v5.1",
+   "owner": "ATOP Project (Leeds et al., Rice University)",
+   "url": "https://datafinder.qog.gu.se/datasource/atop",
+   "categories": [
+    "IS"
+   ],
+   "themes": [
+    "alliances-rivalries"
+   ],
+   "unit": "alliance; member-year; dyad-year",
+   "coverage": {
+    "start": 1815,
+    "end": 2018,
+    "status": "stated-on-page",
+    "note": "QoG Data Finder: v5.1, 1815-2018."
+   },
+   "geography": "Global",
+   "variables": [
+    "defence, offence, neutrality, consultation obligations",
+    "conditions",
+    "institutionalisation"
+   ],
+   "update": "Irregular",
+   "access": "open-download",
+   "licence": {
+    "name": "Not stated on the page checked",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "QoG page names no licence; the project site must be checked."
+   },
+   "quality": "Treaty text based; does not measure alliance credibility.",
+   "gil_use": "Alliance commitments for interstate risk and escalation scenarios.",
+   "tier": "B",
+   "citation": "Leeds, B.A., Ritter, J.M., Mitchell, S.M. and Long, A.G. (2002) 'Alliance Treaty Obligations and Provisions, 1815-1944', International Interactions, 28(3), pp. 237-260.",
+   "doi": "10.1080/03050620213653",
+   "evidence": [
+    {
+     "url": "https://datafinder.qog.gu.se/datasource/atop",
+     "checked": "2026-12-18",
+     "note": "Version and coverage read."
+    }
+   ]
+  },
+  {
+   "id": "thompson-rivalry",
+   "name": "Strategic rivalries (Thompson and Dreyer)",
+   "owner": "W.R. Thompson and D.R. Dreyer",
+   "url": null,
+   "categories": [
+    "IS"
+   ],
+   "themes": [
+    "alliances-rivalries"
+   ],
+   "unit": "rival dyad",
+   "coverage": {
+    "start": 1494,
+    "end": 2010,
+    "status": "unverified",
+    "note": "From the 2011 handbook; no data page checked."
+   },
+   "geography": "Global",
+   "variables": [
+    "rivalry type (spatial, positional, ideological, interventionary)",
+    "start/end years"
+   ],
+   "update": "None (book)",
+   "access": "book appendix",
+   "licence": {
+    "name": "Book (copyright)",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Not checked."
+   },
+   "quality": "Expert judgement of perceived rivalry; ends 2010.",
+   "gil_use": "Rivalry indicator; candidate for an analyst-maintained update.",
+   "tier": "C",
+   "citation": "Thompson, W.R. and Dreyer, D.R. (2011) Handbook of International Rivalries, 1494-2010. Washington, DC: CQ Press.",
+   "doi": null,
+   "evidence": []
+  },
+  {
+   "id": "unga-votes",
+   "name": "United Nations General Assembly voting data (Voeten)",
+   "owner": "E. Voeten, Georgetown University (Harvard Dataverse)",
+   "url": null,
+   "categories": [
+    "IS"
+   ],
+   "themes": [
+    "diplomatic-disputes",
+    "alliances-rivalries"
+   ],
+   "unit": "country-vote; dyad-year ideal points",
+   "coverage": {
+    "start": 1946,
+    "end": null,
+    "status": "unverified",
+    "note": "Updated yearly; end year to confirm on Dataverse."
+   },
+   "geography": "UN members",
+   "variables": [
+    "roll-call votes",
+    "ideal points",
+    "dyadic agreement"
+   ],
+   "update": "Annual",
+   "access": "open-download (Dataverse)",
+   "licence": {
+    "name": "To check on Dataverse",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Not checked (the R package page could not be read)."
+   },
+   "quality": "Votes are a noisy proxy for alignment; agenda composition changes over time.",
+   "gil_use": "Foreign-policy alignment and drift between states.",
+   "tier": "B",
+   "citation": "Bailey, M.A., Strezhnev, A. and Voeten, E. (2017) 'Estimating dynamic state preferences from United Nations voting data', Journal of Conflict Resolution, 61(2), pp. 430-456.",
+   "doi": "10.1177/0022002715595700",
+   "evidence": []
+  },
+  {
+   "id": "powell-thyne",
+   "name": "Global instances of coups (Powell and Thyne)",
+   "owner": "J. Powell and C. Thyne",
+   "url": "https://jonathanmpowell.com/coups/",
+   "categories": [
+    "PI"
+   ],
+   "themes": [
+    "coups-regime-change"
+   ],
+   "unit": "coup attempt (day)",
+   "coverage": {
+    "start": 1950,
+    "end": 2026,
+    "status": "observed-in-gil",
+    "note": "GIL probe 18 Dec 2026: pt_20260829.csv, 497 attempts, 1950-2026, 97 countries. The same page also offers election, leader and regime lists (xlsx), not yet assessed."
+   },
+   "geography": "Global",
+   "variables": [
+    "date",
+    "success/failure"
+   ],
+   "update": "Continuous",
+   "access": "open-download",
+   "licence": {
+    "name": "Free academic data; terms to confirm with the authors",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Phase 3 notes: cite Powell and Thyne (2011); reuse terms not stated."
+   },
+   "quality": "Narrow definition (attempts by military/elites to unseat the executive); starts 1950.",
+   "gil_use": "Coup outcome 1950-2026.",
+   "tier": "B",
+   "citation": "Powell, J.M. and Thyne, C.L. (2011) 'Global instances of coups from 1950 to 2010: A new dataset', Journal of Peace Research, 48(2), pp. 249-259.",
+   "doi": "10.1177/0022343310397436",
+   "evidence": []
+  },
+  {
+   "id": "cline-coups",
+   "name": "Cline Center Coup d'Etat Project Dataset",
+   "owner": "Cline Center for Advanced Social Research, University of Illinois",
+   "url": "https://databank.illinois.edu/datasets/IDB-8049473",
+   "categories": [
+    "PI"
+   ],
+   "themes": [
+    "coups-regime-change"
+   ],
+   "unit": "coup event",
+   "coverage": {
+    "start": 1945,
+    "end": 2022,
+    "status": "stated-on-page",
+    "note": "v2.1.1: 975 events, 1945-2022, published 22 Dec 2022. Page says a newer version exists (up to 2.2.2); its coverage is to check."
+   },
+   "geography": "Global",
+   "variables": [
+    "realised / attempted / conspiracy",
+    "coup type (military, palace, rebel, auto-coup, etc.)",
+    "actors"
+   ],
+   "update": "Irregular",
+   "access": "open-download (Illinois Data Bank)",
+   "licence": {
+    "name": "CC BY",
+    "class": "open-commercial",
+    "verified": true,
+    "evidence": "Illinois Data Bank page: licence 'CC BY' (version 2.1.1)."
+   },
+   "quality": "Broader definition than Powell-Thyne (includes conspiracies and auto-coups): definitions must not be mixed silently.",
+   "gil_use": "Second coup outcome; cross-check of Powell-Thyne; open licence suits publication.",
+   "tier": "A",
+   "citation": "Peyton, B., Bajjalieh, J., Shalmon, D., Martin, M., Bonaguro, J. and Soto, E. (2022) Cline Center Coup d'Etat Project Dataset, v2.1.1. University of Illinois at Urbana-Champaign.",
+   "doi": "10.13012/B2IDB-9651987_V5",
+   "evidence": [
+    {
+     "url": "https://databank.illinois.edu/datasets/IDB-8049473",
+     "checked": "2026-12-18",
+     "note": "Version, coverage, licence, DOI read."
+    }
+   ]
+  },
+  {
+   "id": "archigos",
+   "name": "Archigos: a dataset of political leaders",
+   "owner": "H. Goemans, K.S. Gleditsch and G. Chiozza",
+   "url": "https://rochester.edu/college/faculty/hgoemans/data.htm",
+   "categories": [
+    "PI",
+    "EL"
+   ],
+   "themes": [
+    "coups-regime-change",
+    "elections-institutions"
+   ],
+   "unit": "leader spell",
+   "coverage": {
+    "start": 1875,
+    "end": 2025,
+    "status": "stated-on-page",
+    "note": "Page describes v5.0 (1875-2025) but the only files linked for download are v2.9 (GIL probe 18 Dec 2026: 3,042 leader spells, years 1840-2004) and an elections file (1900-2006). v4.1/v5.0 files must be obtained from the authors."
+   },
+   "geography": "Global (state system)",
+   "variables": [
+    "entry and exit dates",
+    "manner of entry/exit (regular, irregular, foreign)",
+    "post-tenure fate"
+   ],
+   "update": "Irregular",
+   "access": "open-download",
+   "licence": {
+    "name": "No licence stated; citation requested",
+    "class": "unknown",
+    "verified": true,
+    "evidence": "Page asks users to cite the 2009 JPR article; no licence."
+   },
+   "quality": "Irregular exits span the full 1926-2025 window: one of the few instability series reaching back to 1926.",
+   "gil_use": "Irregular leader removal 1926-2025 as a long-run instability outcome; leader tenure features.",
+   "tier": "B",
+   "citation": "Goemans, H.E., Gleditsch, K.S. and Chiozza, G. (2009) 'Introducing Archigos: A dataset of political leaders', Journal of Peace Research, 46(2), pp. 269-283.",
+   "doi": "10.1177/0022343308100719",
+   "evidence": [
+    {
+     "url": "https://rochester.edu/college/faculty/hgoemans/data.htm",
+     "checked": "2026-12-18",
+     "note": "Versions and coverage read."
+    }
+   ]
+  },
+  {
+   "id": "vdem",
+   "name": "Varieties of Democracy (V-Dem) Country-Year dataset v16",
+   "owner": "V-Dem Institute, University of Gothenburg",
+   "url": "https://v-dem.net/data/the-v-dem-dataset/",
+   "categories": [
+    "EL",
+    "PI"
+   ],
+   "themes": [
+    "elections-institutions",
+    "democratic-decline"
+   ],
+   "unit": "country-year",
+   "coverage": {
+    "start": 1789,
+    "end": 2025,
+    "status": "observed-in-gil",
+    "note": "v16 published March 2026; GIL already reads it via OWID (indicator years from 1789)."
+   },
+   "geography": "Global (incl. historical polities)",
+   "variables": [
+    "electoral/liberal democracy indices",
+    "episodes of regime transformation (ERT)",
+    "civil liberties",
+    "election quality",
+    "mobilisation"
+   ],
+   "update": "Annual (March)",
+   "access": "open-download (official CSV by form; OWID copy)",
+   "licence": {
+    "name": "CC BY-SA 4.0",
+    "class": "open-sharealike",
+    "verified": true,
+    "evidence": "V-Dem FAQ: 'published under a Creative Commons Attribution-ShareAlike (CC BY-SA) 4.0 license'."
+   },
+   "quality": "Expert-coded with measurement models; historical (pre-1900) coder density lower; revised every release, so vintages matter for backtests.",
+   "gil_use": "Regime and backsliding features 1926-2025; ERT episodes as outcomes.",
+   "tier": "A",
+   "citation": "Coppedge, M. et al. (2026) V-Dem Country-Year Dataset v16. Varieties of Democracy (V-Dem) Project.",
+   "doi": null,
+   "evidence": [
+    {
+     "url": "https://v-dem.net/data/the-v-dem-dataset/",
+     "checked": "2026-12-18",
+     "note": "Version and licence read."
+    }
+   ]
+  },
+  {
+   "id": "bmr",
+   "name": "Boix-Miller-Rosato dichotomous coding of democracy, 1800-2020",
+   "owner": "C. Boix, M. Miller and S. Rosato",
+   "url": "https://datafinder.qog.gu.se/dataset/bmr",
+   "categories": [
+    "EL"
+   ],
+   "themes": [
+    "democratic-decline"
+   ],
+   "unit": "country-year",
+   "coverage": {
+    "start": 1800,
+    "end": 2020,
+    "status": "stated-on-page",
+    "note": "222 countries; Harvard Dataverse DOI 10.7910/DVN/FENWWR."
+   },
+   "geography": "Global",
+   "variables": [
+    "democracy (0/1)",
+    "democratic transitions and breakdowns"
+   ],
+   "update": "Irregular",
+   "access": "open-download (Dataverse)",
+   "licence": {
+    "name": "Not stated on the page checked",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Check Dataverse terms (often CC0)."
+   },
+   "quality": "Binary; transition dates are yearly.",
+   "gil_use": "Democratic breakdown outcome 1926-2020 (cross-check of V-Dem).",
+   "tier": "B",
+   "citation": "Boix, C., Miller, M. and Rosato, S. (2013) 'A complete data set of political regimes, 1800-2007', Comparative Political Studies, 46(12), pp. 1523-1554.",
+   "doi": "10.1177/0010414012463905",
+   "evidence": [
+    {
+     "url": "https://datafinder.qog.gu.se/dataset/bmr",
+     "checked": "2026-12-18",
+     "note": "Coverage and DOI read."
+    }
+   ]
+  },
+  {
+   "id": "csp-inscr",
+   "name": "Center for Systemic Peace INSCR data (Polity5, PITF State Failure Problem Set, MEPV, CSP coups)",
+   "owner": "Center for Systemic Peace",
+   "url": "https://systemicpeace.org/inscrdata.html",
+   "categories": [
+    "PI",
+    "EL",
+    "PV"
+   ],
+   "themes": [
+    "political-instability",
+    "democratic-decline",
+    "coups-regime-change"
+   ],
+   "unit": "country-year; episode",
+   "coverage": {
+    "start": 1800,
+    "end": 2021,
+    "status": "stated-on-page",
+    "note": "Polity5 1946-2018 (case format 1800-2018); PITF Problem Set 1955-2018; MEPV 1946-2018; CSP coups 1946-2021."
+   },
+   "geography": "Countries > 500,000 population",
+   "variables": [
+    "polity score",
+    "adverse regime changes",
+    "revolutionary and ethnic wars",
+    "genocide/politicide",
+    "coups"
+   ],
+   "update": "Discontinued (last 2018-2021)",
+   "access": "open-download",
+   "licence": {
+    "name": "Copyright Center for Systemic Peace",
+    "class": "research-only",
+    "verified": true,
+    "evidence": "'Reproduction or redistribution of these resources, or substantial portions thereof, is prohibited without prior, written permission'."
+   },
+   "quality": "PITF Problem Set is the classic instability target (Goldstone et al. 2010) but stops in 2018.",
+   "gil_use": "Benchmark target for replicating the PITF instability model internally; not publishable.",
+   "tier": "C",
+   "citation": "Goldstone, J.A., Bates, R.H., Epstein, D.L., Gurr, T.R., Lustik, M.B., Marshall, M.G., Ulfelder, J. and Woodward, M. (2010) 'A global model for forecasting political instability', American Journal of Political Science, 54(1), pp. 190-208.",
+   "doi": "10.1111/j.1540-5907.2009.00426.x",
+   "evidence": [
+    {
+     "url": "https://systemicpeace.org/inscrdata.html",
+     "checked": "2026-12-18",
+     "note": "Coverage list and copyright statement read."
+    }
+   ]
+  },
+  {
+   "id": "navco",
+   "name": "NAVCO: Nonviolent and Violent Campaigns and Outcomes",
+   "owner": "E. Chenoweth et al., Harvard Ash Center",
+   "url": "https://ash.harvard.edu/programs/nonviolent-and-violent-campaigns-and-outcomes-data-project",
+   "categories": [
+    "PI",
+    "PV"
+   ],
+   "themes": [
+    "revolutions-civil-unrest"
+   ],
+   "unit": "campaign",
+   "coverage": {
+    "start": 1900,
+    "end": 2021,
+    "status": "stated-on-page",
+    "note": "'627 mass mobilizations ... from 1900-2021' (maximalist campaigns excluded per page wording; check the codebook)."
+   },
+   "geography": "Global",
+   "variables": [
+    "campaign start/end",
+    "violent vs nonviolent",
+    "goals",
+    "outcome"
+   ],
+   "update": "Irregular",
+   "access": "open-download (Harvard Dataverse)",
+   "licence": {
+    "name": "To check on Dataverse",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Programme page states no licence."
+   },
+   "quality": "Campaign-level, coded with hindsight (success known).",
+   "gil_use": "Revolution and mass-uprising outcomes from 1926.",
+   "tier": "B",
+   "citation": "Chenoweth, E. and Shay, C.W. (2020) NAVCO 1.3 List. Harvard Dataverse.",
+   "doi": null,
+   "evidence": [
+    {
+     "url": "https://ash.harvard.edu/programs/nonviolent-and-violent-campaigns-and-outcomes-data-project",
+     "checked": "2026-12-18",
+     "note": "Coverage read."
+    }
+   ]
+  },
+  {
+   "id": "mass-mobilization",
+   "name": "Mass Mobilization protest data",
+   "owner": "D. Clark and P. Regan",
+   "url": null,
+   "categories": [
+    "PI"
+   ],
+   "themes": [
+    "revolutions-civil-unrest"
+   ],
+   "unit": "protest event",
+   "coverage": {
+    "start": 1990,
+    "end": 2020,
+    "status": "unverified",
+    "note": "To confirm on Dataverse."
+   },
+   "geography": "162 countries (as commonly cited)",
+   "variables": [
+    "protester demands",
+    "size",
+    "state response"
+   ],
+   "update": "Irregular",
+   "access": "open-download (Dataverse)",
+   "licence": {
+    "name": "To check",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Not checked."
+   },
+   "quality": "Newspaper-based; no 1926-1989 coverage.",
+   "gil_use": "Civil unrest outcome 1990-2020.",
+   "tier": "B",
+   "citation": "Clark, D. and Regan, P. (2016) Mass Mobilization Protest Data. Harvard Dataverse.",
+   "doi": null,
+   "evidence": []
+  },
+  {
+   "id": "epr",
+   "name": "Ethnic Power Relations (EPR) core dataset",
+   "owner": "ETH Zurich, International Conflict Research",
+   "url": null,
+   "categories": [
+    "PI",
+    "PV"
+   ],
+   "themes": [
+    "political-instability"
+   ],
+   "unit": "group-year",
+   "coverage": {
+    "start": 1946,
+    "end": 2021,
+    "status": "unverified",
+    "note": "Wikipedia gives 1946-2017 for an older release; EPR 2021 to confirm on the GROWup portal."
+   },
+   "geography": "Politically relevant ethnic groups, global",
+   "variables": [
+    "access to power (excluded, junior partner, dominant)",
+    "group size"
+   ],
+   "update": "Irregular",
+   "access": "open-download",
+   "licence": {
+    "name": "To check",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Not checked."
+   },
+   "quality": "Expert coding of 'political relevance'.",
+   "gil_use": "Exclusion features for civil war onset models.",
+   "tier": "B",
+   "citation": "Vogt, M., Bormann, N.-C., Ruegger, S., Cederman, L.-E., Hunziker, P. and Girardin, L. (2015) 'Integrating data on ethnicity, geography, and conflict: The Ethnic Power Relations data set family', Journal of Conflict Resolution, 59(7), pp. 1327-1342.",
+   "doi": "10.1177/0022002715591215",
+   "evidence": []
+  },
+  {
+   "id": "gtd",
+   "name": "Global Terrorism Database (GTD)",
+   "owner": "START, University of Maryland",
+   "url": "https://start.umd.edu/gtd-terms",
+   "categories": [
+    "PV"
+   ],
+   "themes": [
+    "terrorism-insurgency"
+   ],
+   "unit": "attack (day, location)",
+   "coverage": {
+    "start": 1970,
+    "end": 2020,
+    "status": "stated-on-page",
+    "note": "Required citation reads 'Global Terrorism Database, 1970 - 2020'. 1993 records were lost and are incomplete."
+   },
+   "geography": "Global",
+   "variables": [
+    "attack type",
+    "target",
+    "perpetrator",
+    "casualties"
+   ],
+   "update": "Irregular (commercial partner since 2024)",
+   "access": "registration",
+   "licence": {
+    "name": "GTD Terms of Use",
+    "class": "research-only",
+    "verified": true,
+    "evidence": "Licence 'solely for non-commercial research and analysis'; no public posting of the data without written permission; commercial use needs a separate agreement; non-commercial analysis and visualisation may be published."
+   },
+   "quality": "Media-based; collection-method breaks in 1998 and 2012.",
+   "gil_use": "Internal research on terrorism history only; GIL may publish non-commercial analysis, never the records.",
+   "tier": "C",
+   "citation": "START (National Consortium for the Study of Terrorism and Responses to Terrorism) (2022) Global Terrorism Database 1970-2020. College Park: University of Maryland.",
+   "doi": null,
+   "evidence": [
+    {
+     "url": "https://start.umd.edu/gtd-terms",
+     "checked": "2026-12-18",
+     "note": "Terms read."
+    }
+   ]
+  },
+  {
+   "id": "maddison",
+   "name": "Maddison Project Database 2023",
+   "owner": "Groningen Growth and Development Centre, University of Groningen",
+   "url": "https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023?lang=en",
+   "categories": [
+    "EC"
+   ],
+   "themes": [
+    "economic-crises"
+   ],
+   "unit": "country-year",
+   "coverage": {
+    "start": 1,
+    "end": 2022,
+    "status": "stated-on-page",
+    "note": "169 countries to 2022; annual coverage for most countries from 1950, sparse before (start year not given on the page)."
+   },
+   "geography": "Global",
+   "variables": [
+    "GDP per capita (2011 PPP)",
+    "population"
+   ],
+   "update": "Every 2-3 years",
+   "access": "open-download",
+   "licence": {
+    "name": "CC BY 4.0",
+    "class": "open-commercial",
+    "verified": true,
+    "evidence": "Page: 'licensed under a Creative Commons Attribution 4.0 International License'."
+   },
+   "quality": "Pre-1950 values for many countries are interpolated benchmarks; not suitable for detecting annual shocks there.",
+   "gil_use": "Long-run income and growth shocks, 1926-2022.",
+   "tier": "A",
+   "citation": "Bolt, J. and van Zanden, J.L. (2025) 'Maddison-style estimates of the evolution of the world economy: A new 2023 update', Journal of Economic Surveys, 39(2), pp. 631-671.",
+   "doi": "10.1111/joes.12618",
+   "evidence": [
+    {
+     "url": "https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023?lang=en",
+     "checked": "2026-12-18",
+     "note": "Licence, coverage, citation, dataset DOI 10.34894/INZBF2 read."
+    }
+   ]
+  },
+  {
+   "id": "jst-macrohistory",
+   "name": "Jorda-Schularick-Taylor Macrohistory Database",
+   "owner": "O. Jorda, M. Schularick and A.M. Taylor",
+   "url": "https://www.nber.org/research/data/jorda-schularick-taylor-macrohistory",
+   "categories": [
+    "EC"
+   ],
+   "themes": [
+    "economic-crises",
+    "debt-financial-instability"
+   ],
+   "unit": "country-year",
+   "coverage": {
+    "start": 1870,
+    "end": null,
+    "status": "stated-on-page",
+    "note": "17 advanced economies, annual since 1870; end year not given on the page."
+   },
+   "geography": "17 advanced economies only",
+   "variables": [
+    "credit",
+    "house prices",
+    "financial crises",
+    "GDP",
+    "inflation",
+    "public debt"
+   ],
+   "update": "Irregular",
+   "access": "open-download",
+   "licence": {
+    "name": "JST licence terms",
+    "class": "noncommercial-public",
+    "verified": false,
+    "evidence": "NBER page: free, 'expressly forbidding commercial data providers from integrating' it; full terms not read."
+   },
+   "quality": "Rich but only rich countries: unsuitable for global models; good for crisis mechanisms.",
+   "gil_use": "Financial-crisis research on advanced economies 1926+.",
+   "tier": "B",
+   "citation": "Jorda, O., Schularick, M. and Taylor, A.M. (2017) 'Macrofinancial history and the new business cycle facts', NBER Macroeconomics Annual, 31, pp. 213-263.",
+   "doi": "10.1086/690241",
+   "evidence": [
+    {
+     "url": "https://www.nber.org/research/data/jorda-schularick-taylor-macrohistory",
+     "checked": "2026-12-18",
+     "note": "Coverage and terms summary read."
+    }
+   ]
+  },
+  {
+   "id": "reinhart-rogoff",
+   "name": "Reinhart and Rogoff 'This Time Is Different' crisis data",
+   "owner": "C. Reinhart and K. Rogoff",
+   "url": "https://rogoff.scholars.harvard.edu/time-different%E2%80%94data-files",
+   "categories": [
+    "EC"
+   ],
+   "themes": [
+    "economic-crises",
+    "debt-financial-instability",
+    "inflation"
+   ],
+   "unit": "country-year",
+   "coverage": {
+    "start": 1800,
+    "end": 2008,
+    "status": "stated-on-page",
+    "note": "Banking crises 1800-2008; external defaults 1800-2008 (Europe from 1300); inflation 1500-2008. Later updates on Reinhart's site to check."
+   },
+   "geography": "Around 70 countries (book)",
+   "variables": [
+    "banking crises",
+    "sovereign external/domestic default",
+    "inflation crises",
+    "currency crashes"
+   ],
+   "update": "Irregular",
+   "access": "open-download (spreadsheets)",
+   "licence": {
+    "name": "No terms stated",
+    "class": "unknown",
+    "verified": true,
+    "evidence": "Data page states no terms of use."
+   },
+   "quality": "Crisis dating is judgemental; country set skewed to larger economies.",
+   "gil_use": "Long-run economic crisis outcomes 1926-2008.",
+   "tier": "B",
+   "citation": "Reinhart, C.M. and Rogoff, K.S. (2009) This Time Is Different: Eight Centuries of Financial Folly. Princeton: Princeton University Press.",
+   "doi": null,
+   "evidence": [
+    {
+     "url": "https://rogoff.scholars.harvard.edu/time-different%E2%80%94data-files",
+     "checked": "2026-12-18",
+     "note": "File index read."
+    }
+   ]
+  },
+  {
+   "id": "laeven-valencia",
+   "name": "Systemic Banking Crises Database (Laeven and Valencia)",
+   "owner": "IMF (L. Laeven and F. Valencia)",
+   "url": "https://www.imf.org/en/publications/wp/issues/2018/09/14/systemic-banking-crises-revisited-46232",
+   "categories": [
+    "EC"
+   ],
+   "themes": [
+    "debt-financial-instability"
+   ],
+   "unit": "crisis episode",
+   "coverage": {
+    "start": 1970,
+    "end": 2017,
+    "status": "stated-on-page",
+    "note": "151 systemic banking crises 1970-2017; also currency crises and sovereign debt crises in the same release."
+   },
+   "geography": "Global",
+   "variables": [
+    "banking, currency, sovereign debt crisis dates",
+    "fiscal costs",
+    "output losses"
+   ],
+   "update": "Irregular (2008, 2012, 2018)",
+   "access": "open-download (working paper annex)",
+   "licence": {
+    "name": "IMF copyright and usage terms",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Page gives no data licence; IMF general terms apply."
+   },
+   "quality": "Crisis definitions require policy interventions, so they are partly ex post.",
+   "gil_use": "Economic crisis outcome 1970-2017.",
+   "tier": "B",
+   "citation": "Laeven, L. and Valencia, F. (2018) Systemic Banking Crises Revisited. IMF Working Paper 18/206. Washington, DC: International Monetary Fund.",
+   "doi": "10.5089/9781484376379.001",
+   "evidence": [
+    {
+     "url": "https://www.imf.org/en/publications/wp/issues/2018/09/14/systemic-banking-crises-revisited-46232/index.md",
+     "checked": "2026-12-18",
+     "note": "Coverage read; no data link on the page."
+    }
+   ]
+  },
+  {
+   "id": "imf-hpdd",
+   "name": "IMF Historical Public Debt Database",
+   "owner": "International Monetary Fund",
+   "url": "https://data.imf.org/en/datasets/IMF.FAD:HPD",
+   "categories": [
+    "EC"
+   ],
+   "themes": [
+    "debt-financial-instability"
+   ],
+   "unit": "country-year",
+   "coverage": {
+    "start": 1800,
+    "end": 2015,
+    "status": "stated-on-page",
+    "note": "187 countries, unbalanced (depends on independence and data)."
+   },
+   "geography": "Global",
+   "variables": [
+    "gross government debt / GDP"
+   ],
+   "update": "Discontinued",
+   "access": "open-download (but IMF hosts returned HTTP 403 to GitHub runners in Phase 3)",
+   "licence": {
+    "name": "IMF Copyright and Usage",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Page links to imf.org/external/terms.htm; not read."
+   },
+   "quality": "Ends 2015; definitions of government vary.",
+   "gil_use": "Debt burden before crises.",
+   "tier": "B",
+   "citation": "Abbas, S.M.A., Belhocine, N., El-Ganainy, A. and Horton, M. (2011) 'Historical patterns and dynamics of public debt: Evidence from a new database', IMF Economic Review, 59(4), pp. 717-742.",
+   "doi": "10.1057/imfer.2011.24",
+   "evidence": [
+    {
+     "url": "https://data.imf.org/en/datasets/IMF.FAD:HPD",
+     "checked": "2026-12-18",
+     "note": "Coverage read."
+    }
+   ]
+  },
+  {
+   "id": "boc-boe-defaults",
+   "name": "BoC-BoE Sovereign Default Database",
+   "owner": "Bank of Canada and Bank of England",
+   "url": "https://www.bankofcanada.ca/2026/10/staff-analytical-paper-2026-48/",
+   "categories": [
+    "EC"
+   ],
+   "themes": [
+    "debt-financial-instability"
+   ],
+   "unit": "country-year",
+   "coverage": {
+    "start": 1960,
+    "end": 2025,
+    "status": "stated-on-page",
+    "note": "2026 edition: defaults 1960-2025 by creditor; domestic arrears mostly 1990-2025."
+   },
+   "geography": "Global",
+   "variables": [
+    "defaulted amounts by creditor type (IMF, World Bank, Paris Club, bonds, banks, etc.)"
+   ],
+   "update": "Annual",
+   "access": "open-download (Valet API: CSV/JSON/XML)",
+   "licence": {
+    "name": "Bank of Canada Terms of Use",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Page links to general terms (bankofcanada.ca/terms/), not read."
+   },
+   "quality": "Includes arrears to official creditors, so 'default' is broader than in rating-agency data.",
+   "gil_use": "Sovereign debt distress outcome 1960-2025, annually updated.",
+   "tier": "B",
+   "citation": "Beers, D., Ndukwe, O. and Berry, J. (2026) BoC-BoE Sovereign Default Database: What's new in 2026? Staff Analytical Paper 2026-48. Ottawa: Bank of Canada.",
+   "doi": null,
+   "evidence": [
+    {
+     "url": "https://www.bankofcanada.ca/2026/10/staff-analytical-paper-2026-48/",
+     "checked": "2026-12-18",
+     "note": "Coverage and access read."
+    }
+   ]
+  },
+  {
+   "id": "wb-inflation",
+   "name": "World Bank Global Database of Inflation",
+   "owner": "World Bank Prospects Group (Ha, Kose and Ohnsorge)",
+   "url": "https://www.worldbank.org/en/research/brief/inflation-database",
+   "categories": [
+    "EC"
+   ],
+   "themes": [
+    "inflation"
+   ],
+   "unit": "country-year/quarter/month",
+   "coverage": {
+    "start": 1970,
+    "end": 2025,
+    "status": "stated-on-page",
+    "note": "Up to 209 countries, 1970-2025, six measures; April 2025 version; updated twice a year."
+   },
+   "geography": "Global",
+   "variables": [
+    "headline, food, energy, core CPI",
+    "PPI",
+    "GDP deflator",
+    "commodity prices"
+   ],
+   "update": "Twice a year",
+   "access": "open-download",
+   "licence": {
+    "name": "Not stated on the page",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Page asks for citation of Ha, Kose and Ohnsorge (2023); World Bank data are usually CC BY 4.0 but this was not confirmed for this file."
+   },
+   "quality": "Monthly series start later for many developing countries.",
+   "gil_use": "High-inflation episodes 1970+ as crisis outcomes and features.",
+   "tier": "B",
+   "citation": "Ha, J., Kose, M.A. and Ohnsorge, F. (2023) 'One-stop source: A global database of inflation', Journal of International Money and Finance, 137, 102896.",
+   "doi": "10.1016/j.jimonfin.2023.102896",
+   "evidence": [
+    {
+     "url": "https://www.worldbank.org/en/research/brief/inflation-database",
+     "checked": "2026-12-18",
+     "note": "Coverage and citation read."
+    }
+   ]
+  },
+  {
+   "id": "worldbank-wdi",
+   "name": "World Development Indicators",
+   "owner": "World Bank",
+   "url": "https://data.worldbank.org/",
+   "categories": [
+    "EC",
+    "PI"
+   ],
+   "themes": [
+    "economic-crises",
+    "inflation",
+    "debt-financial-instability"
+   ],
+   "unit": "country-year",
+   "coverage": {
+    "start": 1960,
+    "end": 2025,
+    "status": "observed-in-gil",
+    "note": "Used by the production pipeline; series start 1960 at the earliest."
+   },
+   "geography": "Global",
+   "variables": [
+    "GDP",
+    "inflation",
+    "reserves",
+    "current account",
+    "military spending",
+    "population"
+   ],
+   "update": "Continuous",
+   "access": "open-download (API)",
+   "licence": {
+    "name": "CC BY 4.0",
+    "class": "open-commercial",
+    "verified": true,
+    "evidence": "pipeline/ewlab/catalog.py"
+   },
+   "quality": "Revised retroactively: backtests must use vintages or lag rules.",
+   "gil_use": "Structural features 1960+.",
+   "tier": "A",
+   "citation": "World Bank (2026) World Development Indicators. Washington, DC: World Bank.",
+   "doi": null,
+   "evidence": []
+  },
+  {
+   "id": "gsdb",
+   "name": "Global Sanctions Data Base (GSDB), Release 5",
+   "owner": "Drexel University, WIFO and partners",
+   "url": "https://globalsanctionsdatabase.com/",
+   "categories": [
+    "EC",
+    "IS"
+   ],
+   "themes": [
+    "sanctions"
+   ],
+   "unit": "sanction case (sender-target-year)",
+   "coverage": {
+    "start": 1950,
+    "end": 2025,
+    "status": "stated-on-page",
+    "note": "R5 extends coverage to end-2025; 1,794 cases."
+   },
+   "geography": "Global",
+   "variables": [
+    "sanction type (trade, financial, arms, military, travel)",
+    "objective",
+    "success"
+   ],
+   "update": "Irregular releases",
+   "access": "request form (email, affiliation, intended use)",
+   "licence": {
+    "name": "GSDB terms",
+    "class": "research-only",
+    "verified": true,
+    "evidence": "'Commercial use of the GSDB is prohibited.' 'Please do not pass the data on to others.'"
+   },
+   "quality": "The most complete sanctions history; 'success' is judgemental.",
+   "gil_use": "Sanctions history for internal models; public site uses official lists instead.",
+   "tier": "C",
+   "citation": "Felbermayr, G., Kirilakha, A., Syropoulos, C., Yalcin, E. and Yotov, Y.V. (2020) 'The global sanctions data base', European Economic Review, 129, 103561.",
+   "doi": "10.1016/j.euroecorev.2020.103561",
+   "evidence": [
+    {
+     "url": "https://globalsanctionsdatabase.com/",
+     "checked": "2026-12-18",
+     "note": "Coverage, access and terms read."
+    }
+   ]
+  },
+  {
+   "id": "official-sanctions-lists",
+   "name": "Official sanctions lists (OFAC SDN, UN Security Council Consolidated List, EU Financial Sanctions)",
+   "owner": "US Treasury, United Nations, European Commission",
+   "url": null,
+   "categories": [
+    "EC",
+    "IS"
+   ],
+   "themes": [
+    "sanctions"
+   ],
+   "unit": "listed entity with dates",
+   "coverage": {
+    "start": null,
+    "end": 2026,
+    "status": "observed-in-gil",
+    "note": "Current lists reached from GitHub Actions in Phase 3; historical depth limited to listing dates in the files."
+   },
+   "geography": "Global",
+   "variables": [
+    "listed persons/entities",
+    "programme",
+    "listing date"
+   ],
+   "update": "Daily",
+   "access": "open-download",
+   "licence": {
+    "name": "Public government data (US works public domain; UN and EU reuse terms to check)",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Phase 3 notes: lists public."
+   },
+   "quality": "Lists show current designations; removed entries need archived copies for history.",
+   "gil_use": "Current sanctions exposure (verified facts).",
+   "tier": "B",
+   "citation": "Office of Foreign Assets Control (2026) Specially Designated Nationals and Blocked Persons List. Washington, DC: US Department of the Treasury.",
+   "doi": null,
+   "evidence": []
+  },
+  {
+   "id": "owid-energy",
+   "name": "Our World in Data energy dataset",
+   "owner": "Our World in Data (from Energy Institute, EIA, Ember)",
+   "url": null,
+   "categories": [
+    "EC"
+   ],
+   "themes": [
+    "energy-security"
+   ],
+   "unit": "country-year",
+   "coverage": {
+    "start": 1900,
+    "end": 2025,
+    "status": "unverified",
+    "note": "Most series start 1965 (Energy Institute); some from 1900. Reached in Phase 3."
+   },
+   "geography": "Global",
+   "variables": [
+    "energy production/consumption by fuel",
+    "import dependence proxies"
+   ],
+   "update": "Annual",
+   "access": "open-download (GitHub CSV)",
+   "licence": {
+    "name": "CC BY 4.0 (OWID processing); upstream terms apply",
+    "class": "open-commercial",
+    "verified": true,
+    "evidence": "Phase 3 source check: OWID energy CC BY 4.0."
+   },
+   "quality": "Upstream Energy Institute terms limit some reuse; check before commercial use.",
+   "gil_use": "Energy dependence and shock exposure.",
+   "tier": "A",
+   "citation": "Ritchie, H., Rosado, P. and Roser, M. (2023) 'Energy', Our World in Data.",
+   "doi": null,
+   "evidence": []
+  },
+  {
+   "id": "energy-institute",
+   "name": "Energy Institute Statistical Review of World Energy",
+   "owner": "Energy Institute (formerly BP)",
+   "url": "https://www.energyinst.org/statistical-review/about",
+   "categories": [
+    "EC"
+   ],
+   "themes": [
+    "energy-security"
+   ],
+   "unit": "country-year",
+   "coverage": {
+    "start": 1965,
+    "end": 2025,
+    "status": "unverified",
+    "note": "Most series from 1965; the 'about' page says the Review has been published since 1952."
+   },
+   "geography": "Global (smaller countries in regional aggregates)",
+   "variables": [
+    "oil, gas, coal production/consumption",
+    "prices",
+    "reserves"
+   ],
+   "update": "Annual (June)",
+   "access": "open-download",
+   "licence": {
+    "name": "EI terms and conditions (not read)",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "'completely free for users to access'; terms page not read."
+   },
+   "quality": "Small producers aggregated.",
+   "gil_use": "Energy shock and dependence history.",
+   "tier": "B",
+   "citation": "Energy Institute (2026) Statistical Review of World Energy 2026. London: Energy Institute.",
+   "doi": null,
+   "evidence": [
+    {
+     "url": "https://www.energyinst.org/statistical-review/about",
+     "checked": "2026-12-18",
+     "note": "Access statement read."
+    }
+   ]
+  },
+  {
+   "id": "nelda",
+   "name": "National Elections Across Democracy and Autocracy (NELDA) v6",
+   "owner": "S. Hyde and N. Marinov",
+   "url": "https://datafinder.qog.gu.se/datasource/nelda",
+   "categories": [
+    "EL",
+    "PI"
+   ],
+   "themes": [
+    "elections-institutions"
+   ],
+   "unit": "election",
+   "coverage": {
+    "start": 1945,
+    "end": 2020,
+    "status": "stated-on-page",
+    "note": "QoG: version 6, 1945-2020."
+   },
+   "geography": "Global",
+   "variables": [
+    "election type",
+    "opposition allowed",
+    "boycotts",
+    "post-election riots and protests",
+    "Western condemnation"
+   ],
+   "update": "Irregular",
+   "access": "open-download",
+   "licence": {
+    "name": "Not stated on the page checked",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "QoG page names no licence."
+   },
+   "quality": "Ends 2020; analysts must extend the calendar.",
+   "gil_use": "Election timing and post-election unrest 1945-2020; basis for an analyst-maintained election calendar.",
+   "tier": "B",
+   "citation": "Hyde, S.D. and Marinov, N. (2012) 'Which elections can be lost?', Political Analysis, 20(2), pp. 191-210.",
+   "doi": "10.1093/pan/mpr040",
+   "evidence": [
+    {
+     "url": "https://datafinder.qog.gu.se/datasource/nelda",
+     "checked": "2026-12-18",
+     "note": "Version and coverage read."
+    }
+   ]
+  },
+  {
+   "id": "gw-statelist",
+   "name": "Gleditsch-Ward list of independent states",
+   "owner": "K.S. Gleditsch and M.D. Ward",
+   "url": null,
+   "categories": [
+    "IS",
+    "PI",
+    "PV",
+    "EC",
+    "EL"
+   ],
+   "themes": [
+    "reference"
+   ],
+   "unit": "state spell",
+   "coverage": {
+    "start": 1816,
+    "end": 2017,
+    "status": "observed-in-gil",
+    "note": "GIL HX001 run 18 Dec 2026: iisystem.dat, 216 spells, last end date 2017, server date 4 Jul 2018. Surviving states are carried forward to 2025 in GIL panels; states created after 2017 would be missed (none so far)."
+   },
+   "geography": "Global state system",
+   "variables": [
+    "state code",
+    "start/end of independence"
+   ],
+   "update": "Irregular",
+   "access": "open-download",
+   "licence": {
+    "name": "To check",
+    "class": "unknown",
+    "verified": false,
+    "evidence": "Not checked."
+   },
+   "quality": "Defines which units exist each year: needed so missing states are not treated as 'no event'.",
+   "gil_use": "Entity backbone for 1926-2026 (states that appear, merge, split).",
+   "tier": "B",
+   "citation": "Gleditsch, K.S. and Ward, M.D. (1999) 'A revised list of independent states since the Congress of Vienna', International Interactions, 25(4), pp. 393-413.",
+   "doi": "10.1080/03050629908434958",
+   "evidence": []
+  },
+  {
+   "id": "gdelt",
+   "name": "GDELT event database",
+   "owner": "The GDELT Project",
+   "url": "https://www.gdeltproject.org/",
+   "categories": [
+    "PV",
+    "IS",
+    "PI"
+   ],
+   "themes": [
+    "monitoring"
+   ],
+   "unit": "machine-coded event",
+   "coverage": {
+    "start": 1979,
+    "end": 2026,
+    "status": "observed-in-gil",
+    "note": "Daily files used for monitoring (Phase 2)."
+   },
+   "geography": "Global",
+   "variables": [
+    "CAMEO event codes",
+    "actors",
+    "tone"
+   ],
+   "update": "Daily",
+   "access": "open-download",
+   "licence": {
+    "name": "Free use with citation",
+    "class": "open-commercial",
+    "verified": false,
+    "evidence": "pipeline/ewlab/catalog.py: 'Free use with citation'."
+   },
+   "quality": "Machine coded, duplicate-prone, volume grows with media coverage: unsuitable as a long-run outcome.",
+   "gil_use": "Monitoring only.",
+   "tier": "B",
+   "citation": "Leetaru, K. and Schrodt, P.A. (2013) 'GDELT: Global data on events, location, and tone, 1979-2012', ISA Annual Convention, San Francisco.",
+   "doi": null,
+   "evidence": []
+  },
+  {
+   "id": "acled",
+   "name": "Armed Conflict Location & Event Data (ACLED)",
+   "owner": "ACLED",
+   "url": "https://acleddata.com/",
+   "categories": [
+    "PV",
+    "PI"
+   ],
+   "themes": [
+    "political-violence",
+    "revolutions-civil-unrest"
+   ],
+   "unit": "event",
+   "coverage": {
+    "start": 1997,
+    "end": 2026,
+    "status": "unverified",
+    "note": "Start year varies by region (Africa 1997; most others 2018+)."
+   },
+   "geography": "Global (staggered)",
+   "variables": [
+    "battles",
+    "protests",
+    "riots",
+    "violence against civilians"
+   ],
+   "update": "Weekly",
+   "access": "credentials",
+   "licence": {
+    "name": "ACLED terms of use",
+    "class": "restricted",
+    "verified": true,
+    "evidence": "Phase 2 audit: API needs myACLED Research/Partner/Enterprise; redistribution restricted."
+   },
+   "quality": "Staggered coverage makes pre-2018 global comparisons invalid.",
+   "gil_use": "Not used until Med holds an account.",
+   "tier": "D",
+   "citation": "Raleigh, C., Linke, A., Hegre, H. and Karlsen, J. (2010) 'Introducing ACLED: An Armed Conflict Location and Event Dataset', Journal of Peace Research, 47(5), pp. 651-660.",
+   "doi": "10.1177/0022343310378914",
+   "evidence": []
+  }
+ ]
+}
