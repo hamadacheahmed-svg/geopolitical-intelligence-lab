@@ -458,3 +458,17 @@ def test_hx003_end_to_end_synthetic(monkeypatch):
     assert set(res["h5"]["leave_one_region_out"]) == set(regions)
     s = hx003.summary({"protocol_version": "t", "data": {}, "results": res, "decision": d})
     json.dumps(s, default=float)
+
+
+def test_hx003_prospective_uses_only_resolved_training_rows(monkeypatch):
+    from ewlab.history import hx003
+    _, panel, _, _, _ = _hx002_panel(n_states=20, first=1946, last=2020)
+    rng = np.random.default_rng(4)
+    wdi = pd.DataFrame([(f"Z{i:02d}", t, rng.normal(2, 3), rng.lognormal(1.5, 1)) for i in range(20) for t in range(1960, 2021)],
+                       columns=["iso3", "year", "wdi_growth", "wdi_infl_raw"])
+    p = hx003.add_hx003_features(panel, wdi, None)
+    fc = hx003.prospective_forecasts(p, [], origin=2020)
+    assert set(fc["horizon"]) == {5, 1} and set(fc["window"]) == {"2021-2025", "2021-2021"}
+    assert fc.loc[fc["horizon"] == 5, "train_rows"].max() < fc.loc[fc["horizon"] == 1, "train_rows"].min()
+    assert fc[["ten_year", "spillover", "combined_logit"]].stack().between(0, 1).all()
+    assert len(fc) == 2 * p.loc[p["t"] == 2020, "unit"].nunique()

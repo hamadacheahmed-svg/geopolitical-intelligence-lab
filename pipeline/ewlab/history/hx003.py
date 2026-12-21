@@ -346,3 +346,54 @@ def summary(res: dict) -> dict:
             s["calibration_all"] = r["calibration_all"]
         out["results"][k] = s
     return out
+
+
+# ------------------------------------------------------------------- prospective check (B)
+PROSPECTIVE_ORIGIN = 2025   # forecasts for 2026-2030 (h = 5) and 2026 (h = 1)
+
+
+def prospective_forecasts(panel: pd.DataFrame, extra_cols: list[str], origin: int = PROSPECTIVE_ORIGIN) -> pd.DataFrame:
+    """Frozen HX003 models fitted on every row whose outcome window had ended by `origin`
+    (t + h <= origin), then applied to the rows dated `origin`. Same features, lags and model
+    settings as the walk-forward runs; no re-fitting afterwards."""
+    sp = [s for s in specs(extra_cols) if s.name != "climatology"]
+    names = panel.set_index("unit")["name"].to_dict() if "name" in panel else {}
+    parts = []
+    for h in HORIZONS:
+        df = prepare(panel, h, extra_cols)
+        train = df[(df["t"] + h <= origin) & df["y"].notna()]
+        test = df[df["t"] == origin]
+        out = test[["unit", "iso3", "region", "onset_case", "strict_new"]].copy()
+        out.insert(0, "horizon", h)
+        out.insert(1, "window", f"{origin + 1}-{origin + h}")
+        for s in sp:
+            out[s.name] = np.round(s.fit_predict(train, test, seed=SEED), 6)
+        out["train_rows"] = len(train)
+        parts.append(out)
+    res = pd.concat(parts, ignore_index=True)
+    res["name"] = res["unit"].map(names)
+    return res.sort_values(["horizon", "unit"]).reset_index(drop=True)
+
+
+def prospective(out_dir: str) -> int:
+    import hashlib
+
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    frames, meta = _load(EXTRA_OWID)
+    spells, acd, owid, mad, wdi, extra = frames
+    last = meta["acd"]["last_year"]
+    if last != PROSPECTIVE_ORIGIN:
+        raise ValueError(f"ACD ends in {last}, expected {PROSPECTIVE_ORIGIN}; the frozen origin would be wrong")
+    panel = add_hx003_features(hx002.build(spells, acd, owid, mad, 1946, last), wdi, extra)
+    panel = panel.merge(spells.groupby("gw")["name"].last().rename("name"), left_on="unit", right_index=True, how="left")
+    fc = prospective_forecasts(panel, list(EXTRA_OWID))
+    csv = fc.to_csv(index=False, lineterminator="\n")
+    (out / "hx003_prospective_2025.csv").write_text(csv)
+    inputs = {k: ([{"url": x["url"], "sha256": x["sha256"]} for x in v] if isinstance(v, list) else {"url": v["url"], "sha256": v["sha256"]})
+              for k, v in meta.items()}
+    print(json.dumps({"inputs": inputs, "rows": len(fc), "csv_sha256": hashlib.sha256(csv.encode()).hexdigest()}, indent=1))
+    print("=====HX003 PROSPECTIVE CSV BEGIN=====")
+    print(csv, end="")
+    print("=====HX003 PROSPECTIVE CSV END=====")
+    return 0

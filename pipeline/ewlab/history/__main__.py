@@ -8,6 +8,7 @@
     python -m ewlab.history hx002 OUT_DIR                 # run experiment HX002 (Actions)
     python -m ewlab.history hx003-inputs OUT_DIR          # describe HX003 inputs, no model (Actions)
     python -m ewlab.history hx003 OUT_DIR                 # run experiment HX003 (Actions)
+    python -m ewlab.history hx003-prospective OUT_DIR     # frozen HX003 forecasts for 2026-2030 (Actions)
 """
 
 from __future__ import annotations
@@ -75,6 +76,8 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("out")
     h = sub.add_parser("hx003")
     h.add_argument("out")
+    i = sub.add_parser("hx003-prospective")
+    i.add_argument("out")
     args = ap.parse_args(argv)
 
     if args.cmd == "inventory":
@@ -108,6 +111,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "hx003":
         from . import hx003
         return hx003.main(args.out)
+    if args.cmd == "hx003-prospective":
+        from . import hx003
+        return hx003.prospective(args.out)
     return 2
 
 

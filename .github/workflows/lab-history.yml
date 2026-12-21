@@ -14,7 +14,7 @@ on:
       experiment:
         description: "Which experiment to run"
         type: choice
-        options: [hx003, hx001-hx002]
+        options: [hx003, hx003-prospective, hx001-hx002]
         default: hx003
   push:
     branches: ["claude/project-thread-jc8sxd"]
@@ -51,6 +51,9 @@ jobs:
       - name: Experiment HX003
         if: github.event_name == 'workflow_dispatch' && inputs.experiment == 'hx003'
         run: python -m ewlab.history hx003 build/history/hx003
+      - name: HX003 prospective forecasts (frozen model, lab only)
+        if: github.event_name == 'workflow_dispatch' && inputs.experiment == 'hx003-prospective'
+        run: python -m ewlab.history hx003-prospective build/history/hx003-prospective
       - name: Experiments HX001 and HX002
         if: github.event_name == 'workflow_dispatch' && inputs.experiment == 'hx001-hx002'
         run: |
