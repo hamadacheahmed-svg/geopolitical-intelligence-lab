@@ -1,0 +1,46 @@
+[
+  {
+    "step": "archive-forecasts + integrity",
+    "status": "ok",
+    "detail": {
+      "rows": {
+        "ew_forecasts": 1302,
+        "ew_evaluations": 7,
+        "ew_model_versions": 1
+      },
+      "check": {
+        "added": 651,
+        "removed": [],
+        "altered": [],
+        "newly_resolved": 217,
+        "invalid_resolution_changes": [],
+        "integrity_ok": true
+      }
+    }
+  },
+  {
+    "step": "run exp002",
+    "status": "ok",
+    "detail": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/lab/workspace/runs/20261221T131448Z-exp002-12dc17"
+  },
+  {
+    "step": "run exp005",
+    "status": "ok",
+    "detail": "/home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/lab/workspace/runs/20261221T131453Z-exp005-8ed2ff"
+  },
+  {
+    "step": "verify all runs",
+    "status": "ok",
+    "detail": {
+      "runs_verified": 2
+    }
+  },
+  {
+    "step": "reproduce exp005 from archived inputs",
+    "status": "ok",
+    "detail": {
+      "compared_values": 635,
+      "identical": true
+    }
+  }
+]

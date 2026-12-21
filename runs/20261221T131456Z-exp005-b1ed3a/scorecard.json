@@ -1,0 +1,818 @@
+{
+  "gate_criteria": {
+    "skill_vs_climatology_significant": "Brier better than climatology, country-bootstrap 95% CI excludes 0",
+    "skill_vs_naive_significant": "Brier better than the naive conflict-history benchmark, 95% CI excludes 0",
+    "calibration_slope_ok": "Recalibration slope between 0.8 and 1.25",
+    "calibration_in_the_large_ok": "Calibration-in-the-large between -0.2 and 0.2 (log-odds)",
+    "ece_ok": "Expected calibration error at most 0.02"
+  },
+  "min_live_resolved": 100,
+  "live": {
+    "source": "ew_forecasts/20261221T131442Z-fb53be786b0e.csv",
+    "pulled_at": "20261221T131442Z",
+    "issued": 1302,
+    "resolved": 217,
+    "by_horizon": {
+      "30": {
+        "n": 217,
+        "positives": 38,
+        "base_rate": 0.17511520737327188,
+        "brier": 0.03361137907834101,
+        "log_loss": 0.10932676440291855,
+        "roc_auc": 0.987797706556895,
+        "murphy_reliability": 0.005268350487132918,
+        "murphy_resolution": 0.11532635114399556,
+        "murphy_uncertainty": 0.14444987151988786,
+        "murphy_brier_from_decomposition": 0.034391870863025226
+      }
+    }
+  },
+  "v2_backtest_90d": {
+    "rows": 38192,
+    "countries": 217,
+    "base_rate": 0.16930247172182655,
+    "models": {
+      "V2 climatology": {
+        "n": 38192,
+        "positives": 6466,
+        "base_rate": 0.16930247172182655,
+        "brier": 0.14147703120268118,
+        "log_loss": 0.4581019842777245,
+        "roc_auc": 0.5255334792406189,
+        "murphy_reliability": 0.0009645100824480993,
+        "murphy_resolution": 0.0,
+        "murphy_uncertainty": 0.14063914479070666,
+        "murphy_brier_from_decomposition": 0.14160365487315477,
+        "brier_skill_vs_reference": 0.0,
+        "calibration_intercept": 0.9802296478675512,
+        "calibration_slope": 1.4051730108961549,
+        "slope_ci95": [
+          0.9766798462528266,
+          1.8336661755394832
+        ],
+        "calibration_in_the_large": 0.23947860531462453,
+        "ece": 0.031056562630917467,
+        "max_bin_gap": 0.031056562630917467,
+        "spiegelhalter_z": 17.54526286941775,
+        "spiegelhalter_p": 6.465297201057447e-69
+      },
+      "V2 history": {
+        "n": 38192,
+        "positives": 6466,
+        "base_rate": 0.16930247172182655,
+        "brier": 0.03306390283804985,
+        "log_loss": 0.12609673066415567,
+        "roc_auc": 0.95844204266508,
+        "murphy_reliability": 0.00029571404315154205,
+        "murphy_resolution": 0.1078778669156006,
+        "murphy_uncertainty": 0.14063914479070666,
+        "murphy_brier_from_decomposition": 0.0330569919182576,
+        "brier_skill_vs_reference": 0.7662949062686916,
+        "calibration_intercept": 0.1430663419036065,
+        "calibration_slope": 0.9996296246550768,
+        "slope_ci95": [
+          0.9782725343209173,
+          1.0209867149892362
+        ],
+        "calibration_in_the_large": 0.14338693577634382,
+        "ece": 0.0056601581483033065,
+        "max_bin_gap": 0.09802651583710403,
+        "spiegelhalter_z": 1.2160209661980832,
+        "spiegelhalter_p": 0.22397693529615104
+      },
+      "V2 logit": {
+        "n": 38192,
+        "positives": 6466,
+        "base_rate": 0.16930247172182655,
+        "brier": 0.026779372070339338,
+        "log_loss": 0.09531771061716719,
+        "roc_auc": 0.9875459122330688,
+        "murphy_reliability": 0.00016255411410343777,
+        "murphy_resolution": 0.11353020700730726,
+        "murphy_uncertainty": 0.14063914479070666,
+        "murphy_brier_from_decomposition": 0.027271491897502845,
+        "brier_skill_vs_reference": 0.8107157618258544,
+        "calibration_intercept": 0.22718369190085574,
+        "calibration_slope": 0.9727692170980689,
+        "slope_ci95": [
+          0.9455569439771985,
+          0.9999814902189392
+        ],
+        "calibration_in_the_large": 0.2553944414761685,
+        "ece": 0.006409876413908675,
+        "max_bin_gap": 0.0522065364583334,
+        "spiegelhalter_z": 4.825268327158505,
+        "spiegelhalter_p": 1.3981490258158472e-06,
+        "gate": {
+          "label": "provisional",
+          "checks": {
+            "skill_vs_climatology_significant": true,
+            "skill_vs_naive_significant": true,
+            "calibration_slope_ok": true,
+            "calibration_in_the_large_ok": false,
+            "ece_ok": true
+          },
+          "note": "Do not use for public claims. Failed: Calibration-in-the-large between -0.2 and 0.2 (log-odds)",
+          "live_resolved": 0
+        }
+      },
+      "V2 xgb": {
+        "n": 38192,
+        "positives": 6466,
+        "base_rate": 0.16930247172182655,
+        "brier": 0.026342340198677733,
+        "log_loss": 0.09427111634593267,
+        "roc_auc": 0.9880824498681186,
+        "murphy_reliability": 0.00015055598349177044,
+        "murphy_resolution": 0.1141371738671683,
+        "murphy_uncertainty": 0.14063914479070666,
+        "murphy_brier_from_decomposition": 0.026652526907030127,
+        "brier_skill_vs_reference": 0.8138048277183632,
+        "calibration_intercept": 0.15799206679947966,
+        "calibration_slope": 0.9046350415856288,
+        "slope_ci95": [
+          0.8782403029464803,
+          0.9310297802247773
+        ],
+        "calibration_in_the_large": 0.24801150990830484,
+        "ece": 0.006393812578550473,
+        "max_bin_gap": 0.06637263959390866,
+        "spiegelhalter_z": 8.014375294705147,
+        "spiegelhalter_p": 1.1069821284512504e-15,
+        "gate": {
+          "label": "provisional",
+          "checks": {
+            "skill_vs_climatology_significant": true,
+            "skill_vs_naive_significant": true,
+            "calibration_slope_ok": true,
+            "calibration_in_the_large_ok": false,
+            "ece_ok": true
+          },
+          "note": "Do not use for public claims. Failed: Calibration-in-the-large between -0.2 and 0.2 (log-odds)",
+          "live_resolved": 0
+        }
+      }
+    },
+    "pairwise": [
+      {
+        "a": "V2 climatology",
+        "b": "V2 history",
+        "loss": "brier",
+        "mean_difference": 0.10841312836463134,
+        "clustered_se": 0.014675225293722253,
+        "z": 7.387493288502232,
+        "p_value": 1.496226818461106e-13,
+        "ci95_bootstrap": [
+          0.08022088974548021,
+          0.1384787521924727
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "V2 climatology",
+        "b": "V2 history",
+        "loss": "log",
+        "mean_difference": 0.332005253613569,
+        "clustered_se": 0.03646173636400499,
+        "z": 9.105579896116096,
+        "p_value": 8.580679960337928e-20,
+        "ci95_bootstrap": [
+          0.262890991903129,
+          0.40764005623143845
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "V2 climatology",
+        "b": "V2 logit",
+        "loss": "brier",
+        "mean_difference": 0.11469765913234184,
+        "clustered_se": 0.015010912172162801,
+        "z": 7.640951983254191,
+        "p_value": 2.156214703327854e-14,
+        "ci95_bootstrap": [
+          0.08593511071670605,
+          0.14565953328389655
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "V2 climatology",
+        "b": "V2 logit",
+        "loss": "log",
+        "mean_difference": 0.3627842736605574,
+        "clustered_se": 0.03772765058992327,
+        "z": 9.615872390353772,
+        "p_value": 6.8525967870551925e-22,
+        "ci95_bootstrap": [
+          0.2904667175284148,
+          0.4404785292126404
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "V2 climatology",
+        "b": "V2 xgb",
+        "loss": "brier",
+        "mean_difference": 0.11513469100400348,
+        "clustered_se": 0.01501753569272698,
+        "z": 7.666683360024469,
+        "p_value": 1.765007804695671e-14,
+        "ci95_bootstrap": [
+          0.08644504841926444,
+          0.1459599005869082
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "V2 climatology",
+        "b": "V2 xgb",
+        "loss": "log",
+        "mean_difference": 0.3638308679317919,
+        "clustered_se": 0.037729974180596565,
+        "z": 9.643019266069352,
+        "p_value": 5.26171445183899e-22,
+        "ci95_bootstrap": [
+          0.2912252652814937,
+          0.44166193368739326
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "V2 history",
+        "b": "V2 logit",
+        "loss": "brier",
+        "mean_difference": 0.006284530767710516,
+        "clustered_se": 0.0008662590388916324,
+        "z": 7.254793872917614,
+        "p_value": 4.0227397350762454e-13,
+        "ci95_bootstrap": [
+          0.0047620564876999115,
+          0.008074724024309539
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "V2 history",
+        "b": "V2 logit",
+        "loss": "log",
+        "mean_difference": 0.030779020046988483,
+        "clustered_se": 0.0036286273241448465,
+        "z": 8.48227643610167,
+        "p_value": 2.2083013844939693e-17,
+        "ci95_bootstrap": [
+          0.024357054117665793,
+          0.038325654926085855
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "V2 history",
+        "b": "V2 xgb",
+        "loss": "brier",
+        "mean_difference": 0.006721562639372119,
+        "clustered_se": 0.0010160489201050179,
+        "z": 6.6153927299852695,
+        "p_value": 3.7056661817555065e-11,
+        "ci95_bootstrap": [
+          0.004908019485357862,
+          0.008989192875307197
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "V2 history",
+        "b": "V2 xgb",
+        "loss": "log",
+        "mean_difference": 0.031825614318223,
+        "clustered_se": 0.0039587695405538595,
+        "z": 8.039269270969074,
+        "p_value": 9.037578537275245e-16,
+        "ci95_bootstrap": [
+          0.024797292913200333,
+          0.04013656483372038
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "V2 logit",
+        "b": "V2 xgb",
+        "loss": "brier",
+        "mean_difference": 0.00043703187166160444,
+        "clustered_se": 0.0004334021634598147,
+        "z": 1.008374919434675,
+        "p_value": 0.3132745086693748,
+        "ci95_bootstrap": [
+          -0.00040094513333263523,
+          0.0012752050111062513
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": false
+      },
+      {
+        "a": "V2 logit",
+        "b": "V2 xgb",
+        "loss": "log",
+        "mean_difference": 0.0010465942712345184,
+        "clustered_se": 0.0013033625378476045,
+        "z": 0.8029955141743466,
+        "p_value": 0.42197732733876525,
+        "ci95_bootstrap": [
+          -0.001501395695512158,
+          0.0035343653317756966
+        ],
+        "n": 38192,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": false
+      }
+    ],
+    "onset_subset": {
+      "rows": 30293,
+      "onsets": 343,
+      "models": {
+        "V2 climatology": {
+          "n": 30293,
+          "positives": 343,
+          "base_rate": 0.011322747829531575,
+          "brier": 0.027277052435760736,
+          "log_loss": 0.16921300449744975,
+          "roc_auc": 0.5741197914892168,
+          "murphy_reliability": 0.016065040658926874,
+          "murphy_resolution": 0.0,
+          "murphy_uncertainty": 0.011194543211120412,
+          "murphy_brier_from_decomposition": 0.027259583870047288,
+          "brier_skill_vs_reference": 0.0
+        },
+        "V2 history": {
+          "n": 30293,
+          "positives": 343,
+          "base_rate": 0.011322747829531575,
+          "brier": 0.011197356479104085,
+          "log_loss": 0.06213420893972274,
+          "roc_auc": 0.42507751013594086,
+          "murphy_reliability": 2.159739412469409e-06,
+          "murphy_resolution": 0.0,
+          "murphy_uncertainty": 0.011194543211120412,
+          "murphy_brier_from_decomposition": 0.011196702950532881,
+          "brier_skill_vs_reference": 0.5894953640803162
+        },
+        "V2 logit": {
+          "n": 30293,
+          "positives": 343,
+          "base_rate": 0.011322747829531575,
+          "brier": 0.010525663669468192,
+          "log_loss": 0.04819426794935412,
+          "roc_auc": 0.8845137912069192,
+          "murphy_reliability": 7.695131328048339e-05,
+          "murphy_resolution": 0.0004089657377624329,
+          "murphy_uncertainty": 0.011194543211120412,
+          "murphy_brier_from_decomposition": 0.010862528786638462,
+          "brier_skill_vs_reference": 0.6141201951986262
+        },
+        "V2 xgb": {
+          "n": 30293,
+          "positives": 343,
+          "base_rate": 0.011322747829531575,
+          "brier": 0.010312915296982802,
+          "log_loss": 0.04809609371812658,
+          "roc_auc": 0.891018315267915,
+          "murphy_reliability": 0.0001036869654572551,
+          "murphy_resolution": 0.0007602050519841482,
+          "murphy_uncertainty": 0.011194543211120412,
+          "murphy_brier_from_decomposition": 0.010538025124593519,
+          "brier_skill_vs_reference": 0.6219197319332652
+        }
+      },
+      "pairwise_brier": [
+        {
+          "a": "V2 climatology",
+          "b": "V2 history",
+          "loss": "brier",
+          "mean_difference": 0.01607969595665665,
+          "clustered_se": 0.00043561858430379743,
+          "z": 36.91232774734601,
+          "p_value": 2.9309257327584543e-298,
+          "ci95_bootstrap": [
+            0.0151872612366812,
+            0.016883821446131608
+          ],
+          "n": 30293,
+          "clusters": 198,
+          "a_better_significant": false,
+          "b_better_significant": true
+        },
+        {
+          "a": "V2 climatology",
+          "b": "V2 logit",
+          "loss": "brier",
+          "mean_difference": 0.016751388766292542,
+          "clustered_se": 0.00032274495140501415,
+          "z": 51.90286848289424,
+          "p_value": 0.0,
+          "ci95_bootstrap": [
+            0.01613041066259144,
+            0.01735479589585979
+          ],
+          "n": 30293,
+          "clusters": 198,
+          "a_better_significant": false,
+          "b_better_significant": true
+        },
+        {
+          "a": "V2 climatology",
+          "b": "V2 xgb",
+          "loss": "brier",
+          "mean_difference": 0.016964137138777938,
+          "clustered_se": 0.00030574613089474553,
+          "z": 55.48438859760393,
+          "p_value": 0.0,
+          "ci95_bootstrap": [
+            0.0163748041666128,
+            0.017517694048469517
+          ],
+          "n": 30293,
+          "clusters": 198,
+          "a_better_significant": false,
+          "b_better_significant": true
+        },
+        {
+          "a": "V2 history",
+          "b": "V2 logit",
+          "loss": "brier",
+          "mean_difference": 0.0006716928096358896,
+          "clustered_se": 0.0001880570705158392,
+          "z": 3.5717498299502433,
+          "p_value": 0.00035460405898942685,
+          "ci95_bootstrap": [
+            0.00034149095580233475,
+            0.0010751682214826606
+          ],
+          "n": 30293,
+          "clusters": 198,
+          "a_better_significant": false,
+          "b_better_significant": true
+        },
+        {
+          "a": "V2 history",
+          "b": "V2 xgb",
+          "loss": "brier",
+          "mean_difference": 0.0008844411821212823,
+          "clustered_se": 0.0002686685532723753,
+          "z": 3.291941581360431,
+          "p_value": 0.000994982774780797,
+          "ci95_bootstrap": [
+            0.00042065253500521665,
+            0.0014727081526907009
+          ],
+          "n": 30293,
+          "clusters": 198,
+          "a_better_significant": false,
+          "b_better_significant": true
+        },
+        {
+          "a": "V2 logit",
+          "b": "V2 xgb",
+          "loss": "brier",
+          "mean_difference": 0.00021274837248539273,
+          "clustered_se": 0.00010592271219300517,
+          "z": 2.008524593835334,
+          "p_value": 0.044587575284330994,
+          "ci95_bootstrap": [
+            2.7421474912606434e-05,
+            0.00042884297735242303
+          ],
+          "n": 30293,
+          "clusters": 198,
+          "a_better_significant": false,
+          "b_better_significant": true
+        }
+      ]
+    }
+  },
+  "lab_backtest_30d": {
+    "rows": 33418,
+    "countries": 217,
+    "base_rate": 0.14444311448919744,
+    "models": {
+      "lab climatology": {
+        "n": 33418,
+        "positives": 4827,
+        "base_rate": 0.14444311448919744,
+        "brier": 0.12375008238695877,
+        "log_loss": 0.4137204870214108,
+        "roc_auc": 0.5144673210845598,
+        "murphy_reliability": 0.00018763468368281842,
+        "murphy_resolution": 0.0,
+        "murphy_uncertainty": 0.12357930116585804,
+        "murphy_brier_from_decomposition": 0.12376693584954086,
+        "brier_skill_vs_reference": 0.0,
+        "calibration_intercept": -0.7736571718806234,
+        "calibration_slope": 0.5302620711313356,
+        "slope_ci95": [
+          0.16682205906215447,
+          0.8937020832005167
+        ],
+        "calibration_in_the_large": 0.11561169731205612,
+        "ece": 0.013697981007536053,
+        "max_bin_gap": 0.013697981007536053,
+        "spiegelhalter_z": 7.491322684400456,
+        "spiegelhalter_p": 6.818295323581248e-14
+      },
+      "lab persistence": {
+        "n": 33418,
+        "positives": 4827,
+        "base_rate": 0.14444311448919744,
+        "brier": 0.036483296320862744,
+        "log_loss": 0.15229339959128635,
+        "roc_auc": 0.9172397009560778,
+        "murphy_reliability": 1.2778454115566747e-05,
+        "murphy_resolution": 0.0871348658357922,
+        "murphy_uncertainty": 0.12357930116585804,
+        "murphy_brier_from_decomposition": 0.0364572137841814,
+        "brier_skill_vs_reference": 0.7051856805494339,
+        "calibration_intercept": 0.06072302205236409,
+        "calibration_slope": 1.007401103988084,
+        "slope_ci95": [
+          0.987075387233108,
+          1.0277268207430599
+        ],
+        "calibration_in_the_large": 0.05192193826510402,
+        "ece": 0.0019203467871931564,
+        "max_bin_gap": 0.00926631111653653,
+        "spiegelhalter_z": -0.39917916485820815,
+        "spiegelhalter_p": 0.6897611941197721
+      },
+      "lab logit": {
+        "n": 33418,
+        "positives": 4827,
+        "base_rate": 0.14444311448919744,
+        "brier": 0.02592597985423708,
+        "log_loss": 0.09185763114417887,
+        "roc_auc": 0.9807006920582583,
+        "murphy_reliability": 5.4501448383791825e-05,
+        "murphy_resolution": 0.09760592466967498,
+        "murphy_uncertainty": 0.12357930116585804,
+        "murphy_brier_from_decomposition": 0.026027877944566846,
+        "brier_skill_vs_reference": 0.7904972719681256,
+        "calibration_intercept": -0.018333355422265517,
+        "calibration_slope": 0.9979814737960092,
+        "slope_ci95": [
+          0.9680548819992761,
+          1.0279080655927424
+        ],
+        "calibration_in_the_large": -0.017237160562124446,
+        "ece": 0.0033313456880650154,
+        "max_bin_gap": 0.04050499662041007,
+        "spiegelhalter_z": -0.6745154679688375,
+        "spiegelhalter_p": 0.49998365513039755,
+        "gate": {
+          "label": "historically validated",
+          "checks": {
+            "skill_vs_climatology_significant": true,
+            "skill_vs_naive_significant": true,
+            "calibration_slope_ok": true,
+            "calibration_in_the_large_ok": true,
+            "ece_ok": true
+          },
+          "note": "Out-of-sample history supports it; only 0 resolved live forecasts (need 100). Present as experimental probabilities.",
+          "live_resolved": 0
+        }
+      }
+    },
+    "pairwise": [
+      {
+        "a": "lab climatology",
+        "b": "lab persistence",
+        "loss": "brier",
+        "mean_difference": 0.08726678606609603,
+        "clustered_se": 0.013249220623254473,
+        "z": 6.586559960585836,
+        "p_value": 4.501338192366839e-11,
+        "ci95_bootstrap": [
+          0.06262466960919424,
+          0.11409706559576172
+        ],
+        "n": 33418,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "lab climatology",
+        "b": "lab persistence",
+        "loss": "log",
+        "mean_difference": 0.2614270874301245,
+        "clustered_se": 0.03209834917030926,
+        "z": 8.144564882232094,
+        "p_value": 3.80648210818645e-16,
+        "ci95_bootstrap": [
+          0.20163991386748276,
+          0.32745386948365496
+        ],
+        "n": 33418,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "lab climatology",
+        "b": "lab logit",
+        "loss": "brier",
+        "mean_difference": 0.0978241025327217,
+        "clustered_se": 0.013864827279856629,
+        "z": 7.0555586851662,
+        "p_value": 1.719086106453171e-12,
+        "ci95_bootstrap": [
+          0.07218265182718446,
+          0.12571015434426855
+        ],
+        "n": 33418,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "lab climatology",
+        "b": "lab logit",
+        "loss": "log",
+        "mean_difference": 0.32186285587723196,
+        "clustered_se": 0.035166734533692866,
+        "z": 9.152480608310636,
+        "p_value": 5.564093510484036e-20,
+        "ci95_bootstrap": [
+          0.2564027423593432,
+          0.3927991314758662
+        ],
+        "n": 33418,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "lab persistence",
+        "b": "lab logit",
+        "loss": "brier",
+        "mean_difference": 0.01055731646662566,
+        "clustered_se": 0.0014454891621163294,
+        "z": 7.303628932899626,
+        "p_value": 2.8010820350981183e-13,
+        "ci95_bootstrap": [
+          0.007883835335724064,
+          0.013646919467157192
+        ],
+        "n": 33418,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      },
+      {
+        "a": "lab persistence",
+        "b": "lab logit",
+        "loss": "log",
+        "mean_difference": 0.06043576844710745,
+        "clustered_se": 0.006602052672231412,
+        "z": 9.154087591773319,
+        "p_value": 5.481908469488844e-20,
+        "ci95_bootstrap": [
+          0.0477907964254218,
+          0.074594859634705
+        ],
+        "n": 33418,
+        "clusters": 217,
+        "a_better_significant": false,
+        "b_better_significant": true
+      }
+    ],
+    "onset_subset": {
+      "rows": 26260,
+      "onsets": 109,
+      "models": {
+        "lab climatology": {
+          "n": 26260,
+          "positives": 109,
+          "base_rate": 0.004150799695354151,
+          "brier": 0.02018955894499747,
+          "log_loss": 0.14779018104444547,
+          "roc_auc": 0.5838724570323587,
+          "murphy_reliability": 0.015981893727275074,
+          "murphy_resolution": 0.0,
+          "murphy_uncertainty": 0.004133570557243199,
+          "murphy_brier_from_decomposition": 0.020115464284518273,
+          "brier_skill_vs_reference": 0.0
+        },
+        "lab persistence": {
+          "n": 26260,
+          "positives": 109,
+          "base_rate": 0.004150799695354151,
+          "brier": 0.004475924177736151,
+          "log_loss": 0.038495291728502724,
+          "roc_auc": 0.49725693300622814,
+          "murphy_reliability": 0.0003398828316944378,
+          "murphy_resolution": 0.0,
+          "murphy_uncertainty": 0.004133570557243199,
+          "murphy_brier_from_decomposition": 0.004473453388937637,
+          "brier_skill_vs_reference": 0.778305004585294
+        },
+        "lab logit": {
+          "n": 26260,
+          "positives": 109,
+          "base_rate": 0.004150799695354151,
+          "brier": 0.004134344105427341,
+          "log_loss": 0.02701498062609108,
+          "roc_auc": 0.46988941079313895,
+          "murphy_reliability": 4.793010454447143e-07,
+          "murphy_resolution": 0.0,
+          "murphy_uncertainty": 0.004133570557243199,
+          "murphy_brier_from_decomposition": 0.004134049858288644,
+          "brier_skill_vs_reference": 0.7952236541327843
+        }
+      },
+      "pairwise_brier": [
+        {
+          "a": "lab climatology",
+          "b": "lab persistence",
+          "loss": "brier",
+          "mean_difference": 0.01571363476726132,
+          "clustered_se": 0.00013762730176083385,
+          "z": 114.17527311963276,
+          "p_value": 0.0,
+          "ci95_bootstrap": [
+            0.015426595711320037,
+            0.01594378375068297
+          ],
+          "n": 26260,
+          "clusters": 196,
+          "a_better_significant": false,
+          "b_better_significant": true
+        },
+        {
+          "a": "lab climatology",
+          "b": "lab logit",
+          "loss": "brier",
+          "mean_difference": 0.016055214839570127,
+          "clustered_se": 0.00016117177232651534,
+          "z": 99.61555058812732,
+          "p_value": 0.0,
+          "ci95_bootstrap": [
+            0.01571515797253632,
+            0.016322766470160417
+          ],
+          "n": 26260,
+          "clusters": 196,
+          "a_better_significant": false,
+          "b_better_significant": true
+        },
+        {
+          "a": "lab persistence",
+          "b": "lab logit",
+          "loss": "brier",
+          "mean_difference": 0.0003415800723088107,
+          "clustered_se": 2.3619443893868693e-05,
+          "z": 14.461816876115384,
+          "p_value": 2.1114965060848916e-47,
+          "ci95_bootstrap": [
+            0.0002929185170350396,
+            0.00038084145708053584
+          ],
+          "n": 26260,
+          "clusters": 196,
+          "a_better_significant": false,
+          "b_better_significant": true
+        }
+      ]
+    }
+  }
+}

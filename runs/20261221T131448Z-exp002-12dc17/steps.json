@@ -1,0 +1,50 @@
+[
+  {
+    "step": "validate snapshot forecasts",
+    "status": "ok",
+    "at": "2026-12-21T13:14:48+00:00",
+    "detail": {
+      "name": "forecasts",
+      "rows": 651,
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        "11 point forecasts fall outside their own p10-p90 interval"
+      ]
+    }
+  },
+  {
+    "step": "supabase read-only check",
+    "status": "ok",
+    "at": "2026-12-21T13:14:49+00:00",
+    "detail": {
+      "supabase_rows_total": 1302,
+      "latest_rows": 651,
+      "matched_rows": 651,
+      "max_abs_probability_difference": 0.0,
+      "same_data_cutoff": true
+    }
+  },
+  {
+    "step": "prospective scoring",
+    "status": "ok",
+    "at": "2026-12-21T13:14:49+00:00",
+    "detail": {
+      "resolved": 217
+    }
+  },
+  {
+    "step": "R scoring cross-check",
+    "status": "ok",
+    "at": "2026-12-21T13:14:53+00:00",
+    "detail": {
+      "max_abs_difference": 2.1933857508038557e-11
+    }
+  },
+  {
+    "step": "finish",
+    "status": "ok",
+    "at": "2026-12-21T13:14:53+00:00",
+    "detail": {}
+  }
+]
