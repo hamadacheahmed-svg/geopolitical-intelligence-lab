@@ -1,5 +1,8 @@
 # HX005 protocol v1.1: one pre-specified recalibration test
 
+> **Discontinued on 21 December 2026; no finding.** v1.0 ran with a timing flaw and v1.1 never
+> fitted a model. Kept as a record: [HX005_DISCONTINUED.md](HX005_DISCONTINUED.md).
+
 **v1.1 was frozen on 21 December 2026 after the v1.0 results had been seen.** It corrects one
 timing flaw and three wording errors; see §9. Decision rules, data, models, window and seeds are
 unchanged. The text below is v1.0 as frozen (commit 04acf52); where §9 differs, §9 applies.

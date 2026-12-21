@@ -5,7 +5,7 @@ deviation log in §9 records the two data-reading faults found in the first two 
 Corrected run 1: GitHub Actions run 50324118406, 18 December 2026, commit d54071d.
 Corrected run 2 (reproducibility): run 50324160923, same commit. **All inputs had identical
 SHA-256 checksums and every reported number was identical** (0 differences across the summary).
-A third run (50325941742) that only prints extra region and decade tables agreed within 1.2e-6.
+A third run (50325941742) that only prints extra region and decade tables agreed within 1.6e-5.
 Lab only. Nothing published; production model ew-cm-sb-1.0.0, its forecasts and the live site
 are untouched.
 
@@ -103,7 +103,7 @@ small gain holds in both periods.
 
 **Region and decade** (from a third run, 50325941742, commit 582a03a, which only adds these
 tables to the printed summary; same input checksums, all other numbers equal to runs 1–2 within
-floating-point rounding, largest difference 1.2e-6 in one AUC):
+floating-point rounding, largest difference 1.5e-5 in one AUC):
 
 | Brier, combined vs best baseline | Africa | Americas | Asia and Oceania | Europe | Middle East |
 | --- | --- | --- | --- | --- | --- |
@@ -205,3 +205,12 @@ Actions runs.
 (PI area) with Cline coups (CC BY 4.0, but the Illinois Data Bank refuses GitHub, so one manual
 download) and sanctions episodes from official lists; Archigos and Powell-Thyne stay on hold
 until their owners confirm licence terms.
+
+## Corrections (21 December 2026, consolidation review)
+
+* §3 says the combined indicators "rank new outbreaks better in every area". That compares them
+  with the best baseline by Brier score. For IS-INTER, the ten-year model ranked new cases better
+  than the combined model (AUC 0.718 against 0.698).
+* The third run's largest difference from runs 1–2 is 1.5e-5 (in an AUC), not 1.2e-6 as first
+  written. The text above is corrected.
+* The programme's current reading of these results is in [RESEARCH_REPORT.md](RESEARCH_REPORT.md).

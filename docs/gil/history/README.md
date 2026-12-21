@@ -4,6 +4,16 @@ Started 18 December 2026 at Med's request. Lab work on branch `claude/project-th
 Nothing is merged or deployed; model ew-cm-sb-1.0.0, its forecasts, the Supabase tables and the
 live site are unchanged.
 
+## Start here
+
+* [EXECUTIVE_SUMMARY.md](EXECUTIVE_SUMMARY.md): what was learned, on one page.
+* [RESEARCH_REPORT.md](RESEARCH_REPORT.md): the technical report on HX001–HX004.
+* [HX005_DISCONTINUED.md](HX005_DISCONTINUED.md): why HX005 has no finding.
+* [evidence/](evidence/README.md): results, logs, checksums and a script that rechecks them.
+
+The sections below were written as the work went on. Where they differ from the report, the
+report applies.
+
 ## Deliverables
 
 | # | Deliverable | Document |
@@ -79,7 +89,7 @@ indices. It **failed** its primary rule by a hair: onset skill against the ten-y
 conflicts (larger on states at peace for ten years), not regional contagion, and survives 20
 placebo shuffles; it halves false alarms at equal recall. But it is concentrated in Europe
 and 2005–2020, absent in Africa, and a two-way country × time bootstrap widens the interval
-to −3.1% to +9.7%. No production change; next is HX004 (coups). Details:
+to −3.1% to +9.7%. No production change. Details:
 [HX003_RESULTS.md](HX003_RESULTS.md).
 
 ## 6. Fourth result in one paragraph

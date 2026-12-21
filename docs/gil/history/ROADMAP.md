@@ -1,5 +1,12 @@
 # Phased implementation roadmap and first tasks
 
+## Current direction (21 December 2026)
+
+**The historical experiments are closed and no further one is planned on the 1990–2020 test
+years.** HX005 was discontinued without a finding. The recommended next direction, a prospective
+test of ranking for new intrastate conflict, is in [RESEARCH_REPORT.md](RESEARCH_REPORT.md) §10 and
+awaits Med's decision. Everything below is the earlier plan, kept as a record.
+
 Status: proposal, 18 December 2026. Every phase is lab work on branches until Med approves a
 merge. Production (model ew-cm-sb-1.0.0, its forecasts, Supabase, the live site) changes only
 with Med's explicit approval.

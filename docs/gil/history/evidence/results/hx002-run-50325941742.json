@@ -1,0 +1,3249 @@
+{
+ "protocol_version": "1.0.1",
+ "data": {
+  "inputs": {
+   "gw": {
+    "url": "http://ksgleditsch.com/data/iisystem.dat",
+    "sha256": "c9e559020492c246d2d7b60ac5b6fbd75ba1e681136be2212ed1444b0a28e067",
+    "bytes": 9093,
+    "last_modified": "2018-07-04",
+    "rows": 216,
+    "last_end_year": 2017,
+    "attempts": 1
+   },
+   "acd": {
+    "url": "https://ucdp.uu.se/downloads/ucdpprio/ucdp-prio-acd-261-csv.zip",
+    "sha256": "5f951743222964674a446e32a5a871077b29bd13349588d85fc59953d89c878a",
+    "bytes": 45955,
+    "last_modified": "2026-06-08",
+    "conflict_years": 2816,
+    "first_year": 1946,
+    "last_year": 2025,
+    "version": "26.1"
+   },
+   "owid": [
+    {
+     "source": "vdem",
+     "columns": [
+      "entity",
+      "code",
+      "year",
+      "electdem_vdem__estimate_best",
+      "owid_region"
+     ],
+     "url": "https://ourworldindata.org/grapher/electoral-democracy-index.csv?v=1&csvType=full&useColumnShortNames=true",
+     "sha256": "9863dfb207f11ce67249fc608c0338f1c8834e13e25581ed6597b37cbb8b3863",
+     "bytes": 1115897,
+     "rows": 29659,
+     "first_year": 1789,
+     "last_year": 2025
+    },
+    {
+     "source": "vdem",
+     "columns": [
+      "entity",
+      "code",
+      "year",
+      "libdem_vdem__estimate_best",
+      "owid_region"
+     ],
+     "url": "https://ourworldindata.org/grapher/liberal-democracy-index.csv?v=1&csvType=full&useColumnShortNames=true",
+     "sha256": "b9c23fc8e55f132bafb0288628ebf83252cef97c6cd243fbcf2b5e1c0e82569d",
+     "bytes": 1070534,
+     "rows": 28681,
+     "first_year": 1789,
+     "last_year": 2025
+    },
+    {
+     "source": "vdem",
+     "columns": [
+      "entity",
+      "code",
+      "year",
+      "regime_row_owid"
+     ],
+     "url": "https://ourworldindata.org/grapher/political-regime.csv?v=1&csvType=full&useColumnShortNames=true",
+     "sha256": "9d1e6606eda71bae9017c1e959411e38add5a7853a96e478de418d3e60d93fc2",
+     "bytes": 1179482,
+     "rows": 30405,
+     "first_year": 1789,
+     "last_year": 2025
+    }
+   ],
+   "maddison": {
+    "source": "maddison",
+    "url": "https://dataverse.nl/api/access/datafile/421302",
+    "sha256": "ecc5916ca12789b983fc4be437f8a354bbf4291323605324ac3e0aea4c57cbb6",
+    "bytes": 4903804,
+    "rows": 131144,
+    "first_year": 1,
+    "last_year": 2022
+   }
+  },
+  "panel_rows": 11534,
+  "states": 181,
+  "missing_share": {
+   "polyarchy": 0.036,
+   "libdem": 0.038,
+   "row": 0.036,
+   "d3_polyarchy": 0.08,
+   "row_change3": 0.05,
+   "log_gdppc": 0.126,
+   "growth1": 0.14,
+   "growth3": 0.168,
+   "contractions3": 0.112
+  },
+  "states_without_iso_match": [
+   31,
+   80,
+   265,
+   315,
+   347,
+   511,
+   678,
+   680,
+   711,
+   817,
+   835
+  ]
+ },
+ "coverage_by_period": [
+  {
+   "period": "1926-1935",
+   "state_years": 670,
+   "states_at_end": 69,
+   "with_vdem": 0.921,
+   "with_maddison_gdppc": 0.681,
+   "with_acd": 0.0
+  },
+  {
+   "period": "1936-1945",
+   "state_years": 680,
+   "states_at_end": 69,
+   "with_vdem": 0.912,
+   "with_maddison_gdppc": 0.668,
+   "with_acd": 0.0
+  },
+  {
+   "period": "1946-1959",
+   "state_years": 1169,
+   "states_at_end": 92,
+   "with_vdem": 0.943,
+   "with_maddison_gdppc": 0.87,
+   "with_acd": 1.0
+  },
+  {
+   "period": "1960-1989",
+   "state_years": 4192,
+   "states_at_end": 151,
+   "with_vdem": 0.95,
+   "with_maddison_gdppc": 0.92,
+   "with_acd": 1.0
+  },
+  {
+   "period": "1990-2022",
+   "state_years": 5651,
+   "states_at_end": 174,
+   "with_vdem": 0.979,
+   "with_maddison_gdppc": 0.921,
+   "with_acd": 1.0
+  }
+ ],
+ "targets": [
+  {
+   "target": "PV-INTRA",
+   "h": 5,
+   "origins": [
+    1960,
+    2020
+   ],
+   "best_baseline": "ten_year",
+   "h_all": {
+    "best_baseline": "ten_year",
+    "skill": 0.013183625787624442,
+    "lo": -0.011567811872179146,
+    "hi": 0.035803216673397115,
+    "verdict": "INCONCLUSIVE"
+   },
+   "h_onsets": {
+    "best_baseline": "ten_year",
+    "skill": 0.014244840690108007,
+    "lo": -0.006470374220548891,
+    "hi": 0.03568223180759253,
+    "verdict": "INCONCLUSIVE"
+   },
+   "all": {
+    "climatology": {
+     "n": 9468,
+     "events": 2328,
+     "brier": 0.1869485914703636,
+     "auc": 0.5006251383714998,
+     "mean_forecast": 0.21157210727085046,
+     "base_rate": 0.2458808618504436,
+     "skill_vs_climatology": {
+      "skill": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.8589175368116471,
+      "lo": -1.1265132717413506,
+      "hi": -0.6237589660514995
+     }
+    },
+    "recent": {
+     "n": 9468,
+     "events": 2328,
+     "brier": 0.10850057700724777,
+     "auc": 0.7661249723257001,
+     "mean_forecast": 0.24233662581137647,
+     "base_rate": 0.2458808618504436,
+     "skill_vs_climatology": {
+      "skill": 0.4196234582251557,
+      "lo": 0.3494638157567581,
+      "hi": 0.4868981282917736
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.07887213145935545,
+      "lo": -0.11663450835816626,
+      "hi": -0.04338867820169435
+     }
+    },
+    "ten_year": {
+     "n": 9468,
+     "events": 2328,
+     "brier": 0.10056852322293519,
+     "auc": 0.8345760898861263,
+     "mean_forecast": 0.25011177012682295,
+     "base_rate": 0.2458808618504436,
+     "skill_vs_climatology": {
+      "skill": 0.4620525223968964,
+      "lo": 0.38414504336742344,
+      "hi": 0.5297466021319329
+     },
+     "skill_vs_best_baseline": null
+    },
+    "combined_logit": {
+     "n": 9468,
+     "events": 2328,
+     "brier": 0.09924266544674999,
+     "auc": 0.8779020714815136,
+     "mean_forecast": 0.24329446080729275,
+     "base_rate": 0.2458808618504436,
+     "skill_vs_climatology": {
+      "skill": 0.46914462063501217,
+      "lo": 0.3929306514830145,
+      "hi": 0.5371406190698998
+     },
+     "skill_vs_best_baseline": {
+      "skill": 0.013183625787624442,
+      "lo": -0.011567811872179146,
+      "hi": 0.035803216673397115
+     }
+    },
+    "combined_xgb": {
+     "n": 9468,
+     "events": 2328,
+     "brier": 0.10576484734799162,
+     "auc": 0.867232034566404,
+     "mean_forecast": 0.25057652592658997,
+     "base_rate": 0.2458808618504436,
+     "skill_vs_climatology": {
+      "skill": 0.4342570515447922,
+      "lo": 0.3542600119593388,
+      "hi": 0.5083264192620977
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.05166948821091344,
+      "lo": -0.0932922580213567,
+      "hi": -0.014488837272120001
+     }
+    }
+   },
+   "onsets": {
+    "climatology": {
+     "n": 7679,
+     "events": 790,
+     "brier": 0.10558073529812387,
+     "auc": 0.4487319722691284,
+     "mean_forecast": 0.21085941410222975,
+     "base_rate": 0.10287797890350306,
+     "skill_vs_climatology": {
+      "skill": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.18452830294228462,
+      "lo": -0.26249234827263546,
+      "hi": -0.12489889981011779
+     }
+    },
+    "recent": {
+     "n": 7679,
+     "events": 790,
+     "brier": 0.09309307923293106,
+     "auc": 0.4734290218675526,
+     "mean_forecast": 0.1279253247879436,
+     "base_rate": 0.10287797890350306,
+     "skill_vs_climatology": {
+      "skill": 0.11827589597602184,
+      "lo": 0.07899832582477725,
+      "hi": 0.16875469245775226
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.04442715660282914,
+      "lo": -0.0821732067387436,
+      "hi": -0.010613933524820143
+     }
+    },
+    "ten_year": {
+     "n": 7679,
+     "events": 790,
+     "brier": 0.08913314695467284,
+     "auc": 0.6086432966883548,
+     "mean_forecast": 0.13016031398672756,
+     "base_rate": 0.10287797890350306,
+     "skill_vs_climatology": {
+      "skill": 0.15578209696123713,
+      "lo": 0.11103121661868577,
+      "hi": 0.20791598926827146
+     },
+     "skill_vs_best_baseline": null
+    },
+    "combined_logit": {
+     "n": 7679,
+     "events": 790,
+     "brier": 0.08786345947609552,
+     "auc": 0.7233612197761613,
+     "mean_forecast": 0.12128056378091143,
+     "base_rate": 0.10287797890350306,
+     "skill_vs_climatology": {
+      "skill": 0.16780784649776126,
+      "lo": 0.11666336892092914,
+      "hi": 0.22579111913943684
+     },
+     "skill_vs_best_baseline": {
+      "skill": 0.014244840690108007,
+      "lo": -0.006470374220548891,
+      "hi": 0.03568223180759253
+     }
+    },
+    "combined_xgb": {
+     "n": 7679,
+     "events": 790,
+     "brier": 0.09489565091904958,
+     "auc": 0.7058432908084986,
+     "mean_forecast": 0.1292593628168106,
+     "base_rate": 0.10287797890350306,
+     "skill_vs_climatology": {
+      "skill": 0.10120297371393805,
+      "lo": 0.040195022896225265,
+      "hi": 0.16864370496718709
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.064650516236201,
+      "lo": -0.10537926707158418,
+      "hi": -0.022329976356996722
+     }
+    }
+   },
+   "thresholds_all": {
+    "recent": [
+     {
+      "threshold": 0.1,
+      "alerts": 9468,
+      "hits": 2328,
+      "false_alarms": 7140,
+      "missed": 0,
+      "precision": 0.2458808618504436,
+      "recall": 1.0
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 1529,
+      "hits": 1345,
+      "false_alarms": 184,
+      "missed": 983,
+      "precision": 0.8796599084368869,
+      "recall": 0.5777491408934707
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 1529,
+      "hits": 1345,
+      "false_alarms": 184,
+      "missed": 983,
+      "precision": 0.8796599084368869,
+      "recall": 0.5777491408934707
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.1,
+      "alerts": 7504,
+      "hits": 2170,
+      "false_alarms": 5334,
+      "missed": 158,
+      "precision": 0.2891791044776119,
+      "recall": 0.9321305841924399
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 2049,
+      "hits": 1556,
+      "false_alarms": 493,
+      "missed": 772,
+      "precision": 0.7593948267447536,
+      "recall": 0.6683848797250859
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 1639,
+      "hits": 1400,
+      "false_alarms": 239,
+      "missed": 928,
+      "precision": 0.8541793776693105,
+      "recall": 0.6013745704467354
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.1,
+      "alerts": 5540,
+      "hits": 2137,
+      "false_alarms": 3403,
+      "missed": 191,
+      "precision": 0.38574007220216605,
+      "recall": 0.9179553264604811
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 2102,
+      "hits": 1569,
+      "false_alarms": 533,
+      "missed": 759,
+      "precision": 0.7464319695528069,
+      "recall": 0.6739690721649485
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 1650,
+      "hits": 1401,
+      "false_alarms": 249,
+      "missed": 927,
+      "precision": 0.8490909090909091,
+      "recall": 0.6018041237113402
+     }
+    ]
+   },
+   "thresholds_onsets": {
+    "recent": [
+     {
+      "threshold": 0.1,
+      "alerts": 7679,
+      "hits": 790,
+      "false_alarms": 6889,
+      "missed": 0,
+      "precision": 0.10287797890350306,
+      "recall": 1.0
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 790,
+      "precision": null,
+      "recall": 0.0
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 790,
+      "precision": null,
+      "recall": 0.0
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.1,
+      "alerts": 5750,
+      "hits": 656,
+      "false_alarms": 5094,
+      "missed": 134,
+      "precision": 0.11408695652173913,
+      "recall": 0.830379746835443
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 436,
+      "hits": 143,
+      "false_alarms": 293,
+      "missed": 647,
+      "precision": 0.32798165137614677,
+      "recall": 0.1810126582278481
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 84,
+      "hits": 35,
+      "false_alarms": 49,
+      "missed": 755,
+      "precision": 0.4166666666666667,
+      "recall": 0.04430379746835443
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.1,
+      "alerts": 3794,
+      "hits": 622,
+      "false_alarms": 3172,
+      "missed": 168,
+      "precision": 0.1639430680021086,
+      "recall": 0.7873417721518987
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 488,
+      "hits": 153,
+      "false_alarms": 335,
+      "missed": 637,
+      "precision": 0.3135245901639344,
+      "recall": 0.19367088607594937
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 114,
+      "hits": 44,
+      "false_alarms": 70,
+      "missed": 746,
+      "precision": 0.38596491228070173,
+      "recall": 0.05569620253164557
+     }
+    ]
+   },
+   "gate": {
+    "combined_logit": {
+     "model": "combined_logit",
+     "passed": false,
+     "reasons": [
+      "not clearly better than the best baseline"
+     ]
+    },
+    "combined_xgb": {
+     "model": "combined_xgb",
+     "passed": false,
+     "reasons": [
+      "not clearly better than the best baseline"
+     ]
+    }
+   },
+   "lead_times": {
+    "recent": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 263,
+      "onsets_warned": 110,
+      "share_warned": 0.41825095057034223,
+      "median_lead_years": 5.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 263,
+      "onsets_warned": 110,
+      "share_warned": 0.41825095057034223,
+      "median_lead_years": 5.0
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 263,
+      "onsets_warned": 146,
+      "share_warned": 0.5551330798479087,
+      "median_lead_years": 5.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 263,
+      "onsets_warned": 123,
+      "share_warned": 0.467680608365019,
+      "median_lead_years": 5.0
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 263,
+      "onsets_warned": 165,
+      "share_warned": 0.6273764258555133,
+      "median_lead_years": 5.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 263,
+      "onsets_warned": 126,
+      "share_warned": 0.4790874524714829,
+      "median_lead_years": 5.0
+     }
+    ]
+   },
+   "eras_brier": {
+    "1960-1989 (Cold War)": {
+     "climatology": 0.1896526992567239,
+     "recent": 0.12020098709521727,
+     "ten_year": 0.11651366118148798,
+     "combined_logit": 0.11564441443913444,
+     "combined_xgb": 0.13280868346307967
+    },
+    "1990-2025": {
+     "climatology": 0.1848156517371208,
+     "recent": 0.09927155525828257,
+     "ten_year": 0.08799135508067978,
+     "combined_logit": 0.08630533273501657,
+     "combined_xgb": 0.08443327436849181
+    }
+   },
+   "calibration_combined": [
+    {
+     "bin": "0.0-0.1",
+     "n": 3928,
+     "mean_forecast": 0.053378591367177576,
+     "observed": 0.04862525458248473
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 2840,
+     "mean_forecast": 0.137428319159593,
+     "observed": 0.14859154929577464
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 598,
+     "mean_forecast": 0.2422681491489459,
+     "observed": 0.24414715719063546
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 263,
+     "mean_forecast": 0.3452971058357403,
+     "observed": 0.30038022813688214
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 189,
+     "mean_forecast": 0.445770773794606,
+     "observed": 0.4708994708994709
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 99,
+     "mean_forecast": 0.5522222942079129,
+     "observed": 0.5252525252525253
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 134,
+     "mean_forecast": 0.6555596427366696,
+     "observed": 0.6865671641791045
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 287,
+     "mean_forecast": 0.7545088042493495,
+     "observed": 0.7735191637630662
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 448,
+     "mean_forecast": 0.8545134172664951,
+     "observed": 0.8660714285714286
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 682,
+     "mean_forecast": 0.9409431324613347,
+     "observed": 0.9486803519061584
+    }
+   ],
+   "by_region_brier": {
+    "Africa": {
+     "n": 2839,
+     "events": 956,
+     "climatology": 0.23661716545202224,
+     "recent": 0.15165890045191427,
+     "ten_year": 0.13999273500668433,
+     "combined_logit": 0.13692048749559055
+    },
+    "Americas": {
+     "n": 1704,
+     "events": 279,
+     "climatology": 0.14247448807576313,
+     "recent": 0.08822139631629512,
+     "ten_year": 0.08765295115697842,
+     "combined_logit": 0.09134404815804179
+    },
+    "Asia and Oceania": {
+     "n": 1861,
+     "events": 568,
+     "climatology": 0.22259706585258865,
+     "recent": 0.10726217648431483,
+     "ten_year": 0.10030176449969815,
+     "combined_logit": 0.09705115969874896
+    },
+    "Europe": {
+     "n": 2164,
+     "events": 166,
+     "climatology": 0.08924613874012063,
+     "recent": 0.05329999808909544,
+     "ten_year": 0.04505364491602207,
+     "combined_logit": 0.040642845466148166
+    },
+    "Middle East": {
+     "n": 900,
+     "events": 359,
+     "climatology": 0.27568313317413623,
+     "recent": 0.14604275455173107,
+     "ten_year": 0.13469455898563587,
+     "combined_logit": 0.14077634288936416
+    }
+   },
+   "by_decade_brier": {
+    "1960-1969": {
+     "n": 1245,
+     "events": 263,
+     "climatology": 0.1693393147478828,
+     "recent": 0.12406443477196401,
+     "ten_year": 0.12542434854773804,
+     "combined_logit": 0.12376686808071281
+    },
+    "1970-1979": {
+     "n": 1435,
+     "events": 340,
+     "climatology": 0.18327446553570945,
+     "recent": 0.1241988713039715,
+     "ten_year": 0.11329878047900231,
+     "combined_logit": 0.11424907612330752
+    },
+    "1980-1989": {
+     "n": 1495,
+     "events": 433,
+     "climatology": 0.21269144782071245,
+     "recent": 0.11314616689648013,
+     "ten_year": 0.11217891070462217,
+     "combined_logit": 0.11021956875314552
+    },
+    "1990-1999": {
+     "n": 1670,
+     "events": 434,
+     "climatology": 0.19361211147174465,
+     "recent": 0.11505391763851669,
+     "ten_year": 0.1094855719919023,
+     "combined_logit": 0.10811972953064881
+    },
+    "2000-2009": {
+     "n": 1710,
+     "events": 385,
+     "climatology": 0.17456728326783763,
+     "recent": 0.09881440742148367,
+     "ten_year": 0.08640313430132433,
+     "combined_logit": 0.08646478487008662
+    },
+    "2010-2019": {
+     "n": 1739,
+     "events": 434,
+     "climatology": 0.18752446406333473,
+     "recent": 0.08901031093494907,
+     "ten_year": 0.07299880448954918,
+     "combined_logit": 0.06964781924860822
+    },
+    "2020-2029": {
+     "n": 174,
+     "events": 39,
+     "climatology": 0.17403402926796122,
+     "recent": 0.054843288041110785,
+     "ten_year": 0.04714400317799176,
+     "combined_logit": 0.041849643960237534
+    }
+   }
+  },
+  {
+   "target": "IS-INTER",
+   "h": 5,
+   "origins": [
+    1960,
+    2020
+   ],
+   "best_baseline": "recent",
+   "h_all": {
+    "best_baseline": "recent",
+    "skill": -0.015396039427413966,
+    "lo": -0.09028693090637975,
+    "hi": 0.04820442159649086,
+    "verdict": "INCONCLUSIVE"
+   },
+   "h_onsets": {
+    "best_baseline": "recent",
+    "skill": -0.03502010290896229,
+    "lo": -0.1151303321313813,
+    "hi": 0.029237633579617783,
+    "verdict": "INCONCLUSIVE"
+   },
+   "all": {
+    "climatology": {
+     "n": 9472,
+     "events": 593,
+     "brier": 0.05914250892649939,
+     "auc": 0.6210427544994567,
+     "mean_forecast": 0.09223044769852534,
+     "base_rate": 0.06260557432432433,
+     "skill_vs_climatology": {
+      "skill": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.13057354571359903,
+      "lo": -0.20532291272451234,
+      "hi": -0.05798507460285408
+     }
+    },
+    "recent": {
+     "n": 9472,
+     "events": 593,
+     "brier": 0.052311951885597695,
+     "auc": 0.7015985194996549,
+     "mean_forecast": 0.08715459317559265,
+     "base_rate": 0.06260557432432433,
+     "skill_vs_climatology": {
+      "skill": 0.1154931903445372,
+      "lo": 0.054807081097328236,
+      "hi": 0.1703468050355257
+     },
+     "skill_vs_best_baseline": null
+    },
+    "ten_year": {
+     "n": 9472,
+     "events": 593,
+     "brier": 0.05296856374459863,
+     "auc": 0.7799013037754925,
+     "mean_forecast": 0.10127003008465561,
+     "base_rate": 0.06260557432432433,
+     "skill_vs_climatology": {
+      "skill": 0.10439099209628633,
+      "lo": 0.0022069637413009826,
+      "hi": 0.1898800127425702
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.012551851638740397,
+      "lo": -0.08551462706189208,
+      "hi": 0.04843563028989271
+     }
+    },
+    "combined_logit": {
+     "n": 9472,
+     "events": 593,
+     "brier": 0.053117348759353346,
+     "auc": 0.7654875450287517,
+     "mean_forecast": 0.09275772643239841,
+     "base_rate": 0.06260557432432433,
+     "skill_vs_climatology": {
+      "skill": 0.10187528862926543,
+      "lo": -0.002560840711078238,
+      "hi": 0.18895078687366357
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.015396039427413966,
+      "lo": -0.09028693090637975,
+      "hi": 0.04820442159649086
+     }
+    },
+    "combined_xgb": {
+     "n": 9472,
+     "events": 593,
+     "brier": 0.05671919488148135,
+     "auc": 0.7497881865751028,
+     "mean_forecast": 0.07454340904951096,
+     "base_rate": 0.06260557432432433,
+     "skill_vs_climatology": {
+      "skill": 0.04097415021790274,
+      "lo": -0.060789479706902835,
+      "hi": 0.13096207945820115
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.08424925541914319,
+      "lo": -0.1640248368790928,
+      "hi": -0.012414404702905484
+     }
+    }
+   },
+   "onsets": {
+    "climatology": {
+     "n": 9143,
+     "events": 410,
+     "brier": 0.04482293779002445,
+     "auc": 0.6224684613730371,
+     "mean_forecast": 0.09203325887151374,
+     "base_rate": 0.04484304932735426,
+     "skill_vs_climatology": {
+      "skill": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.02868578844830494,
+      "lo": -0.04846907072955004,
+      "hi": -0.015124656614121197
+     }
+    },
+    "recent": {
+     "n": 9143,
+     "events": 410,
+     "brier": 0.04357301159728907,
+     "auc": 0.619687308862096,
+     "mean_forecast": 0.07657440464921647,
+     "base_rate": 0.04484304932735426,
+     "skill_vs_climatology": {
+      "skill": 0.027885860551816632,
+      "lo": 0.01489930960414287,
+      "hi": 0.046228415087615236
+     },
+     "skill_vs_best_baseline": null
+    },
+    "ten_year": {
+     "n": 9143,
+     "events": 410,
+     "brier": 0.04498967418600049,
+     "auc": 0.7177549133787455,
+     "mean_forecast": 0.08821687596984747,
+     "base_rate": 0.04484304932735426,
+     "skill_vs_climatology": {
+      "skill": -0.0037198899536026175,
+      "lo": -0.06781874379097091,
+      "hi": 0.05434890105607025
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.03251238637816756,
+      "lo": -0.10647256802532032,
+      "hi": 0.028434561989241547
+     }
+    },
+    "combined_logit": {
+     "n": 9143,
+     "events": 410,
+     "brier": 0.04509894294747955,
+     "auc": 0.6977078812354595,
+     "mean_forecast": 0.07999676197155996,
+     "base_rate": 0.04484304932735426,
+     "skill_vs_climatology": {
+      "skill": -0.006157676650916155,
+      "lo": -0.07577930708310296,
+      "hi": 0.058102556695492455
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.03502010290896229,
+      "lo": -0.1151303321313813,
+      "hi": 0.029237633579617783
+     }
+    },
+    "combined_xgb": {
+     "n": 9143,
+     "events": 410,
+     "brier": 0.047424836774017445,
+     "auc": 0.6815158649697111,
+     "mean_forecast": 0.0643499493598938,
+     "base_rate": 0.04484304932735426,
+     "skill_vs_climatology": {
+      "skill": -0.058048381303825725,
+      "lo": -0.13886588522504995,
+      "hi": 0.011197000575680367
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.08839933333797867,
+      "lo": -0.1759570588852632,
+      "hi": -0.01678972520994843
+     }
+    }
+   },
+   "thresholds_all": {
+    "recent": [
+     {
+      "threshold": 0.1,
+      "alerts": 219,
+      "hits": 133,
+      "false_alarms": 86,
+      "missed": 460,
+      "precision": 0.6073059360730594,
+      "recall": 0.224283305227656
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 219,
+      "hits": 133,
+      "false_alarms": 86,
+      "missed": 460,
+      "precision": 0.6073059360730594,
+      "recall": 0.224283305227656
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 166,
+      "hits": 99,
+      "false_alarms": 67,
+      "missed": 494,
+      "precision": 0.5963855421686747,
+      "recall": 0.16694772344013492
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.1,
+      "alerts": 2007,
+      "hits": 340,
+      "false_alarms": 1667,
+      "missed": 253,
+      "precision": 0.16940707523667164,
+      "recall": 0.5733558178752108
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 497,
+      "hits": 189,
+      "false_alarms": 308,
+      "missed": 404,
+      "precision": 0.38028169014084506,
+      "recall": 0.31871838111298484
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 188,
+      "hits": 107,
+      "false_alarms": 81,
+      "missed": 486,
+      "precision": 0.5691489361702128,
+      "recall": 0.18043844856661045
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.1,
+      "alerts": 2181,
+      "hits": 339,
+      "false_alarms": 1842,
+      "missed": 254,
+      "precision": 0.15543328748280605,
+      "recall": 0.5716694772344013
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 540,
+      "hits": 203,
+      "false_alarms": 337,
+      "missed": 390,
+      "precision": 0.37592592592592594,
+      "recall": 0.342327150084317
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 216,
+      "hits": 114,
+      "false_alarms": 102,
+      "missed": 479,
+      "precision": 0.5277777777777778,
+      "recall": 0.19224283305227655
+     }
+    ]
+   },
+   "thresholds_onsets": {
+    "recent": [
+     {
+      "threshold": 0.1,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 410,
+      "precision": null,
+      "recall": 0.0
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 410,
+      "precision": null,
+      "recall": 0.0
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 410,
+      "precision": null,
+      "recall": 0.0
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.1,
+      "alerts": 1740,
+      "hits": 178,
+      "false_alarms": 1562,
+      "missed": 232,
+      "precision": 0.10229885057471265,
+      "recall": 0.43414634146341463
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 260,
+      "hits": 46,
+      "false_alarms": 214,
+      "missed": 364,
+      "precision": 0.17692307692307693,
+      "recall": 0.11219512195121951
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 47,
+      "hits": 14,
+      "false_alarms": 33,
+      "missed": 396,
+      "precision": 0.2978723404255319,
+      "recall": 0.03414634146341464
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.1,
+      "alerts": 1911,
+      "hits": 176,
+      "false_alarms": 1735,
+      "missed": 234,
+      "precision": 0.09209837781266353,
+      "recall": 0.4292682926829268
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 312,
+      "hits": 61,
+      "false_alarms": 251,
+      "missed": 349,
+      "precision": 0.1955128205128205,
+      "recall": 0.14878048780487804
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 65,
+      "hits": 18,
+      "false_alarms": 47,
+      "missed": 392,
+      "precision": 0.27692307692307694,
+      "recall": 0.04390243902439024
+     }
+    ]
+   },
+   "gate": {
+    "combined_logit": {
+     "model": "combined_logit",
+     "passed": false,
+     "reasons": [
+      "skill against climatology not clearly above zero",
+      "not clearly better than the best baseline",
+      "mean forecast more than 25% away from the observed rate"
+     ]
+    },
+    "combined_xgb": {
+     "model": "combined_xgb",
+     "passed": false,
+     "reasons": [
+      "skill against climatology not clearly above zero",
+      "not clearly better than the best baseline"
+     ]
+    }
+   },
+   "lead_times": {
+    "recent": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 119,
+      "onsets_warned": 30,
+      "share_warned": 0.25210084033613445,
+      "median_lead_years": 4.5
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 119,
+      "onsets_warned": 30,
+      "share_warned": 0.25210084033613445,
+      "median_lead_years": 4.5
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 119,
+      "onsets_warned": 49,
+      "share_warned": 0.4117647058823529,
+      "median_lead_years": 5.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 119,
+      "onsets_warned": 33,
+      "share_warned": 0.2773109243697479,
+      "median_lead_years": 5.0
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 119,
+      "onsets_warned": 50,
+      "share_warned": 0.42016806722689076,
+      "median_lead_years": 5.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 119,
+      "onsets_warned": 34,
+      "share_warned": 0.2857142857142857,
+      "median_lead_years": 5.0
+     }
+    ]
+   },
+   "eras_brier": {
+    "1960-1989 (Cold War)": {
+     "climatology": 0.08469651343924699,
+     "recent": 0.07549599033432162,
+     "ten_year": 0.07694308533109016,
+     "combined_logit": 0.07751735555867152,
+     "combined_xgb": 0.08407030755802661
+    },
+    "1990-2025": {
+     "climatology": 0.038966770241675615,
+     "recent": 0.03400738043703972,
+     "ten_year": 0.03403987949937888,
+     "combined_logit": 0.03385272975040745,
+     "combined_xgb": 0.03512457937509884
+    }
+   },
+   "calibration_combined": [
+    {
+     "bin": "0.0-0.1",
+     "n": 7291,
+     "mean_forecast": 0.049347498069840734,
+     "observed": 0.03483747085447812
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 1351,
+     "mean_forecast": 0.13213425911859317,
+     "observed": 0.07772020725388601
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 290,
+     "mean_forecast": 0.24409086210803232,
+     "observed": 0.10689655172413794
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 194,
+     "mean_forecast": 0.3498245841607561,
+     "observed": 0.23195876288659795
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 130,
+     "mean_forecast": 0.4455172637595911,
+     "observed": 0.3384615384615385
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 84,
+     "mean_forecast": 0.5492904479654249,
+     "observed": 0.42857142857142855
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 60,
+     "mean_forecast": 0.644513024556266,
+     "observed": 0.5166666666666667
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 27,
+     "mean_forecast": 0.7469546216449416,
+     "observed": 0.7037037037037037
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 35,
+     "mean_forecast": 0.8457276958354373,
+     "observed": 0.6857142857142857
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 10,
+     "mean_forecast": 0.914620540286131,
+     "observed": 0.4
+    }
+   ],
+   "by_region_brier": {
+    "Africa": {
+     "n": 2839,
+     "events": 118,
+     "climatology": 0.04224368247062493,
+     "recent": 0.041992169400086536,
+     "ten_year": 0.045184016248334485,
+     "combined_logit": 0.04771716511932516
+    },
+    "Americas": {
+     "n": 1704,
+     "events": 49,
+     "climatology": 0.03189527339288182,
+     "recent": 0.030761038980519653,
+     "ten_year": 0.035899005275140755,
+     "combined_logit": 0.034303694618774735
+    },
+    "Asia and Oceania": {
+     "n": 1865,
+     "events": 255,
+     "climatology": 0.11907249267947599,
+     "recent": 0.0939107731057651,
+     "ten_year": 0.09480469224517944,
+     "combined_logit": 0.0950992284537862
+    },
+    "Europe": {
+     "n": 2164,
+     "events": 40,
+     "climatology": 0.02351124380961476,
+     "recent": 0.021974221337329836,
+     "ten_year": 0.019996833893173582,
+     "combined_logit": 0.01863396811501448
+    },
+    "Middle East": {
+     "n": 900,
+     "events": 131,
+     "climatology": 0.12552217078333153,
+     "recent": 0.1124115801049961,
+     "ten_year": 0.10242778787654393,
+     "combined_logit": 0.10169003553026228
+    }
+   },
+   "by_decade_brier": {
+    "1960-1969": {
+     "n": 1245,
+     "events": 135,
+     "climatology": 0.09668759095013701,
+     "recent": 0.08952353717209383,
+     "ten_year": 0.08380128030387368,
+     "combined_logit": 0.08595713275704527
+    },
+    "1970-1979": {
+     "n": 1439,
+     "events": 140,
+     "climatology": 0.08789813238598324,
+     "recent": 0.07903765313730023,
+     "ten_year": 0.08231859743726788,
+     "combined_logit": 0.08239024877093647
+    },
+    "1980-1989": {
+     "n": 1495,
+     "events": 115,
+     "climatology": 0.071628940753353,
+     "recent": 0.06040518860421288,
+     "ten_year": 0.06605759057396296,
+     "combined_logit": 0.06579854890688251
+    },
+    "1990-1999": {
+     "n": 1670,
+     "events": 72,
+     "climatology": 0.04397143364105604,
+     "recent": 0.037176492041388884,
+     "ten_year": 0.03920494808880799,
+     "combined_logit": 0.03848690434136378
+    },
+    "2000-2009": {
+     "n": 1710,
+     "events": 44,
+     "climatology": 0.028266504197346085,
+     "recent": 0.026379213582071265,
+     "ten_year": 0.02751757011338175,
+     "combined_logit": 0.027309800912538925
+    },
+    "2010-2019": {
+     "n": 1739,
+     "events": 72,
+     "climatology": 0.04066503835370415,
+     "recent": 0.03549130523180939,
+     "ten_year": 0.03322042276512422,
+     "combined_logit": 0.0332888514828102
+    },
+    "2020-2029": {
+     "n": 174,
+     "events": 15,
+     "climatology": 0.07911837260960985,
+     "recent": 0.06372694207283561,
+     "ten_year": 0.056755510341777275,
+     "combined_logit": 0.05931204614816443
+    }
+   }
+  },
+  {
+   "target": "EL-DECLINE",
+   "h": 3,
+   "origins": [
+    1960,
+    2022
+   ],
+   "best_baseline": "climatology",
+   "h_all": {
+    "best_baseline": "climatology",
+    "skill": 0.01196765057480853,
+    "lo": -0.011247662390827256,
+    "hi": 0.03558522468578315,
+    "verdict": "INCONCLUSIVE"
+   },
+   "h_onsets": {
+    "best_baseline": "climatology",
+    "skill": 0.014996522907238852,
+    "lo": -0.00932073331470265,
+    "hi": 0.040300857783244146,
+    "verdict": "INCONCLUSIVE"
+   },
+   "all": {
+    "climatology": {
+     "n": 9509,
+     "events": 365,
+     "brier": 0.036994642342632854,
+     "auc": 0.4701741691535133,
+     "mean_forecast": 0.040215931026121254,
+     "base_rate": 0.038384688190135664,
+     "skill_vs_climatology": {
+      "skill": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "skill_vs_best_baseline": null
+    },
+    "recent": {
+     "n": 9509,
+     "events": 365,
+     "brier": 0.037111603861632696,
+     "auc": 0.5177264228957681,
+     "mean_forecast": 0.040846120432632096,
+     "base_rate": 0.038384688190135664,
+     "skill_vs_climatology": {
+      "skill": -0.003161579936807657,
+      "lo": -0.011726704396182503,
+      "hi": 0.0039938600964112714
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.003161579936807657,
+      "lo": -0.011726704396182503,
+      "hi": 0.0039938600964112714
+     }
+    },
+    "ten_year": {
+     "n": 9509,
+     "events": 365,
+     "brier": 0.03703197119087728,
+     "auc": 0.5004696544781218,
+     "mean_forecast": 0.04015047817653707,
+     "base_rate": 0.038384688190135664,
+     "skill_vs_climatology": {
+      "skill": -0.0010090339000630166,
+      "lo": -0.00725772316810872,
+      "hi": 0.005215706149949211
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.0010090339000630166,
+      "lo": -0.00725772316810872,
+      "hi": 0.005215706149949211
+     }
+    },
+    "combined_logit": {
+     "n": 9509,
+     "events": 365,
+     "brier": 0.036551903389936205,
+     "auc": 0.6926378851616151,
+     "mean_forecast": 0.043441579669406344,
+     "base_rate": 0.038384688190135664,
+     "skill_vs_climatology": {
+      "skill": 0.01196765057480853,
+      "lo": -0.011247662390827256,
+      "hi": 0.03558522468578315
+     },
+     "skill_vs_best_baseline": {
+      "skill": 0.01196765057480853,
+      "lo": -0.011247662390827256,
+      "hi": 0.03558522468578315
+     }
+    },
+    "combined_xgb": {
+     "n": 9509,
+     "events": 365,
+     "brier": 0.0394973255788157,
+     "auc": 0.7353025863205456,
+     "mean_forecast": 0.03812587633728981,
+     "base_rate": 0.038384688190135664,
+     "skill_vs_climatology": {
+      "skill": -0.06764988327238752,
+      "lo": -0.10959805406825665,
+      "hi": -0.03154728866155798
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.06764988327238752,
+      "lo": -0.10959805406825665,
+      "hi": -0.03154728866155798
+     }
+    }
+   },
+   "onsets": {
+    "climatology": {
+     "n": 9174,
+     "events": 343,
+     "brier": 0.03608279541858768,
+     "auc": 0.4675913071927575,
+     "mean_forecast": 0.040178183564868526,
+     "base_rate": 0.03738827120122084,
+     "skill_vs_climatology": {
+      "skill": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "skill_vs_best_baseline": null
+    },
+    "recent": {
+     "n": 9174,
+     "events": 343,
+     "brier": 0.03619653939156727,
+     "auc": 0.5187333713432637,
+     "mean_forecast": 0.04127453697808282,
+     "base_rate": 0.03738827120122084,
+     "skill_vs_climatology": {
+      "skill": -0.003152304904873837,
+      "lo": -0.01178297179650758,
+      "hi": 0.004118271107711125
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.003152304904873837,
+      "lo": -0.01178297179650758,
+      "hi": 0.004118271107711125
+     }
+    },
+    "ten_year": {
+     "n": 9174,
+     "events": 343,
+     "brier": 0.03607173765322679,
+     "auc": 0.49865072450514736,
+     "mean_forecast": 0.039815020852288406,
+     "base_rate": 0.03738827120122084,
+     "skill_vs_climatology": {
+      "skill": 0.0003064553406302295,
+      "lo": -0.006243830990406818,
+      "hi": 0.006656387514716974
+     },
+     "skill_vs_best_baseline": {
+      "skill": 0.0003064553406302295,
+      "lo": -0.006243830990406818,
+      "hi": 0.006656387514716974
+     }
+    },
+    "combined_logit": {
+     "n": 9174,
+     "events": 343,
+     "brier": 0.03554167895053563,
+     "auc": 0.6974861284112785,
+     "mean_forecast": 0.042877903405951,
+     "base_rate": 0.03738827120122084,
+     "skill_vs_climatology": {
+      "skill": 0.014996522907238852,
+      "lo": -0.00932073331470265,
+      "hi": 0.040300857783244146
+     },
+     "skill_vs_best_baseline": {
+      "skill": 0.014996522907238852,
+      "lo": -0.00932073331470265,
+      "hi": 0.040300857783244146
+     }
+    },
+    "combined_xgb": {
+     "n": 9174,
+     "events": 343,
+     "brier": 0.03841939752747762,
+     "auc": 0.7333097724587352,
+     "mean_forecast": 0.03649154677987099,
+     "base_rate": 0.03738827120122084,
+     "skill_vs_climatology": {
+      "skill": -0.06475668200824147,
+      "lo": -0.10887703729219539,
+      "hi": -0.02656838017617486
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.06475668200824147,
+      "lo": -0.10887703729219539,
+      "hi": -0.02656838017617486
+     }
+    }
+   },
+   "thresholds_all": {
+    "recent": [
+     {
+      "threshold": 0.1,
+      "alerts": 104,
+      "hits": 10,
+      "false_alarms": 94,
+      "missed": 355,
+      "precision": 0.09615384615384616,
+      "recall": 0.0273972602739726
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 12,
+      "hits": 0,
+      "false_alarms": 12,
+      "missed": 365,
+      "precision": 0.0,
+      "recall": 0.0
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 1,
+      "hits": 0,
+      "false_alarms": 1,
+      "missed": 365,
+      "precision": 0.0,
+      "recall": 0.0
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.1,
+      "alerts": 260,
+      "hits": 22,
+      "false_alarms": 238,
+      "missed": 343,
+      "precision": 0.08461538461538462,
+      "recall": 0.06027397260273973
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 365,
+      "precision": null,
+      "recall": 0.0
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 365,
+      "precision": null,
+      "recall": 0.0
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.1,
+      "alerts": 774,
+      "hits": 76,
+      "false_alarms": 698,
+      "missed": 289,
+      "precision": 0.09819121447028424,
+      "recall": 0.20821917808219179
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 39,
+      "hits": 7,
+      "false_alarms": 32,
+      "missed": 358,
+      "precision": 0.1794871794871795,
+      "recall": 0.019178082191780823
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 2,
+      "hits": 0,
+      "false_alarms": 2,
+      "missed": 365,
+      "precision": 0.0,
+      "recall": 0.0
+     }
+    ]
+   },
+   "thresholds_onsets": {
+    "recent": [
+     {
+      "threshold": 0.1,
+      "alerts": 101,
+      "hits": 10,
+      "false_alarms": 91,
+      "missed": 333,
+      "precision": 0.09900990099009901,
+      "recall": 0.029154518950437316
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 12,
+      "hits": 0,
+      "false_alarms": 12,
+      "missed": 343,
+      "precision": 0.0,
+      "recall": 0.0
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 1,
+      "hits": 0,
+      "false_alarms": 1,
+      "missed": 343,
+      "precision": 0.0,
+      "recall": 0.0
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.1,
+      "alerts": 231,
+      "hits": 21,
+      "false_alarms": 210,
+      "missed": 322,
+      "precision": 0.09090909090909091,
+      "recall": 0.061224489795918366
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 343,
+      "precision": null,
+      "recall": 0.0
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 343,
+      "precision": null,
+      "recall": 0.0
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.1,
+      "alerts": 729,
+      "hits": 73,
+      "false_alarms": 656,
+      "missed": 270,
+      "precision": 0.10013717421124829,
+      "recall": 0.21282798833819241
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 36,
+      "hits": 7,
+      "false_alarms": 29,
+      "missed": 336,
+      "precision": 0.19444444444444445,
+      "recall": 0.02040816326530612
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 2,
+      "hits": 0,
+      "false_alarms": 2,
+      "missed": 343,
+      "precision": 0.0,
+      "recall": 0.0
+     }
+    ]
+   },
+   "gate": {
+    "combined_logit": {
+     "model": "combined_logit",
+     "passed": false,
+     "reasons": [
+      "skill against climatology not clearly above zero",
+      "not clearly better than the best baseline"
+     ]
+    },
+    "combined_xgb": {
+     "model": "combined_xgb",
+     "passed": false,
+     "reasons": [
+      "skill against climatology not clearly above zero",
+      "not clearly better than the best baseline"
+     ]
+    }
+   },
+   "lead_times": {
+    "recent": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 154,
+      "onsets_warned": 1,
+      "share_warned": 0.006493506493506494,
+      "median_lead_years": 2.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 154,
+      "onsets_warned": 0,
+      "share_warned": 0.0,
+      "median_lead_years": null
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 154,
+      "onsets_warned": 0,
+      "share_warned": 0.0,
+      "median_lead_years": null
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 154,
+      "onsets_warned": 0,
+      "share_warned": 0.0,
+      "median_lead_years": null
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 154,
+      "onsets_warned": 15,
+      "share_warned": 0.09740259740259741,
+      "median_lead_years": 3.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 154,
+      "onsets_warned": 3,
+      "share_warned": 0.01948051948051948,
+      "median_lead_years": 2.0
+     }
+    ]
+   },
+   "eras_brier": {
+    "1960-1989 (Cold War)": {
+     "climatology": 0.03824329277120863,
+     "recent": 0.03842866066258852,
+     "ten_year": 0.038435671872805326,
+     "combined_logit": 0.037988959149188324,
+     "combined_xgb": 0.041055649564993094
+    },
+    "1990-2025": {
+     "climatology": 0.03609503568321749,
+     "recent": 0.03616271292958889,
+     "ten_year": 0.03602065653275579,
+     "combined_logit": 0.035516557626711694,
+     "combined_xgb": 0.03837461052309679
+    }
+   },
+   "calibration_combined": [
+    {
+     "bin": "0.0-0.1",
+     "n": 8735,
+     "mean_forecast": 0.0333973959561936,
+     "observed": 0.03308528906697195
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 645,
+     "mean_forecast": 0.1320888646819667,
+     "observed": 0.08527131782945736
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 90,
+     "mean_forecast": 0.23709524677726365,
+     "observed": 0.15555555555555556
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 26,
+     "mean_forecast": 0.3426197666595592,
+     "observed": 0.15384615384615385
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 11,
+     "mean_forecast": 0.44067185598899045,
+     "observed": 0.2727272727272727
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 2,
+     "mean_forecast": 0.5341665600920726,
+     "observed": 0.0
+    }
+   ],
+   "by_region_brier": {
+    "Africa": {
+     "n": 2940,
+     "events": 141,
+     "climatology": 0.04580237186336384,
+     "recent": 0.045459838832698406,
+     "ten_year": 0.045770141198094805,
+     "combined_logit": 0.044812039529315145
+    },
+    "Americas": {
+     "n": 1670,
+     "events": 77,
+     "climatology": 0.04406323190250459,
+     "recent": 0.04479440755861358,
+     "ten_year": 0.04400615900030043,
+     "combined_logit": 0.04526749934812553
+    },
+    "Asia and Oceania": {
+     "n": 1865,
+     "events": 77,
+     "climatology": 0.03961297265924861,
+     "recent": 0.03937727167097013,
+     "ten_year": 0.03955911255516371,
+     "combined_logit": 0.03858498855170888
+    },
+    "Europe": {
+     "n": 2154,
+     "events": 49,
+     "climatology": 0.022732755475311024,
+     "recent": 0.023417004307993105,
+     "ten_year": 0.022695024046460396,
+     "combined_logit": 0.021788353635900433
+    },
+    "Middle East": {
+     "n": 880,
+     "events": 21,
+     "climatology": 0.023514697928755487,
+     "recent": 0.02336001748121693,
+     "ten_year": 0.0243405530564723,
+     "combined_logit": 0.024244104348500745
+    }
+   },
+   "by_decade_brier": {
+    "1960-1969": {
+     "n": 1181,
+     "events": 80,
+     "climatology": 0.06385410649703809,
+     "recent": 0.06398646500016221,
+     "ten_year": 0.06427492910181767,
+     "combined_logit": 0.06358234838649125
+    },
+    "1970-1979": {
+     "n": 1371,
+     "events": 53,
+     "climatology": 0.037358469090375206,
+     "recent": 0.03736296875882321,
+     "ten_year": 0.03741007540946338,
+     "combined_logit": 0.036616518501099794
+    },
+    "1980-1989": {
+     "n": 1430,
+     "events": 25,
+     "climatology": 0.01794030134199047,
+     "recent": 0.018342854143279238,
+     "ten_year": 0.0180789795397831,
+     "combined_logit": 0.01816785665917056
+    },
+    "1990-1999": {
+     "n": 1638,
+     "events": 45,
+     "climatology": 0.026841095684045184,
+     "recent": 0.027506642854029578,
+     "ten_year": 0.026595489395921962,
+     "combined_logit": 0.027841973130395485
+    },
+    "2000-2009": {
+     "n": 1680,
+     "events": 35,
+     "climatology": 0.02061633828543224,
+     "recent": 0.020492501618059742,
+     "ten_year": 0.020495216817271036,
+     "combined_logit": 0.020196526026285085
+    },
+    "2010-2019": {
+     "n": 1699,
+     "events": 83,
+     "climatology": 0.04669424257123195,
+     "recent": 0.04650382357435448,
+     "ten_year": 0.04691766269091476,
+     "combined_logit": 0.04549224559319489
+    },
+    "2020-2029": {
+     "n": 510,
+     "events": 44,
+     "climatology": 0.08149525694632902,
+     "recent": 0.08113340077601716,
+     "ten_year": 0.08113271345321872,
+     "combined_logit": 0.07739877064362875
+    }
+   }
+  },
+  {
+   "target": "EC-SHOCK",
+   "h": 3,
+   "origins": [
+    1960,
+    2021
+   ],
+   "best_baseline": "recent",
+   "h_all": {
+    "best_baseline": "recent",
+    "skill": 0.022886324739322395,
+    "lo": 0.003432909476509161,
+    "hi": 0.042863921398035514,
+    "verdict": "SUPPORTED"
+   },
+   "h_onsets": {
+    "best_baseline": "recent",
+    "skill": -0.008888952885838242,
+    "lo": -0.028213646857884318,
+    "hi": 0.010696662223996732,
+    "verdict": "INCONCLUSIVE"
+   },
+   "all": {
+    "climatology": {
+     "n": 8595,
+     "events": 1440,
+     "brier": 0.14107136777021895,
+     "auc": 0.45888874330305146,
+     "mean_forecast": 0.14774669731739243,
+     "base_rate": 0.16753926701570682,
+     "skill_vs_climatology": {
+      "skill": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.017653302609752508,
+      "lo": -0.03503024872082641,
+      "hi": -0.00048690375073784375
+     }
+    },
+    "recent": {
+     "n": 8595,
+     "events": 1440,
+     "brier": 0.13862419294316058,
+     "auc": 0.5373610625824986,
+     "mean_forecast": 0.15502351862568847,
+     "base_rate": 0.16753926701570682,
+     "skill_vs_climatology": {
+      "skill": 0.017347069541739812,
+      "lo": 0.0004866667908485417,
+      "hi": 0.03384466177506378
+     },
+     "skill_vs_best_baseline": null
+    },
+    "ten_year": {
+     "n": 8595,
+     "events": 1440,
+     "brier": 0.14040393666303835,
+     "auc": 0.5027298800372699,
+     "mean_forecast": 0.14854101137413683,
+     "base_rate": 0.16753926701570682,
+     "skill_vs_climatology": {
+      "skill": 0.004731159254567463,
+      "lo": -0.004115902327111193,
+      "hi": 0.014423551517410324
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.01283862276916925,
+      "lo": -0.03174640067913535,
+      "hi": 0.003762099149960743
+     }
+    },
+    "combined_logit": {
+     "n": 8595,
+     "events": 1440,
+     "brier": 0.13545159464673692,
+     "auc": 0.6446817493594224,
+     "mean_forecast": 0.15082953590291814,
+     "base_rate": 0.16753926701570682,
+     "skill_vs_climatology": {
+      "skill": 0.039836383614254345,
+      "lo": 0.011113252186428283,
+      "hi": 0.0697495968788106
+     },
+     "skill_vs_best_baseline": {
+      "skill": 0.022886324739322395,
+      "lo": 0.003432909476509161,
+      "hi": 0.042863921398035514
+     }
+    },
+    "combined_xgb": {
+     "n": 8595,
+     "events": 1440,
+     "brier": 0.13952904888579276,
+     "auc": 0.6552690426275332,
+     "mean_forecast": 0.1383272111415863,
+     "base_rate": 0.16753926701570682,
+     "skill_vs_climatology": {
+      "skill": 0.010932898069992203,
+      "lo": -0.023690039816151816,
+      "hi": 0.04610921265794792
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.006527402781729252,
+      "lo": -0.033132340461261726,
+      "hi": 0.01979740036190945
+     }
+    }
+   },
+   "onsets": {
+    "climatology": {
+     "n": 7320,
+     "events": 939,
+     "brier": 0.11363948018893694,
+     "auc": 0.43609948263940523,
+     "mean_forecast": 0.1471412572557225,
+     "base_rate": 0.12827868852459015,
+     "skill_vs_climatology": {
+      "skill": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.004179198381959459,
+      "lo": -0.014728150405456535,
+      "hi": 0.005566594124479463
+     }
+    },
+    "recent": {
+     "n": 7320,
+     "events": 939,
+     "brier": 0.11316653478985123,
+     "auc": 0.46686373734324094,
+     "mean_forecast": 0.13934883392117242,
+     "base_rate": 0.12827868852459015,
+     "skill_vs_climatology": {
+      "skill": 0.00416180537168398,
+      "lo": -0.0055977546617485665,
+      "hi": 0.014514380260032963
+     },
+     "skill_vs_best_baseline": null
+    },
+    "ten_year": {
+     "n": 7320,
+     "events": 939,
+     "brier": 0.11416512406835218,
+     "auc": 0.4645883621153654,
+     "mean_forecast": 0.14480845650648486,
+     "base_rate": 0.12827868852459015,
+     "skill_vs_climatology": {
+      "skill": -0.004625539280374236,
+      "lo": -0.01274209570413114,
+      "hi": 0.0026666438056688934
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.008824068708609856,
+      "lo": -0.02055997990919656,
+      "hi": 0.0018386580196151855
+     }
+    },
+    "combined_logit": {
+     "n": 7320,
+     "events": 939,
+     "brier": 0.11417246678585183,
+     "auc": 0.5787085228227637,
+     "mean_forecast": 0.12925299407649768,
+     "base_rate": 0.12827868852459015,
+     "skill_vs_climatology": {
+      "skill": -0.0046901534222854036,
+      "lo": -0.02723442220062136,
+      "hi": 0.01712665423398175
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.008888952885838242,
+      "lo": -0.028213646857884318,
+      "hi": 0.010696662223996732
+     }
+    },
+    "combined_xgb": {
+     "n": 7320,
+     "events": 939,
+     "brier": 0.11792874937696578,
+     "auc": 0.6016839128543054,
+     "mean_forecast": 0.11005689203739166,
+     "base_rate": 0.12827868852459015,
+     "skill_vs_climatology": {
+      "skill": -0.03774453368580599,
+      "lo": -0.06725525231894956,
+      "hi": -0.006080961193615757
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.042081473961872895,
+      "lo": -0.07110857425949149,
+      "hi": -0.01407349910570247
+     }
+    }
+   },
+   "thresholds_all": {
+    "recent": [
+     {
+      "threshold": 0.1,
+      "alerts": 7131,
+      "hits": 1260,
+      "false_alarms": 5871,
+      "missed": 180,
+      "precision": 0.1766933108960875,
+      "recall": 0.875
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 325,
+      "hits": 108,
+      "false_alarms": 217,
+      "missed": 1332,
+      "precision": 0.3323076923076923,
+      "recall": 0.075
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 108,
+      "hits": 41,
+      "false_alarms": 67,
+      "missed": 1399,
+      "precision": 0.37962962962962965,
+      "recall": 0.02847222222222222
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.1,
+      "alerts": 7360,
+      "hits": 1284,
+      "false_alarms": 6076,
+      "missed": 156,
+      "precision": 0.17445652173913043,
+      "recall": 0.8916666666666667
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 93,
+      "hits": 22,
+      "false_alarms": 71,
+      "missed": 1418,
+      "precision": 0.23655913978494625,
+      "recall": 0.015277777777777777
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 1440,
+      "precision": null,
+      "recall": 0.0
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.1,
+      "alerts": 5024,
+      "hits": 1064,
+      "false_alarms": 3960,
+      "missed": 376,
+      "precision": 0.21178343949044587,
+      "recall": 0.7388888888888889
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 836,
+      "hits": 310,
+      "false_alarms": 526,
+      "missed": 1130,
+      "precision": 0.3708133971291866,
+      "recall": 0.2152777777777778
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 186,
+      "hits": 76,
+      "false_alarms": 110,
+      "missed": 1364,
+      "precision": 0.40860215053763443,
+      "recall": 0.05277777777777778
+     }
+    ]
+   },
+   "thresholds_onsets": {
+    "recent": [
+     {
+      "threshold": 0.1,
+      "alerts": 5950,
+      "hits": 791,
+      "false_alarms": 5159,
+      "missed": 148,
+      "precision": 0.13294117647058823,
+      "recall": 0.8423855165069223
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 74,
+      "hits": 14,
+      "false_alarms": 60,
+      "missed": 925,
+      "precision": 0.1891891891891892,
+      "recall": 0.014909478168264111
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 12,
+      "hits": 3,
+      "false_alarms": 9,
+      "missed": 936,
+      "precision": 0.25,
+      "recall": 0.003194888178913738
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.1,
+      "alerts": 6189,
+      "hits": 814,
+      "false_alarms": 5375,
+      "missed": 125,
+      "precision": 0.13152367102924545,
+      "recall": 0.8668796592119276
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 44,
+      "hits": 5,
+      "false_alarms": 39,
+      "missed": 934,
+      "precision": 0.11363636363636363,
+      "recall": 0.005324813631522897
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 939,
+      "precision": null,
+      "recall": 0.0
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.1,
+      "alerts": 3929,
+      "hits": 597,
+      "false_alarms": 3332,
+      "missed": 342,
+      "precision": 0.1519470603206923,
+      "recall": 0.6357827476038339
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 352,
+      "hits": 80,
+      "false_alarms": 272,
+      "missed": 859,
+      "precision": 0.22727272727272727,
+      "recall": 0.08519701810436635
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 40,
+      "hits": 9,
+      "false_alarms": 31,
+      "missed": 930,
+      "precision": 0.225,
+      "recall": 0.009584664536741214
+     }
+    ]
+   },
+   "gate": {
+    "combined_logit": {
+     "model": "combined_logit",
+     "passed": true,
+     "reasons": []
+    },
+    "combined_xgb": {
+     "model": "combined_xgb",
+     "passed": false,
+     "reasons": [
+      "skill against climatology not clearly above zero",
+      "not clearly better than the best baseline"
+     ]
+    }
+   },
+   "lead_times": {
+    "recent": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 434,
+      "onsets_warned": 149,
+      "share_warned": 0.3433179723502304,
+      "median_lead_years": 3.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 434,
+      "onsets_warned": 52,
+      "share_warned": 0.11981566820276497,
+      "median_lead_years": 3.0
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 434,
+      "onsets_warned": 92,
+      "share_warned": 0.2119815668202765,
+      "median_lead_years": 3.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 434,
+      "onsets_warned": 2,
+      "share_warned": 0.004608294930875576,
+      "median_lead_years": 2.0
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 434,
+      "onsets_warned": 204,
+      "share_warned": 0.4700460829493088,
+      "median_lead_years": 3.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 434,
+      "onsets_warned": 77,
+      "share_warned": 0.1774193548387097,
+      "median_lead_years": 3.0
+     }
+    ]
+   },
+   "eras_brier": {
+    "1960-1989 (Cold War)": {
+     "climatology": 0.15794281803606913,
+     "recent": 0.15218513908314016,
+     "ten_year": 0.15696472874115275,
+     "combined_logit": 0.1461758679787326,
+     "combined_xgb": 0.14938066907911812
+    },
+    "1990-2025": {
+     "climatology": 0.12733059193622062,
+     "recent": 0.12757962249603347,
+     "ten_year": 0.1269161731339344,
+     "combined_logit": 0.12671732263600455,
+     "combined_xgb": 0.131505500077296
+    }
+   },
+   "calibration_combined": [
+    {
+     "bin": "0.0-0.1",
+     "n": 3571,
+     "mean_forecast": 0.06004767876585121,
+     "observed": 0.10529263511621395
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 2880,
+     "mean_forecast": 0.14346712105459225,
+     "observed": 0.1638888888888889
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 1308,
+     "mean_forecast": 0.24046216852193186,
+     "observed": 0.21559633027522937
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 440,
+     "mean_forecast": 0.3409036849423533,
+     "observed": 0.3340909090909091
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 210,
+     "mean_forecast": 0.4435921228877671,
+     "observed": 0.4142857142857143
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 115,
+     "mean_forecast": 0.5430532344269356,
+     "observed": 0.4608695652173913
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 46,
+     "mean_forecast": 0.6433149907170719,
+     "observed": 0.32608695652173914
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 19,
+     "mean_forecast": 0.7413829082183859,
+     "observed": 0.3684210526315789
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 6,
+     "mean_forecast": 0.8263201965859088,
+     "observed": 0.16666666666666666
+    }
+   ],
+   "by_region_brier": {
+    "Africa": {
+     "n": 2696,
+     "events": 588,
+     "climatology": 0.17793831647656516,
+     "recent": 0.16923319855843239,
+     "ten_year": 0.17650612137714686,
+     "combined_logit": 0.16278920653027765
+    },
+    "Americas": {
+     "n": 1490,
+     "events": 250,
+     "climatology": 0.14059041775597914,
+     "recent": 0.14386263964610774,
+     "ten_year": 0.14114061069437242,
+     "combined_logit": 0.14671293489673629
+    },
+    "Asia and Oceania": {
+     "n": 1486,
+     "events": 152,
+     "climatology": 0.09462484208201154,
+     "recent": 0.09488370686894027,
+     "ten_year": 0.09531261456008071,
+     "combined_logit": 0.10067661669748908
+    },
+    "Europe": {
+     "n": 2060,
+     "events": 217,
+     "climatology": 0.0954369870951957,
+     "recent": 0.09910454541434932,
+     "ten_year": 0.09529561891487112,
+     "combined_logit": 0.09631572581355974
+    },
+    "Middle East": {
+     "n": 863,
+     "events": 233,
+     "climatology": 0.21563646993954907,
+     "recent": 0.2036087485508993,
+     "ten_year": 0.2116666306494755,
+     "combined_logit": 0.1839034004618037
+    }
+   },
+   "by_decade_brier": {
+    "1960-1969": {
+     "n": 1173,
+     "events": 121,
+     "climatology": 0.0926779049551991,
+     "recent": 0.09219087468124333,
+     "ten_year": 0.09317987426513742,
+     "combined_logit": 0.09320064072707403
+    },
+    "1970-1979": {
+     "n": 1325,
+     "events": 281,
+     "climatology": 0.1758441852706211,
+     "recent": 0.16967274304167265,
+     "ten_year": 0.17621421505809728,
+     "combined_logit": 0.16098159205877458
+    },
+    "1980-1989": {
+     "n": 1360,
+     "events": 339,
+     "climatology": 0.19679313528465678,
+     "recent": 0.18689263680252952,
+     "ten_year": 0.19322507060175168,
+     "combined_logit": 0.1774423070670708
+    },
+    "1990-1999": {
+     "n": 1550,
+     "events": 250,
+     "climatology": 0.13599731197887946,
+     "recent": 0.14103869513790313,
+     "ten_year": 0.13297171588412132,
+     "combined_logit": 0.13195154837162476
+    },
+    "2000-2009": {
+     "n": 1582,
+     "events": 128,
+     "climatology": 0.08207292828272747,
+     "recent": 0.07976803828819612,
+     "ten_year": 0.08412755312176351,
+     "combined_logit": 0.08593358202128423
+    },
+    "2010-2019": {
+     "n": 1590,
+     "events": 306,
+     "climatology": 0.15832683933822056,
+     "recent": 0.15654940880227763,
+     "ten_year": 0.1582446817537083,
+     "combined_logit": 0.15720024125231985
+    }
+   }
+  },
+  {
+   "target": "PI-TRANS",
+   "h": 3,
+   "origins": [
+    1960,
+    2022
+   ],
+   "best_baseline": "recent",
+   "h_all": {
+    "best_baseline": "recent",
+    "skill": 0.00450301556943522,
+    "lo": -0.012076654110220042,
+    "hi": 0.01990709043527723,
+    "verdict": "INCONCLUSIVE"
+   },
+   "h_onsets": {
+    "best_baseline": "recent",
+    "skill": 0.015147887043531316,
+    "lo": -0.004594008899495572,
+    "hi": 0.034322859628969714,
+    "verdict": "INCONCLUSIVE"
+   },
+   "all": {
+    "climatology": {
+     "n": 9512,
+     "events": 1395,
+     "brier": 0.12531983973275068,
+     "auc": 0.46820130148548805,
+     "mean_forecast": 0.1514401123587456,
+     "base_rate": 0.1466568544995795,
+     "skill_vs_climatology": {
+      "skill": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.016795711751390163,
+      "lo": -0.025638590953041763,
+      "hi": -0.008097453504760054
+     }
+    },
+    "recent": {
+     "n": 9512,
+     "events": 1395,
+     "brier": 0.1232497720873471,
+     "auc": 0.5425192403394264,
+     "mean_forecast": 0.15142570134654698,
+     "base_rate": 0.1466568544995795,
+     "skill_vs_climatology": {
+      "skill": 0.016518275556512863,
+      "lo": 0.008032410360854383,
+      "hi": 0.02499768076113288
+     },
+     "skill_vs_best_baseline": null
+    },
+    "ten_year": {
+     "n": 9512,
+     "events": 1395,
+     "brier": 0.12475568688478442,
+     "auc": 0.5256884197641748,
+     "mean_forecast": 0.15091455001041504,
+     "base_rate": 0.1466568544995795,
+     "skill_vs_climatology": {
+      "skill": 0.0045017041928024915,
+      "lo": -0.0020398305452498933,
+      "hi": 0.01144476437040573
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.0122183982325752,
+      "lo": -0.022490875719190524,
+      "hi": -0.002071547618202372
+     }
+    },
+    "combined_logit": {
+     "n": 9512,
+     "events": 1395,
+     "brier": 0.12269477644470843,
+     "auc": 0.6446105191855847,
+     "mean_forecast": 0.14900123451089933,
+     "base_rate": 0.1466568544995795,
+     "skill_vs_climatology": {
+      "skill": 0.020946909073936815,
+      "lo": 0.0023933833211623795,
+      "hi": 0.03823479224820298
+     },
+     "skill_vs_best_baseline": {
+      "skill": 0.00450301556943522,
+      "lo": -0.012076654110220042,
+      "hi": 0.01990709043527723
+     }
+    },
+    "combined_xgb": {
+     "n": 9512,
+     "events": 1395,
+     "brier": 0.12288625224562942,
+     "auc": 0.6821444704529589,
+     "mean_forecast": 0.13789686560630798,
+     "base_rate": 0.1466568544995795,
+     "skill_vs_climatology": {
+      "skill": 0.01941901212378694,
+      "lo": -0.0048079413870223235,
+      "hi": 0.045802841684050744
+     },
+     "skill_vs_best_baseline": {
+      "skill": 0.002949456502524761,
+      "lo": -0.019899265769047953,
+      "hi": 0.026395470271442765
+     }
+    }
+   },
+   "onsets": {
+    "climatology": {
+     "n": 8145,
+     "events": 1025,
+     "brier": 0.11078659787164126,
+     "auc": 0.46788866812825436,
+     "mean_forecast": 0.1513991378436139,
+     "base_rate": 0.12584407612031923,
+     "skill_vs_climatology": {
+      "skill": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.011673821512391713,
+      "lo": -0.01851353992299786,
+      "hi": -0.005036822674738957
+     }
+    },
+    "recent": {
+     "n": 8145,
+     "events": 1025,
+     "brier": 0.10950821847502382,
+     "auc": 0.49935441216771714,
+     "mean_forecast": 0.13885550060297136,
+     "base_rate": 0.12584407612031923,
+     "skill_vs_climatology": {
+      "skill": 0.011539115932583943,
+      "lo": 0.005011580152088896,
+      "hi": 0.018177018956424575
+     },
+     "skill_vs_best_baseline": null
+    },
+    "ten_year": {
+     "n": 8145,
+     "events": 1025,
+     "brier": 0.11058148180757302,
+     "auc": 0.5216460674157303,
+     "mean_forecast": 0.14940451437986219,
+     "base_rate": 0.12584407612031923,
+     "skill_vs_climatology": {
+      "skill": 0.0018514519626813275,
+      "lo": -0.005497767867000613,
+      "hi": 0.009328046349096241
+     },
+     "skill_vs_best_baseline": {
+      "skill": -0.009800756029959334,
+      "lo": -0.01929945337364251,
+      "hi": -0.0010229914025360952
+     }
+    },
+    "combined_logit": {
+     "n": 8145,
+     "events": 1025,
+     "brier": 0.10784940035122584,
+     "auc": 0.6444707454097013,
+     "mean_forecast": 0.13357672192153824,
+     "base_rate": 0.12584407612031923,
+     "skill_vs_climatology": {
+      "skill": 0.02651220975138624,
+      "lo": 0.005572714999224388,
+      "hi": 0.04754692640543551
+     },
+     "skill_vs_best_baseline": {
+      "skill": 0.015147887043531316,
+      "lo": -0.004594008899495572,
+      "hi": 0.034322859628969714
+     }
+    },
+    "combined_xgb": {
+     "n": 8145,
+     "events": 1025,
+     "brier": 0.10724468498333409,
+     "auc": 0.6877571937517127,
+     "mean_forecast": 0.11586830765008926,
+     "base_rate": 0.12584407612031923,
+     "skill_vs_climatology": {
+      "skill": 0.031970589912065916,
+      "lo": 0.005391106093695614,
+      "hi": 0.06037507086365186
+     },
+     "skill_vs_best_baseline": {
+      "skill": 0.020669987359953512,
+      "lo": -0.005494214157303695,
+      "hi": 0.04803150949660973
+     }
+    }
+   },
+   "thresholds_all": {
+    "recent": [
+     {
+      "threshold": 0.1,
+      "alerts": 9512,
+      "hits": 1395,
+      "false_alarms": 8117,
+      "missed": 0,
+      "precision": 0.1466568544995795,
+      "recall": 1.0
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 1395,
+      "precision": null,
+      "recall": 0.0
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 1395,
+      "precision": null,
+      "recall": 0.0
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.1,
+      "alerts": 9429,
+      "hits": 1377,
+      "false_alarms": 8052,
+      "missed": 18,
+      "precision": 0.14603881641743557,
+      "recall": 0.9870967741935484
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 65,
+      "hits": 14,
+      "false_alarms": 51,
+      "missed": 1381,
+      "precision": 0.2153846153846154,
+      "recall": 0.01003584229390681
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 1395,
+      "precision": null,
+      "recall": 0.0
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.1,
+      "alerts": 6403,
+      "hits": 1172,
+      "false_alarms": 5231,
+      "missed": 223,
+      "precision": 0.1830392003748243,
+      "recall": 0.8401433691756273
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 632,
+      "hits": 165,
+      "false_alarms": 467,
+      "missed": 1230,
+      "precision": 0.2610759493670886,
+      "recall": 0.11827956989247312
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 38,
+      "hits": 10,
+      "false_alarms": 28,
+      "missed": 1385,
+      "precision": 0.2631578947368421,
+      "recall": 0.007168458781362007
+     }
+    ]
+   },
+   "thresholds_onsets": {
+    "recent": [
+     {
+      "threshold": 0.1,
+      "alerts": 8145,
+      "hits": 1025,
+      "false_alarms": 7120,
+      "missed": 0,
+      "precision": 0.12584407612031923,
+      "recall": 1.0
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 1025,
+      "precision": null,
+      "recall": 0.0
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 1025,
+      "precision": null,
+      "recall": 0.0
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.1,
+      "alerts": 8075,
+      "hits": 1009,
+      "false_alarms": 7066,
+      "missed": 16,
+      "precision": 0.12495356037151703,
+      "recall": 0.984390243902439
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 50,
+      "hits": 6,
+      "false_alarms": 44,
+      "missed": 1019,
+      "precision": 0.12,
+      "recall": 0.005853658536585366
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 0,
+      "hits": 0,
+      "false_alarms": 0,
+      "missed": 1025,
+      "precision": null,
+      "recall": 0.0
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.1,
+      "alerts": 5167,
+      "hits": 832,
+      "false_alarms": 4335,
+      "missed": 193,
+      "precision": 0.16102186955680278,
+      "recall": 0.8117073170731708
+     },
+     {
+      "threshold": 0.3,
+      "alerts": 246,
+      "hits": 64,
+      "false_alarms": 182,
+      "missed": 961,
+      "precision": 0.2601626016260163,
+      "recall": 0.0624390243902439
+     },
+     {
+      "threshold": 0.5,
+      "alerts": 10,
+      "hits": 2,
+      "false_alarms": 8,
+      "missed": 1023,
+      "precision": 0.2,
+      "recall": 0.001951219512195122
+     }
+    ]
+   },
+   "gate": {
+    "combined_logit": {
+     "model": "combined_logit",
+     "passed": false,
+     "reasons": [
+      "not clearly better than the best baseline"
+     ]
+    },
+    "combined_xgb": {
+     "model": "combined_xgb",
+     "passed": false,
+     "reasons": [
+      "skill against climatology not clearly above zero",
+      "not clearly better than the best baseline"
+     ]
+    }
+   },
+   "lead_times": {
+    "recent": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 460,
+      "onsets_warned": 171,
+      "share_warned": 0.3717391304347826,
+      "median_lead_years": 3.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 460,
+      "onsets_warned": 0,
+      "share_warned": 0.0,
+      "median_lead_years": null
+     }
+    ],
+    "ten_year": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 460,
+      "onsets_warned": 96,
+      "share_warned": 0.20869565217391303,
+      "median_lead_years": 3.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 460,
+      "onsets_warned": 0,
+      "share_warned": 0.0,
+      "median_lead_years": null
+     }
+    ],
+    "combined_logit": [
+     {
+      "threshold": 0.2,
+      "onsets_covered": 460,
+      "onsets_warned": 239,
+      "share_warned": 0.5195652173913043,
+      "median_lead_years": 3.0
+     },
+     {
+      "threshold": 0.4,
+      "onsets_covered": 460,
+      "onsets_warned": 29,
+      "share_warned": 0.06304347826086956,
+      "median_lead_years": 2.0
+     }
+    ]
+   },
+   "eras_brier": {
+    "1960-1989 (Cold War)": {
+     "climatology": 0.12474786183992159,
+     "recent": 0.12306480285942108,
+     "ten_year": 0.12457955173588388,
+     "combined_logit": 0.12237760792708059,
+     "combined_xgb": 0.12478681755139723
+    },
+    "1990-2025": {
+     "climatology": 0.12573206113742347,
+     "recent": 0.12338307841948479,
+     "ten_year": 0.12488262654347106,
+     "combined_logit": 0.12292335809706537,
+     "combined_xgb": 0.12151652500645088
+    }
+   },
+   "calibration_combined": [
+    {
+     "bin": "0.0-0.1",
+     "n": 3109,
+     "mean_forecast": 0.05476342514151993,
+     "observed": 0.07172724348665166
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 4048,
+     "mean_forecast": 0.14815819355282503,
+     "observed": 0.15489130434782608
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 1723,
+     "mean_forecast": 0.23807963977934601,
+     "observed": 0.22054556006964596
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 458,
+     "mean_forecast": 0.34171926159113447,
+     "observed": 0.27074235807860264
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 136,
+     "mean_forecast": 0.4400580347004867,
+     "observed": 0.22794117647058823
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 35,
+     "mean_forecast": 0.5338950187233107,
+     "observed": 0.2571428571428571
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 2,
+     "mean_forecast": 0.6352057481428852,
+     "observed": 0.5
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 1,
+     "mean_forecast": 0.7726153814328472,
+     "observed": 0.0
+    }
+   ],
+   "by_region_brier": {
+    "Africa": {
+     "n": 2940,
+     "events": 527,
+     "climatology": 0.14788689400198743,
+     "recent": 0.14689972755824549,
+     "ten_year": 0.1472636370692683,
+     "combined_logit": 0.14733384227531832
+    },
+    "Americas": {
+     "n": 1670,
+     "events": 273,
+     "climatology": 0.1368708287065225,
+     "recent": 0.1373733576606078,
+     "ten_year": 0.13509577438757295,
+     "combined_logit": 0.13250112415543794
+    },
+    "Asia and Oceania": {
+     "n": 1867,
+     "events": 290,
+     "climatology": 0.1315757370221987,
+     "recent": 0.12772283407925628,
+     "ten_year": 0.13157407781077865,
+     "combined_logit": 0.12858354716876588
+    },
+    "Europe": {
+     "n": 2154,
+     "events": 216,
+     "climatology": 0.09322050505151702,
+     "recent": 0.08988029477532425,
+     "ten_year": 0.09200083018110355,
+     "combined_logit": 0.0871020655901757
+    },
+    "Middle East": {
+     "n": 881,
+     "events": 89,
+     "climatology": 0.09333904010303781,
+     "recent": 0.08966224700155376,
+     "ten_year": 0.0956781679391066,
+     "combined_logit": 0.09642566182488631
+    }
+   },
+   "by_decade_brier": {
+    "1960-1969": {
+     "n": 1181,
+     "events": 164,
+     "climatology": 0.12010054612265374,
+     "recent": 0.12078863777913947,
+     "ten_year": 0.1207260330336537,
+     "combined_logit": 0.12109001422755333
+    },
+    "1970-1979": {
+     "n": 1373,
+     "events": 207,
+     "climatology": 0.12806139962867116,
+     "recent": 0.12519532482899148,
+     "ten_year": 0.12743383820193088,
+     "combined_logit": 0.1245245248133284
+    },
+    "1980-1989": {
+     "n": 1430,
+     "events": 210,
+     "climatology": 0.1254044999365231,
+     "recent": 0.12289902963955562,
+     "ten_year": 0.1250215589173183,
+     "combined_logit": 0.12137965776926483
+    },
+    "1990-1999": {
+     "n": 1639,
+     "events": 279,
+     "climatology": 0.14185695204453105,
+     "recent": 0.14023665803474397,
+     "ten_year": 0.1410494735973688,
+     "combined_logit": 0.13564620832164795
+    },
+    "2000-2009": {
+     "n": 1680,
+     "events": 197,
+     "climatology": 0.10475075148675973,
+     "recent": 0.10250974782849709,
+     "ten_year": 0.1026335952385529,
+     "combined_logit": 0.09916907013487254
+    },
+    "2010-2019": {
+     "n": 1699,
+     "events": 234,
+     "climatology": 0.11888114787928977,
+     "recent": 0.1158067775495532,
+     "ten_year": 0.11907627083448315,
+     "combined_logit": 0.11990135227636176
+    },
+    "2020-2029": {
+     "n": 510,
+     "events": 104,
+     "climatology": 0.16584893494513897,
+     "recent": 0.1632189874027461,
+     "ten_year": 0.16556087874051917,
+     "combined_logit": 0.17035245642602334
+    }
+   }
+  }
+ ],
+ "long_training": {
+  "EL-DECLINE": {
+   "n": 9509,
+   "events": 365,
+   "brier_from_1946": 0.03632161813519039,
+   "brier_from_1926": 0.03647352165059933,
+   "skill_1926_vs_1946": {
+    "skill": -0.004182179187159241,
+    "lo": -0.01313341832464977,
+    "hi": 0.005011679352350898
+   }
+  },
+  "EC-SHOCK": {
+   "n": 8595,
+   "events": 1440,
+   "brier_from_1946": 0.13535475978427694,
+   "brier_from_1926": 0.13622665271810017,
+   "skill_1926_vs_1946": {
+    "skill": -0.006441538777157252,
+    "lo": -0.019985160826149474,
+    "hi": 0.005769182108727134
+   }
+  },
+  "PI-TRANS": {
+   "n": 9512,
+   "events": 1395,
+   "brier_from_1946": 0.1224135100071656,
+   "brier_from_1926": 0.12229632201216059,
+   "skill_1926_vs_1946": {
+    "skill": 0.000957312595628923,
+    "lo": -0.0028864588868984186,
+    "hi": 0.004533223800946065
+   }
+  }
+ }
+}

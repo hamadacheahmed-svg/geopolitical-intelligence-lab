@@ -130,3 +130,15 @@ intrastate conflict? It needs one manual download by Med, because the Illinois D
 refuses GitHub's servers. Leader exits (Archigos) and historical sanctions (GSDB) stay out of
 the core: Archigos has no stated licence and only an old public version; GSDB is
 non-commercial. Draft success rules are in [ROADMAP.md](ROADMAP.md).
+
+## Corrections (21 December 2026, consolidation review)
+
+* §4 says the signal is "not regional contagion". That holds for the Brier score only. Adding the
+  regional conflict share to the ten-year model raises AUC on new conflicts from 0.71 to 0.78,
+  about two-thirds of the combined model's gain (0.82).
+* The calibration pass (S3) is for all cases. On new-conflict cases the mean forecast was 11.8%
+  against 8.5% observed, 39% too high.
+* HX003's test years overlap those of HX002, which suggested the hypothesis, so it is not
+  independent confirmation.
+* The programme's current reading, and the decision not to run further experiments, are in
+  [RESEARCH_REPORT.md](RESEARCH_REPORT.md).

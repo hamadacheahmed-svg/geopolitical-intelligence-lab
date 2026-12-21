@@ -1,0 +1,53 @@
+# Evidence register
+
+Everything needed to check the numbers in [../RESEARCH_REPORT.md](../RESEARCH_REPORT.md).
+
+* `results/`: the results printed by each completed run, one JSON file per run.
+* `logs/`: the original GitHub Actions job logs, compressed. They include failed runs.
+* `SHA256SUMS.txt`: checksums of every file in both folders.
+* `verify.py`: checks the checksums, that results match their logs, that repeated runs agree, and
+  that all runs used the same input files. Run `python docs/gil/history/evidence/verify.py`.
+
+Repeated runs show that a calculation reproduces. They are not independent validation on new
+data; the only such test is the [prospective check](../prospective/HX003_PROSPECTIVE.md).
+
+## Runs behind the results
+
+All on Python 3.12.16, numpy 2.5.5, pandas 3.0.5, scikit-learn 1.10.0, scipy 1.18.1 and
+xgboost 3.4.1. The last column identifies the full output archive on GitHub.
+
+| Run | Experiment | Commit | Archive ID and SHA-256 |
+| --- | --- | --- | --- |
+| 50319295357 | HX001 run 2 | 7e32457 | 17237920088, `07043b3c8ca44da81bff8684038894f60caaa73b69f95763e0bfd48c5de59093` |
+| 50317443761 | HX001 run 1 | f9da920 | 17236241440, `e2209a402b22db7ebfc42367c96047381eb62a10224829fc821e8ebfd694fee0` |
+| 50324118406 | HX002 run 1 | d54071d | 17238966721, `ea007825751adc757825732ccf532746cb72a72ceb6b55c7dd9675ffae95fca3` |
+| 50324160923 | HX002 run 2 | d54071d | 17237389772, `6fab50d937f3efbe176ab4f6d63bd4ead2dfb71a6af73d62d80d7c4707bd9459` |
+| 50325941742 | HX002 run 3 (extra tables) | 582a03a | 17240186636, `f3c1e880a89da1f0a31b8831994b78522ae348fd2c269c82712497b161a3ae7c` |
+| 50742428866 | HX003 run 1 | c7b96ce | 17412358331, `1b67af6a400f7c7efc7643cb318a52b671001e83ef4e85ac9def8e5764bc55d8` |
+| 50742442419 | HX003 run 2 | c7b96ce | 17413241109, `5e470f0bf467b8965bb4bb82f98f39a80fd94fa940c268a67d89820220111e60` |
+| 50774671550 | HX003 prospective | 2824e5d | 17427105242, `374656b94f4473512cc7c91d649454d174061e4c42fc399191706d250ea325ba` |
+| 50890310200 | HX004 run 1 | d1ad23a | 17476469426, `3f333ed22e1e9ad1ad457f794c4b758b0b77da8084d17b5d14263f7968252257` |
+| 50891733242 | HX004 run 2 | d1ad23a | 17475864977, `d540fab5dbaf6029653155de45da50af2814822138af2e85a10863cdefea282d` |
+| 50894244314 | HX005 v1.0 run 1 (flawed) | 04acf52 | 17477349065, `5d07453f9c98e2d2e1a9a412178e1fb0a7c8d01840f5ec6aa06931414028a294` |
+| 50894263103 | HX005 v1.0 run 2 (flawed) | 04acf52 | 17479625743, `dfe8ca33e07ee747feb6d09b9ae9957365bdff007598459c3295643abda62c95` |
+
+**The GitHub archives expire** on 18 March 2027 (HX001 and HX002) and 21 March 2027 (the rest).
+They were not copied here, because their storage host is blocked from the working environment. The
+logs and results above were copied and do not expire. For HX003, the archives also hold the
+individual forecasts for every state and year, which are **not** in the logs. Anyone who wants to
+keep those should download the archive from
+[run 50742428866](https://github.com/hamadacheahmed-svg/geopolitical-intelligence-lab/actions/runs/50742428866)
+before that date.
+
+## Other runs kept in `logs/`
+
+| Runs | What happened |
+| --- | --- |
+| 50318297138 | HX001 stopped: the state-list host returned a web page |
+| 50322017274, 50322093019, 50323252360, 50323327780 | HX002 stopped: regime categories were read wrongly, then caught by the missing-data check. Interim verdicts from the first are in the HX002 protocol §9 |
+| 50740334200, 50740983704, 50742430862, 50890281319, 50894233616 | Input checks only; no model fitted |
+| 50740982573, 50740994778 | HX003 stopped: state-list host |
+| 50774666148 | Input check stopped: Maddison host |
+| 50890290175 | HX004 stopped: Maddison host |
+| 50325732867, 50890175408, 50890181685, 50890200387 | Cancelled. The last left no usable log, so it is not stored |
+| 50896305973, 50896309315, 50896322440 | HX005 v1.1 stopped before modelling: state-list host |

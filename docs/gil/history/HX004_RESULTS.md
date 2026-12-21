@@ -2,7 +2,8 @@
 
 Protocol: [HX004_PROTOCOL.md](HX004_PROTOCOL.md) v1.0, frozen 21 December 2026 (commit 97e1e59)
 before any HX004 model was fitted. Runs: GitHub Actions 50890310200 and 50891733242, commit
-d1ad23a. **Identical inputs (all checksums) and 0 differences across every reported number.**
+d1ad23a. **Identical inputs (all checksums), and every reported number agrees within 2.7e-7** (protocol
+tolerance 1e-6; an earlier version of this page said "0 differences").
 Lab only: nothing published; production model, forecasts, Supabase and the live site untouched.
 
 Run notes (no design change): the first pair of runs on 97e1e59 was cancelled before modelling
@@ -84,3 +85,12 @@ worse (Brier 0.0701; AUC 0.822 → 0.820), in every region and in 1990–2004; n
   with the HX003 resampling checks. One procedure, decided in advance, to avoid a search.
 * Otherwise, consolidate: the ten-year conflict model (passes the lab gate since HX001), the
   prospective HX003 check, and a methods note on what historical data can and cannot do for GIL.
+
+## Later notes (21 December 2026)
+
+§3 reports only the best placebo (+2.2%). In fact all 20 shuffled versions had a better Brier skill
+than the real model (−1.9%), so the added indicators made coup probabilities worse than noise did.
+
+The HX005 option in §6 was started and then discontinued without a finding. See
+[HX005_DISCONTINUED.md](HX005_DISCONTINUED.md). The programme's current reading is in
+[RESEARCH_REPORT.md](RESEARCH_REPORT.md).
