@@ -337,3 +337,54 @@ def matched_recall_false_alarms(y, p, ref, ref_threshold: float = 0.1) -> dict:
     return {"ref_threshold": ref_threshold, "recall": float(target_recall), "ref_false_alarms": ref_fa,
             "threshold": th_ok, "false_alarms": fa,
             "reduction": (1 - fa / ref_fa) if fa is not None and ref_fa else None}
+
+
+# ------------------------------------------------------------------------ recalibration
+def _logit_z(p: np.ndarray) -> np.ndarray:
+    p = np.clip(p, EPS, 1 - EPS)
+    return np.log(p / (1 - p))
+
+
+def _recal_design(p: np.ndarray, onset: np.ndarray) -> np.ndarray:
+    z = _logit_z(p)
+    o = onset.astype(float)
+    return np.column_stack([z, o, o * z])
+
+
+def run_recalibrated(df: pd.DataFrame, specs: list[ModelSpec], h: int, first_origin: int,
+                     last_origin: int | None = None, seed: int = 0, window: int = 10,
+                     n_folds: int = 5, min_events: int = 10) -> pd.DataFrame:
+    """Walk-forward forecasts plus a recalibrated copy (column `<name>_rc`) of every non-
+    climatology model. At origin T, using only resolved rows (t + h <= T):
+    1. out-of-fold predictions for every resolved row from a country-grouped K-fold fit;
+    2. a logistic recalibration on the rows of the last `window` resolved years,
+       y ~ logit(p) + onset + onset * logit(p) (separate intercept and slope for onset cases);
+    3. the model refitted on all resolved rows, its forecasts for the rows dated T passed
+       through that recalibration. Fewer than `min_events` events in the window -> no change."""
+    from sklearn.model_selection import GroupKFold
+
+    parts = []
+    for T, tr, te in folds(df, h, first_origin, last_origin):
+        train, test = df.loc[tr], df.loc[te]
+        out = test[[c for c in ("unit", "t", "y", "region", "onset_case") if c in test]].copy()
+        win = (train["t"] > T - h - window).to_numpy()
+        n_groups = train["unit"].nunique()
+        for s in specs:
+            p_test = np.clip(s.fit_predict(train, test, seed=seed), EPS, 1 - EPS)
+            out[s.name] = p_test
+            if s.kind == "climatology":
+                continue
+            yw = train["y"].to_numpy(float)[win]
+            if yw.sum() < min_events or (len(yw) - yw.sum()) < min_events or n_groups < n_folds:
+                out[s.name + "_rc"] = p_test
+                continue
+            oof = np.empty(len(train))
+            for a, b in GroupKFold(n_splits=n_folds).split(train, groups=train["unit"]):
+                oof[b] = s.fit_predict(train.iloc[a], train.iloc[b], seed=seed)
+            cal = LogisticRegression(C=1e6, max_iter=2000)
+            cal.fit(_recal_design(oof[win], train["onset_case"].to_numpy()[win]), yw.astype(int))
+            out[s.name + "_rc"] = np.clip(cal.predict_proba(_recal_design(p_test, test["onset_case"].to_numpy()))[:, 1], EPS, 1 - EPS)
+        parts.append(out)
+    if not parts:
+        raise ValueError("no folds: not enough history before the first origin")
+    return pd.concat(parts, ignore_index=True)

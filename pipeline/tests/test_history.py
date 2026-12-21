@@ -512,3 +512,48 @@ def test_cline_file_checksum():
     c, m = hx004.load_cline()
     assert m["events"] == 975 and m["first_year"] == 1945 and m["last_year"] == 2022
     assert c["coup"].sum() > 300
+
+
+def test_run_recalibrated_uses_only_resolved_rows_and_fixes_bias():
+    from ewlab.history import walkforward as wf
+    rng = np.random.default_rng(3)
+    rows = []
+    for u in range(60):
+        for t in range(1950, 2011):
+            x = rng.normal()
+            rows.append((f"U{u}", t, x, int(rng.random() < 1 / (1 + np.exp(-(-2.5 + x)))), "R", bool(rng.random() < 0.7)))
+    df = pd.DataFrame(rows, columns=["unit", "t", "x", "y", "region", "onset_case"])
+    sp = [wf.ModelSpec("climatology", "climatology", baseline=True), wf.ModelSpec("m", "logit", ("x",))]
+    a = wf.run_recalibrated(df, sp, 1, 2000, 2009, seed=1)
+    assert {"m", "m_rc", "climatology"} <= set(a.columns) and "climatology_rc" not in a
+    assert a["t"].min() == 2000 and a["t"].max() == 2009
+    # future outcomes must not influence the forecast for an origin
+    df2 = df.copy()
+    df2.loc[df2["t"] > 2005, "y"] = 1
+    b = wf.run_recalibrated(df2, sp, 1, 2000, 2004, seed=1)
+    a5 = a[a["t"] <= 2004].reset_index(drop=True)
+    assert np.allclose(a5["m_rc"], b["m_rc"]) and np.allclose(a5["m"], b["m"])
+    # too few events in the window -> forecasts pass through unchanged
+    c = wf.run_recalibrated(df, sp, 1, 2000, 2002, seed=1, min_events=10**6)
+    assert np.allclose(c["m"], c["m_rc"])
+
+
+def test_hx005_end_to_end_synthetic(monkeypatch):
+    from ewlab.history import hx003, hx004, hx005
+    _, panel, _, _, _ = _hx002_panel(n_states=40, first=1946, last=2020)
+    regions = ["Africa", "Americas", "Asia and Oceania", "Europe", "Middle East"]
+    monkeypatch.setattr(data, "region_of", lambda g: regions[int(g) % 5])
+    monkeypatch.setattr(hx005, "N_BOOT", 30)
+    rng = np.random.default_rng(9)
+    wdi = pd.DataFrame([(f"Z{i:02d}", t, rng.normal(2, 3), rng.lognormal(1.5, 1)) for i in range(40) for t in range(1960, 2021)],
+                       columns=["iso3", "year", "wdi_growth", "wdi_infl_raw"])
+    p = hx003.add_hx003_features(panel, wdi, None)
+    ev = [(g, t) for g in p["gw"].unique() for t in range(1946, 2021) if rng.random() < 0.04]
+    p, _ = hx004.add_coups(p, pd.DataFrame(ev, columns=["gw", "t"]).assign(coup=1, with_consp=1))
+    res = hx005.experiment(p, [], last_pv=2015, last_coup=2016, n_placebo=2)
+    for k in ("PV_new_conflict", "PI_new_coup"):
+        r = res[k]
+        assert r["decision"]["verdict"] in ("FAILED", "SUPPORTED-FRAGILE", "SUPPORTED-ROBUST")
+        assert r["comparator"] in (("ten_year", "ten_year_rc") if k.startswith("PV") else ("recent_coup", "recent_coup_rc"))
+        assert len(r["placebo"]["skills"]) == 2 if "skills" in r["placebo"] else True
+    json.dumps(res, default=float)

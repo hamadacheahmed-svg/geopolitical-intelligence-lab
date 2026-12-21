@@ -1,9 +1,11 @@
-name: Lab - historical database (probe, HX001-HX003)
+name: Lab - historical database (probe, HX001-HX005)
 
 # Read-only lab job for the 1926-2026 historical database. It never writes to Supabase, never
 # commits, never changes a production forecast and uses no secrets.
 # On push to the lab branch: unit tests, the inventory check and the HX003 input description
 # (no model is fitted). Experiments run only when started by hand (workflow_dispatch):
+#   experiment = hx005      the frozen HX005 protocol (recalibration test)
+#   experiment = hx004      the frozen HX004 protocol (coups)
 #   experiment = hx003      the frozen HX003 protocol (docs/gil/history/HX003_PROTOCOL.md)
 #   experiment = hx001-hx002  re-run the earlier experiments and the source probe
 # Results are printed in the job log between marker lines and uploaded as an artefact.
@@ -14,8 +16,8 @@ on:
       experiment:
         description: "Which experiment to run"
         type: choice
-        options: [hx004, hx003, hx003-prospective, hx001-hx002]
-        default: hx004
+        options: [hx005, hx004, hx003, hx003-prospective, hx001-hx002]
+        default: hx005
   push:
     branches: ["claude/project-thread-jc8sxd"]
     paths:
@@ -58,6 +60,9 @@ jobs:
       - name: Experiment HX004 (coups)
         if: github.event_name == 'workflow_dispatch' && inputs.experiment == 'hx004'
         run: python -m ewlab.history hx004 build/history/hx004
+      - name: Experiment HX005 (recalibration)
+        if: github.event_name == 'workflow_dispatch' && inputs.experiment == 'hx005'
+        run: python -m ewlab.history hx005 build/history/hx005
       - name: Experiments HX001 and HX002
         if: github.event_name == 'workflow_dispatch' && inputs.experiment == 'hx001-hx002'
         run: |
