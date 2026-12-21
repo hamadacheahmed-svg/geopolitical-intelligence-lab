@@ -1,0 +1,32 @@
+[
+  {
+    "step": "live record",
+    "status": "ok",
+    "at": "2026-12-21T20:38:11+00:00",
+    "detail": {
+      "resolved": 217
+    }
+  },
+  {
+    "step": "assess V2 backtest",
+    "status": "ok",
+    "at": "2026-12-21T20:38:13+00:00",
+    "detail": {
+      "rows": 38192
+    }
+  },
+  {
+    "step": "assess lab benchmarks",
+    "status": "ok",
+    "at": "2026-12-21T20:38:14+00:00",
+    "detail": {
+      "rows": 33418
+    }
+  },
+  {
+    "step": "finish",
+    "status": "ok",
+    "at": "2026-12-21T20:38:14+00:00",
+    "detail": {}
+  }
+]

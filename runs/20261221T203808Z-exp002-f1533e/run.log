@@ -1,0 +1,6 @@
+2026-12-21 20:38:08,181 INFO run 20261221T203808Z-exp002-f1533e started
+2026-12-21 20:38:08,186 INFO validate snapshot forecasts: ok {"name": "forecasts", "rows": 651, "ok": true, "errors": [], "warnings": ["11 point forecasts fall outside their own p10-p90 interval"]}
+2026-12-21 20:38:09,619 INFO supabase read-only check: ok {"supabase_rows_total": 1302, "latest_rows": 651, "matched_rows": 651, "max_abs_probability_difference": 0.0, "same_data_cutoff": true}
+2026-12-21 20:38:09,627 INFO prospective scoring: ok {"resolved": 217}
+2026-12-21 20:38:11,802 INFO R scoring cross-check: ok {"max_abs_difference": 2.1933857508038557e-11}
+2026-12-21 20:38:11,950 INFO finish: ok {}

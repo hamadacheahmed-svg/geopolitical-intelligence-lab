@@ -1,0 +1,5 @@
+2026-12-21 20:38:11,952 INFO run 20261221T203811Z-exp005-2868a4 started
+2026-12-21 20:38:11,966 INFO live record: ok {"resolved": 217}
+2026-12-21 20:38:13,240 INFO assess V2 backtest: ok {"rows": 38192}
+2026-12-21 20:38:14,012 INFO assess lab benchmarks: ok {"rows": 33418}
+2026-12-21 20:38:14,033 INFO finish: ok {}
