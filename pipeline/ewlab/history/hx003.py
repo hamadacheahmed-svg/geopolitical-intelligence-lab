@@ -44,7 +44,12 @@ EXTRA_OWID_CANDIDATES = {
     "physviol": ("physical-violence-index", "human-rights-index-vdem", "physical-integrity-rights-index-vdem"),
     "civlib": ("civil-liberties-index-vdem", "civil-liberties-index", "civil-liberties-vdem"),
 }
-EXTRA_OWID: dict[str, str] = {}   # name -> slug, fixed in the protocol after the inputs check
+# Fixed in the protocol after the inputs check (run 50740334200): the file behind each slug
+# carries the V-Dem variable named in the comment.
+EXTRA_OWID: dict[str, str] = {
+    "physviol": "physical-integrity-rights-index-vdem",  # phys_integr_libs_vdem (V-Dem physical violence index)
+    "civlib": "civil-liberties-index-vdem",              # civ_libs_vdem (V-Dem civil liberties index)
+}
 
 LAGS = {"acd": 1, "vdem": 1, "maddison": 2, "wdi": 1}
 TEN = list(data.SHORT_FEATURES)
