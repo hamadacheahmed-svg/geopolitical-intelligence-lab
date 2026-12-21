@@ -472,3 +472,43 @@ def test_hx003_prospective_uses_only_resolved_training_rows(monkeypatch):
     assert fc.loc[fc["horizon"] == 5, "train_rows"].max() < fc.loc[fc["horizon"] == 1, "train_rows"].min()
     assert fc[["ten_year", "spillover", "combined_logit"]].stack().between(0, 1).all()
     assert len(fc) == 2 * p.loc[p["t"] == 2020, "unit"].nunique()
+
+
+def test_cline_parser_and_crosswalk():
+    from ewlab.history import hx004
+    raw = pd.DataFrame({"cowcode": [679, 340, 340, 100, 100], "year": [2011, 1999, 2010, 1990, 1990],
+                        "event_type": ["coup", "attempted", "conspiracy", "conspiracy", "coup"]})
+    c = hx004.parse_cline(raw).set_index(["gw", "t"])
+    assert c.loc[(678, 2011), "coup"] == 1 and c.loc[(345, 1999), "coup"] == 1
+    assert c.loc[(340, 2010), "coup"] == 0 and c.loc[(340, 2010), "with_consp"] == 1
+    assert c.loc[(100, 1990), "coup"] == 1
+
+
+def test_hx004_end_to_end_synthetic(monkeypatch):
+    from ewlab.history import hx003, hx004
+    _, panel, _, _, _ = _hx002_panel(n_states=40, first=1946, last=2020)
+    regions = ["Africa", "Americas", "Asia and Oceania", "Europe", "Middle East"]
+    monkeypatch.setattr(data, "region_of", lambda g: regions[int(g) % 5])
+    monkeypatch.setattr(hx004, "N_BOOT", 30)
+    rng = np.random.default_rng(8)
+    wdi = pd.DataFrame([(f"Z{i:02d}", t, rng.normal(2, 3), rng.lognormal(1.5, 1)) for i in range(40) for t in range(1960, 2021)],
+                       columns=["iso3", "year", "wdi_growth", "wdi_infl_raw"])
+    p = hx003.add_hx003_features(panel, wdi, None)
+    ev = [(g, t) for g in p["gw"].unique() for t in range(1946, 2021) if rng.random() < 0.04]
+    coups = pd.DataFrame(ev, columns=["gw", "t"]).assign(coup=1, with_consp=1)
+    p, unmatched = hx004.add_coups(p, coups)
+    assert not unmatched
+    row = p[(p["coup"] == 1)].iloc[0]
+    assert row["years_since_coup"] == 0 and row["coups5"] >= 1
+    assert p.loc[p["t"] > hx004.CLINE_LAST, "coup"].isna().all() if (p["t"] > hx004.CLINE_LAST).any() else True
+    res = hx004.experiment(p, [], n_placebo=2, last_coup_origin=2016, last_pv_origin=2015)
+    for k in ("H1_coup", "H2_pv_with_coups"):
+        assert res[k]["decision"]["verdict"] in ("FAILED", "SUPPORTED-FRAGILE", "SUPPORTED-ROBUST")
+    json.dumps(res, default=float)
+
+
+def test_cline_file_checksum():
+    from ewlab.history import hx004
+    c, m = hx004.load_cline()
+    assert m["events"] == 975 and m["first_year"] == 1945 and m["last_year"] == 2022
+    assert c["coup"].sum() > 300
