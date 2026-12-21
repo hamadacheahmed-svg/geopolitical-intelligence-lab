@@ -93,3 +93,12 @@ and add leave-one-region-out and placebo checks.
 | 5 | Freeze HX002 (leader exits and coups) and HX003 (regime episodes, income shocks) | Protocols | No |
 | 6 | Run HX002/HX003 twice on Actions | Results docs | No |
 | 7 | Decide whether to accept COW terms for internal benchmarks | Decision | Yes |
+
+## Status after HX004 (21 December 2026)
+
+HX004 (coups, Cline v2.1.1) FAILED on both questions (two identical runs): indicators do not
+beat coup history for new coup attempts (−1.9%, CI −6.4% to +2.9%), and coup history does not
+help the HX003 conflict model (−0.27%). Across HX002–HX004 the added indicators improve ranking
+(AUC) but not calibrated probabilities. Prospective HX003 forecasts for 2026–2030 are frozen in
+[prospective/](prospective/HX003_PROSPECTIVE.md). Recommended options for Med: HX005 (one
+pre-specified recalibration test) or consolidation. Details: [HX004_RESULTS.md](HX004_RESULTS.md).

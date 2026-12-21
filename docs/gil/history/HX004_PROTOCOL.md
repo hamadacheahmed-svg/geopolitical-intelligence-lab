@@ -97,4 +97,8 @@ Retrospective data; correlation is not causation.
 
 ## 9. Deviation log
 
-None yet.
+**21 December 2026, storage and download only (no design change, no model output seen).** Runs
+on the frozen commit 97e1e59 were cancelled before modelling because git had normalised the
+Cline file's line endings (its checksum would have failed); commit d1ad23a keeps data files
+byte for byte (`.gitattributes`). One run on d1ad23a stopped while downloading Maddison and
+was repeated. Results: [HX004_RESULTS.md](HX004_RESULTS.md).

@@ -17,6 +17,7 @@ live site are unchanged.
 | 6 | First implemented tasks and the first historical experiment | code below; [HX001_PROTOCOL.md](HX001_PROTOCOL.md), [HX001_RESULTS.md](HX001_RESULTS.md) |
 | 7 | Second stage (Med's decisions of 18 December 2026): commercial-grade core, HX002 across the five coverage areas, pre-1946 limits, next experiment | [ARCHITECTURE.md](ARCHITECTURE.md) §6, [HX002_PROTOCOL.md](HX002_PROTOCOL.md), [HX002_RESULTS.md](HX002_RESULTS.md), [ROADMAP.md](ROADMAP.md) |
 | 8 | HX003: confirmatory test for new intrastate conflict with dependence-robust checks | [HX003_PROTOCOL.md](HX003_PROTOCOL.md), [HX003_RESULTS.md](HX003_RESULTS.md) |
+| 9 | HX004 (coups) and the prospective HX003 check | [HX004_PROTOCOL.md](HX004_PROTOCOL.md), [HX004_RESULTS.md](HX004_RESULTS.md), [prospective/HX003_PROSPECTIVE.md](prospective/HX003_PROSPECTIVE.md) |
 | – | Bibliography (DOIs checked against Crossref) | [BIBLIOGRAPHY.md](BIBLIOGRAPHY.md) |
 
 ## 1. Audit (18 December 2026)
@@ -80,3 +81,11 @@ placebo shuffles; it halves false alarms at equal recall. But it is concentrated
 and 2005–2020, absent in Africa, and a two-way country × time bootstrap widens the interval
 to −3.1% to +9.7%. No production change; next is HX004 (coups). Details:
 [HX003_RESULTS.md](HX003_RESULTS.md).
+
+## 6. Fourth result in one paragraph
+
+HX004 (frozen protocol, Cline coup data v2.1.1, two identical runs) failed on both questions:
+conflict, political and economic indicators do not forecast new coup attempts better than coup
+history (Brier skill −1.9%, 95% CI −6.4% to +2.9%), and coup history does not improve the HX003
+conflict model (−0.27%). Ranking improves (AUC 0.63 → 0.74) but the probabilities are too
+high. Details: [HX004_RESULTS.md](HX004_RESULTS.md).
