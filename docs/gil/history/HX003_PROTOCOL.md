@@ -153,4 +153,10 @@ gain holds for monthly forecasts; that needs a separate test before any producti
 
 ## 10. Deviation log
 
-None yet.
+**21 December 2026, download only (no design change, no model had been fitted).** The first two
+HX003 runs (GitHub Actions 50740982573 and 50740994778, commit d98d5dd) stopped while
+downloading the Gleditsch-Ward state list: the owner's server answered every attempt with a
+7,093-byte web page instead of the file. The fetcher now also tries the owner's https and www
+addresses (no third-party copies), records the page title when it fails, and reports whether
+the file is byte-identical to the one used by HX001–HX002 (SHA-256 `c9e55902…8e067`). Targets,
+features, models, origins and decision rules are unchanged.

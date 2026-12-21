@@ -24,6 +24,12 @@ ACD_URLS = (
     "https://ucdp.uu.se/downloads/ucdpprio/ucdp-prio-acd-{v}.csv",
 )
 GW_URL = "http://ksgleditsch.com/data/iisystem.dat"
+# The same file at the owner's other addresses, tried in turn when the first answers with a web
+# page (21 Dec 2026: every attempt returned a 7,093-byte HTML page). Only the owner's site is used.
+GW_URLS = (GW_URL, "https://ksgleditsch.com/data/iisystem.dat", "https://www.ksgleditsch.com/data/iisystem.dat",
+           "http://www.ksgleditsch.com/data/iisystem.dat")
+# SHA-256 of the file used by HX001 and HX002 (18 Dec 2026), reported for comparison
+GW_SHA256_HX002 = "c9e559020492c246d2d7b60ac5b6fbd75ba1e681136be2212ed1444b0a28e067"
 
 # UCDP region convention by Gleditsch-Ward number.
 REGIONS = ((2, 199, "Americas"), (200, 399, "Europe"), (400, 626, "Africa"),
@@ -76,25 +82,33 @@ def state_years(spells: pd.DataFrame, first: int, last: int) -> pd.DataFrame:
 def fetch_gw(attempts: int = 4, wait: float = 20.0) -> tuple[pd.DataFrame, dict]:
     """Download and parse the state list. The host sometimes answers with a different, short
     page (seen on 18 Dec 2026: 7,103 bytes instead of 9,093), so a response that does not parse
-    into a plausible list is discarded and fetched again."""
+    into a plausible list is discarded and fetched again, from each of the owner's addresses."""
     import time
 
-    last = None
+    last, tried = None, []
     for i in range(attempts):
-        d = download(GW_URL, "gw_iisystem.dat", max_age_hours=0 if i else 24 * 7)
-        text = d.path.read_text(encoding="latin-1")
-        try:
-            spells = parse_gw_states(text)
-            if len(spells) < 150:
-                raise ValueError(f"only {len(spells)} state spells")
-        except ValueError as e:
-            last = f"{e}; {d.bytes} bytes; starts {text[:80]!r}"
-            d.path.unlink(missing_ok=True)
-            time.sleep(wait * (i + 1))
-            continue
-        return spells, {"url": d.url, "sha256": d.sha256, "bytes": d.bytes, "last_modified": d.last_modified,
-                        "rows": len(spells), "last_end_year": int(spells["end_year"].max()), "attempts": i + 1}
-    raise SourceUnavailable(f"Gleditsch-Ward list unusable after {attempts} attempts: {last}")
+        for k, url in enumerate(GW_URLS):
+            try:
+                d = download(url, f"gw_iisystem_{k}.dat", max_age_hours=0 if i else 24 * 7)
+            except Exception as e:  # noqa: BLE001 - try the next address
+                tried.append(f"{url}: {str(e)[:120]}")
+                continue
+            text = d.path.read_text(encoding="latin-1")
+            try:
+                spells = parse_gw_states(text)
+                if len(spells) < 150:
+                    raise ValueError(f"only {len(spells)} state spells")
+            except ValueError as e:
+                title = re.search(r"<title>(.*?)</title>", text, re.S | re.I)
+                last = f"{e}; {d.bytes} bytes; title {title.group(1).strip()[:100] if title else None!r}; starts {text[:80]!r}"
+                tried.append(f"{url}: {last}")
+                d.path.unlink(missing_ok=True)
+                continue
+            return spells, {"url": d.url, "sha256": d.sha256, "bytes": d.bytes, "last_modified": d.last_modified,
+                            "rows": len(spells), "last_end_year": int(spells["end_year"].max()), "attempts": i + 1,
+                            "same_file_as_hx002": d.sha256 == GW_SHA256_HX002}
+        time.sleep(wait * (i + 1))
+    raise SourceUnavailable("Gleditsch-Ward list unusable: " + " | ".join(tried[-len(GW_URLS):]))
 
 
 # ----------------------------------------------------------------------------------- ACD
