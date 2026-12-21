@@ -16,6 +16,7 @@ live site are unchanged.
 | 5 | Phased roadmap and first tasks | [ROADMAP.md](ROADMAP.md) |
 | 6 | First implemented tasks and the first historical experiment | code below; [HX001_PROTOCOL.md](HX001_PROTOCOL.md), [HX001_RESULTS.md](HX001_RESULTS.md) |
 | 7 | Second stage (Med's decisions of 18 December 2026): commercial-grade core, HX002 across the five coverage areas, pre-1946 limits, next experiment | [ARCHITECTURE.md](ARCHITECTURE.md) §6, [HX002_PROTOCOL.md](HX002_PROTOCOL.md), [HX002_RESULTS.md](HX002_RESULTS.md), [ROADMAP.md](ROADMAP.md) |
+| 8 | HX003: confirmatory test for new intrastate conflict with dependence-robust checks | [HX003_PROTOCOL.md](HX003_PROTOCOL.md), [HX003_RESULTS.md](HX003_RESULTS.md) |
 | – | Bibliography (DOIs checked against Crossref) | [BIBLIOGRAPHY.md](BIBLIOGRAPHY.md) |
 
 ## 1. Audit (18 December 2026)
@@ -67,3 +68,15 @@ indicators rank new conflicts better (AUC 0.61 → 0.72) and cut low-threshold f
 38%, which makes political violence the area for the next, confirmatory experiment (HX003).
 Data before 1946 covers only ~69 states, lacks GDP for a third of them and has no open conflict
 series; adding 1926–1945 to training gave no gain. Details: [HX002_RESULTS.md](HX002_RESULTS.md).
+
+## 5. Third result in one paragraph
+
+HX003 (protocol frozen before any model was fitted, two identical runs) retested the
+political-violence signal on 1990–2020 origins with World Bank data and two extra V-Dem
+indices. It **failed** its primary rule by a hair: onset skill against the ten-year model
++3.6%, 95% interval −0.05% to +7.5%. The signal is genuine in the sense that it is about new
+conflicts (larger on states at peace for ten years), not regional contagion, and survives 20
+placebo shuffles; it halves false alarms at equal recall. But it is concentrated in Europe
+and 2005–2020, absent in Africa, and a two-way country × time bootstrap widens the interval
+to −3.1% to +9.7%. No production change; next is HX004 (coups). Details:
+[HX003_RESULTS.md](HX003_RESULTS.md).

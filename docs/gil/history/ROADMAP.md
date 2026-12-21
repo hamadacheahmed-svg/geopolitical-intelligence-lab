@@ -13,13 +13,35 @@ improve GIL's live product.
 
 | Order | Experiment | Area | Inputs (all core unless stated) | Needs Med? | Success test (frozen before the run) |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **HX003**: confirmatory test of combined indicators for new intrastate conflict, 1990+ origins, WDI economic data to 2025 | Political violence | UCDP/PRIO, V-Dem (OWID), Maddison, WDI | No | Onset skill vs ten-year model with 95% CI > 0 at 5 years; ≥25% fewer false alarms at equal recall; calibration rule; gain in 1990–2004 and 2005–2020 |
+| 1 | **HX003** (done 21 Dec 2026: FAILED, see below): confirmatory test of combined indicators for new intrastate conflict, 1990+ origins, WDI economic data to 2025 | Political violence | UCDP/PRIO, V-Dem (OWID), Maddison, WDI | No | Onset skill vs ten-year model with 95% CI > 0 at 5 years; ≥25% fewer false alarms at equal recall; calibration rule; gain in 1990–2004 and 2005–2020 |
 | 2 | HX004: coups and irregular leader exits; sanctions episodes | Political instability | Cline coups (CC BY, manual download), official sanctions lists | One download | Skill vs recent-history baseline with CI > 0 on onsets; recall ≥30% at precision ≥20% |
 | 3 | HX005: confirm or drop EC-SHOCK on 1990+ origins with WDI and inflation data | Economic crises | Maddison, WDI, World Bank inflation database (licence to verify) | No | Same rule as HX002, origins 1990+ only |
 | 4 | HX006: democratic-decline episodes (V-Dem ERT via OWID if published there) instead of a fixed 0.10 fall | Elections and democracy | V-Dem | No | As HX002 plus calibration rule |
 | – | Interstate tensions: paused until rivalry/crisis/alliance data with usable licences exist (ICB, ATOP, Thompson replies) | Interstate | – | Licence enquiries | – |
 
 Details and the expected value of HX003: [HX002_RESULTS.md](HX002_RESULTS.md) §7.
+
+## Status after HX003 (21 December 2026)
+
+HX003 FAILED its frozen rule by a narrow margin (onset skill +3.6%, 95% interval −0.05% to
++7.5%; two identical runs). The signal is real (beats all placebo shuffles, larger on states
+at peace for ten years) but concentrated in Europe and 2005–2020 and absent in Africa. No
+production change. Details: [HX003_RESULTS.md](HX003_RESULTS.md). Lessons for all later
+protocols: report the two-way (country × time-block) interval next to the country interval,
+and add leave-one-region-out and placebo checks.
+
+**HX004 (next, as agreed): coups.** Draft design, to be frozen before running:
+* Data: Cline Center Coup d'État Project (CC BY 4.0), one manual download by Med (the Illinois
+  Data Bank refuses GitHub's servers); checksum recorded; HX002/HX003 panel otherwise.
+* Targets: (a) PI-COUP, any coup attempt (successful or failed) in t+1 … t+3; (b) PV-INTRA
+  onsets as in HX003, with coup history as an added input.
+* Comparators: recent-coup baseline (coups in the last 5 years); ten-year conflict model for (b).
+* Success (a): onset-case skill vs recent-coup baseline with country *and* two-way intervals
+  above 0; recall ≥ 30% at precision ≥ 20%; gain in both 1990–2004 and 2005–2020; positive with
+  each region removed; beats every placebo shuffle.
+* Success (b): coup history raises HX003's onset skill with the two-way interval above 0.
+* Optional, prospective: freeze HX003's model and score its 2026–2030 forecasts as outcomes
+  arrive (no re-fitting).
 
 ## Phase H0: foundations (this branch, done)
 
