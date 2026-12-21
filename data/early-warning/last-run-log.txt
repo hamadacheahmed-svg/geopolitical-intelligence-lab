@@ -1,4 +1,4 @@
-Run 26fa033e-036e-411c-a86f-c42a537380a6 on 2026-12-21; model ew-cm-sb-1.0.0
+Run a3751b66-0cb4-4e78-96b2-4eb6b2387878 on 2026-12-21; model ew-cm-sb-1.0.0
 [worldbank-countries] success valid=217 rejected=0 dupes=0 
 [ucdp-ged] success valid=438066 rejected=0 dupes=147 
 [worldbank-wdi] success valid=25298 rejected=6076 dupes=0 
@@ -58,7 +58,7 @@ Validating 180-day horizon
   h=180d test 2026: climatology 0.1887, history 0.0747, logit 0.0654, xgb 0.0644
 Alert archive: /home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/archive/alerts-2026-11-30.json
 Scored forecasts: /home/runner/work/geopolitical-intelligence-lab/geopolitical-intelligence-lab/data/early-warning/archive/outcomes.csv
-[gdelt-news] partial valid=115 rejected=0 dupes=0 News requests failed for AFG (rate limited (HTTP 200: The specified phrase is too short.)), COD, SDN, IRN, PAK, MMR (rate limited (HTTP 429: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com)), YEM, SOM, NGA, MLI. Added 96 source links from the daily event files. 
+[gdelt-news] partial valid=113 rejected=0 dupes=0 News requests failed for AFG (rate limited (HTTP 429: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com)), COD, SDN, IRN, PAK, MMR (rate limited (HTTP 429: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com)), YEM, SOM, NGA, MLI. Added 96 source links from the daily event files. 
 [supabase-publish] success valid=0 rejected=0 dupes=0 
 [
  {
@@ -106,8 +106,8 @@ Scored forecasts: /home/runner/work/geopolitical-intelligence-lab/geopolitical-i
  {
   "source_id": "gdelt-news",
   "status": "partial",
-  "rows_valid": 115,
-  "message": "News requests failed for AFG (rate limited (HTTP 200: The specified phrase is too short.)), COD, SDN, IRN, PAK, MMR (rate limited (HTTP 429: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com)), YEM, SOM, NGA, MLI. Added 96 source links from the daily event files. "
+  "rows_valid": 113,
+  "message": "News requests failed for AFG (rate limited (HTTP 429: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com)), COD, SDN, IRN, PAK, MMR (rate limited (HTTP 429: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com)), YEM, SOM, NGA, MLI. Added 96 source links from the daily event files. "
  },
  {
   "source_id": "supabase-publish",
