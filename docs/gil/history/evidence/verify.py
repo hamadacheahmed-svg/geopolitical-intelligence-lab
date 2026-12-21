@@ -5,19 +5,25 @@
 1. every stored file matches SHA256SUMS.txt;
 2. each results file equals the results block in the stored job log of the same run;
 3. the repeated runs of each experiment agree within the protocols' 1e-6 tolerance;
-4. all experiments used the same version of each shared input file.
+4. all experiments used the same version of each shared input file;
+5. the original HX003 archive has the checksum GitHub recorded, its unpacked copies are
+   unchanged, and its results agree with the job log.
 """
 import gzip
 import hashlib
 import json
 import re
 import sys
+import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PAIRS = {"HX001": ("50317443761", "50319295357"), "HX002": ("50324118406", "50324160923"),
          "HX003": ("50742428866", "50742442419"), "HX004": ("50890310200", "50891733242"),
          "HX005": ("50894244314", "50894263103")}
+
+ARCHIVE = "hx003-run-50742442419"
+ARCHIVE_SHA256 = "5e470f0bf467b8965bb4bb82f98f39a80fd94fa940c268a67d89820220111e60"
 
 
 def from_log(exp, run):
@@ -72,6 +78,15 @@ def main():
     for k, v in sorted(inputs.items()):
         ok &= len(v) == 1
         print(f"{k}: {'one version in every run' if len(v) == 1 else 'MORE THAN ONE VERSION'}")
+    path = HERE / "archives" / f"{ARCHIVE}-lab-history-results.zip"
+    good = hashlib.sha256(path.read_bytes()).hexdigest() == ARCHIVE_SHA256
+    with zipfile.ZipFile(path) as z:
+        for name in z.namelist():
+            good &= z.read(name) == (HERE / "archives" / ARCHIVE / name).read_bytes()
+        full = dict(flat(json.loads(z.read("hx003/hx003_results.json"))))
+    good &= all(full.get(k) == v for k, v in flat(from_log("HX003", "50742442419")))
+    ok &= good
+    print(f"HX003 original archive: {'verified' if good else 'PROBLEM'}")
     print("ALL CHECKS PASSED" if ok else "CHECKS FAILED")
     return 0 if ok else 1
 

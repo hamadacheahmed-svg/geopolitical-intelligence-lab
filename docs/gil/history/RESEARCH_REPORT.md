@@ -240,7 +240,7 @@ would survive the correction is unknown. Full record:
 | HX004 | d1ad23a | 50890310200, 50891733242 | 0.00000027 (tolerance 0.000001) |
 | HX005 v1.0 (flawed) | 04acf52 | 50894244314, 50894263103 | none |
 
-* [evidence/](evidence/README.md) holds results, job logs (failed runs included), checksums and a
+* [evidence/](evidence/README.md) holds results, job logs (failed runs included), the original HX003 archive, checksums and a
   script that rechecks them.
 * To rerun an experiment, check out the commit shown, not the latest branch.
 * **Independent validation, pending:** HX003 forecasts for 2026–2030 were

@@ -4,7 +4,8 @@ Everything needed to check the numbers in [../RESEARCH_REPORT.md](../RESEARCH_RE
 
 * `results/`: the results printed by each completed run, one JSON file per run.
 * `logs/`: the original GitHub Actions job logs, compressed. They include failed runs.
-* `SHA256SUMS.txt`: checksums of every file in both folders.
+* `archives/`: the original output archive of HX003 run 50742442419, with unpacked copies.
+* `SHA256SUMS.txt`: checksums of every file in these folders.
 * `verify.py`: checks the checksums, that results match their logs, that repeated runs agree, and
   that all runs used the same input files. Run `python docs/gil/history/evidence/verify.py`.
 
@@ -32,7 +33,7 @@ xgboost 3.4.1. The last column identifies the full output archive on GitHub.
 | 50894263103 | HX005 v1.0 run 2 (flawed) | 04acf52 | 17479625743, `dfe8ca33e07ee747feb6d09b9ae9957365bdff007598459c3295643abda62c95` |
 
 **The GitHub archives expire** on 18 March 2027 (HX001 and HX002) and 21 March 2027 (the rest).
-They were not copied here, because their storage host is blocked from the working environment. The
+Only the HX003 archive described below was copied here. The
 logs and results above were copied and do not expire.
 
 For HX003, the archives also hold the individual forecasts for every state and year, which are
@@ -45,8 +46,30 @@ ID and checksum. The replacement (ID 17479544833,
 attempt and must not be cited as the original. The original log of the first attempt is stored in
 `logs/`. The other original HX003 run,
 [50742442419](https://github.com/hamadacheahmed-svg/geopolitical-intelligence-lab/actions/runs/50742442419),
-reported identical results, and its archive is still available. **Do not re-run it**, because that
-would replace its archive too.
+reported identical results. Its original archive was downloaded by Med on 21 December 2026 and is
+now stored here (next section). Avoid re-running any run listed above: GitHub replaces its archive.
+
+## The original HX003 archive
+
+`archives/hx003-run-50742442419-lab-history-results.zip` is the file GitHub produced, unchanged. Its
+SHA-256 equals the one printed in that run's own log:
+`5e470f0bf467b8965bb4bb82f98f39a80fd94fa940c268a67d89820220111e60`. All 468 values in the log match
+the results inside it. The folder `archives/hx003-run-50742442419/` holds unpacked copies.
+
+| File | Contents | SHA-256 |
+| --- | --- | --- |
+| `hx003_oos_h5.csv` | 5,293 test forecasts, five years ahead | `6c8339428503af6cfe92e7fd87250833a364bdbf4568268a210d3b1839b5c7e4` |
+| `hx003_oos_h1.csv` | 5,995 test forecasts, one year ahead | `571ac6509c874a5e2fd523f5da1fd96e291ac0cc4ef07d4e25681c5a1af2cfdb` |
+| `hx003_results.json` | Full results | `93093411753197d478cb00abd4def35531d2f9f78aab0bbd432c42a38c85fb8f` |
+| `provenance.jsonl` | Source files used | `bd5232e242a3388f01de39e681310e3436d4caa876dfb700beee82092496e41d` |
+
+These are test forecasts for past years from a model that **failed** its protocol. They are research
+evidence, not GIL forecasts, and are not for publication. They are separate from the frozen
+2026–2030 forecasts, which were not touched. They include data derived from V-Dem (CC BY-SA 4.0).
+
+The 21:12 UTC re-run of run 50742428866 gave the same verdict. Its state-by-state forecasts differ
+from this archive by less than 1e-10, and its summary figures by at most 9.4e-6, which is above the
+protocol's 1e-6 tolerance. It is not one of the two protocol runs.
 
 ## Other runs kept in `logs/`
 
