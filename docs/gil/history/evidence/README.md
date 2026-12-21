@@ -33,11 +33,20 @@ xgboost 3.4.1. The last column identifies the full output archive on GitHub.
 
 **The GitHub archives expire** on 18 March 2027 (HX001 and HX002) and 21 March 2027 (the rest).
 They were not copied here, because their storage host is blocked from the working environment. The
-logs and results above were copied and do not expire. For HX003, the archives also hold the
-individual forecasts for every state and year, which are **not** in the logs. Anyone who wants to
-keep those should download the archive from
-[run 50742428866](https://github.com/hamadacheahmed-svg/geopolitical-intelligence-lab/actions/runs/50742428866)
-before that date.
+logs and results above were copied and do not expire.
+
+For HX003, the archives also hold the individual forecasts for every state and year, which are
+**not** in the logs.
+
+**The original archive of run 50742428866 is no longer on GitHub.** That run was started a second
+time on 21 December 2026 at 21:12 UTC, which replaced its archive. The table shows the original's
+ID and checksum. The replacement (ID 17479544833,
+`2ede646a53ef598bc3c893cb799da471cb9e965482d516b084868ecb10f19f79`) comes from the second
+attempt and must not be cited as the original. The original log of the first attempt is stored in
+`logs/`. The other original HX003 run,
+[50742442419](https://github.com/hamadacheahmed-svg/geopolitical-intelligence-lab/actions/runs/50742442419),
+reported identical results, and its archive is still available. **Do not re-run it**, because that
+would replace its archive too.
 
 ## Other runs kept in `logs/`
 
