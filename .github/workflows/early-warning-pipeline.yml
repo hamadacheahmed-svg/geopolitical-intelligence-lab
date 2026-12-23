@@ -1,7 +1,10 @@
 name: Early-warning pipeline
 
 # Downloads the public data, validates the model, writes forecasts to Supabase (when the
-# secrets are set) and commits the public snapshot in data/early-warning/.
+# secrets are set) and proposes the public snapshot (data/early-warning/) in a pull request.
+#
+# The website changes only when a person merges that pull request. Each run updates the same branch,
+# forecasts/<base branch>, so at most one snapshot waits for review. A failed run proposes nothing.
 #
 # Secrets (Settings > Secrets and variables > Actions), all optional:
 #   SUPABASE_URL           https://<project>.supabase.co
@@ -18,7 +21,7 @@ on:
         type: boolean
         default: false
       publish:
-        description: "Write to the Supabase database (untick for a test run that only commits the snapshot)"
+        description: "Write to the Supabase database (untick for a test run that only proposes the snapshot)"
         type: boolean
         default: true
   push:
@@ -64,7 +67,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
-      contents: write # to commit the public snapshot
+      contents: write # to push the snapshot's review branch (never main)
+      pull-requests: write # to open or update the review pull request
+      issues: write # to comment on it, or to leave a notice if it cannot be opened
     defaults:
       run:
         working-directory: pipeline
@@ -74,6 +79,8 @@ jobs:
       SUPABASE_SECRET_KEY: ${{ (github.event_name != 'workflow_dispatch' || inputs.publish) && secrets.SUPABASE_SECRET_KEY || '' }}
       ACLED_EMAIL: ${{ secrets.ACLED_EMAIL }}
       ACLED_PASSWORD: ${{ secrets.ACLED_PASSWORD }}
+      # Test runs use their own branch, so they never replace a real snapshot that is waiting.
+      REVIEW_BRANCH: forecasts/${{ github.ref_name }}${{ github.event_name == 'workflow_dispatch' && (inputs.quick || !inputs.publish) && '-test' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,6 +97,23 @@ jobs:
           path: pipeline/.cache
           key: ewlab-downloads-${{ github.run_id }}
           restore-keys: ewlab-downloads-
+      - name: Carry over the archive from a snapshot still waiting for review
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The alert and forecast archives are append-only. Without this step, a round that nobody has
+          # merged yet would drop out of them. A snapshot whose pull request was closed is ignored.
+          waiting=$(git ls-remote --heads origin "refs/heads/$REVIEW_BRANCH") # a network error stops the run here
+          if [ -z "$waiting" ]; then echo "Nothing is waiting for review."; exit 0; fi
+          git fetch -q origin "+refs/heads/$REVIEW_BRANCH:refs/remotes/origin/$REVIEW_BRANCH"
+          tip=$(git rev-parse "origin/$REVIEW_BRANCH")
+          if git merge-base --is-ancestor "$tip" HEAD; then echo "The last snapshot was merged."; exit 0; fi
+          closed=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=closed&head=$GITHUB_REPOSITORY_OWNER:$REVIEW_BRANCH&per_page=100" \
+            --jq "[.[] | select(.head.sha == \"$tip\")] | length")
+          if [ "$closed" != 0 ]; then echo "The last snapshot's pull request was closed."; exit 0; fi
+          git checkout "$tip" -- data/early-warning/archive
+          echo "Carried over the archive from $tip."
       - name: Run the pipeline
         run: |
           mkdir -p ../data/early-warning
@@ -107,20 +131,43 @@ jobs:
             pipeline/build/run-log.json
             pipeline/build/snapshot-qc.json
           retention-days: 90
-      - name: Commit the public snapshot (and the run log, even after a failure)
-        if: always()
+      # No "if: always()": a failed run or a failed quality check must not be offered for merging.
+      - name: Propose the public snapshot in a pull request
         working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           git config user.name "early-warning-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/early-warning
           if git diff --cached --quiet; then echo "Snapshot unchanged."; exit 0; fi
-          git commit -m "Update early-warning snapshot (run ${{ github.run_id }})"
-          # If another run pushed meanwhile, this run's newer snapshot wins any conflict.
-          for i in 1 2 3; do
-            if git pull --rebase -X theirs origin "${{ github.ref_name }}" && git push origin "HEAD:${{ github.ref_name }}"; then exit 0; fi
-            git rebase --abort 2>/dev/null || true
-            sleep 5
-          done
-          echo "::error::Could not push the snapshot"
-          exit 1
+          git commit -q -m "Update early-warning snapshot (run $GITHUB_RUN_ID)"
+          # If the base branch moved during the run, this run's newer snapshot wins any conflict.
+          git pull -q --rebase -X theirs origin "$GITHUB_REF_NAME"
+          git push -q --force origin "HEAD:refs/heads/$REVIEW_BRANCH"
+
+          api="repos/$GITHUB_REPOSITORY"
+          title="Forecast update for review, $(date -u +"%d %B %Y")"
+          case "$REVIEW_BRANCH" in *-test) title="TEST RUN, do not merge: $title" ;; esac
+          body=$(cat <<EOF
+          The [pipeline run]($RUN_URL) finished and its quality checks reported no errors. Read the warnings on the run page before merging.
+
+          **The website changes only when this is merged.** The database and public API may already hold these forecasts.
+
+          To publish: choose **Create a merge commit**. Do not squash or rebase, because the commit would then keep the robot as its author and Vercel may refuse to deploy it.
+          To reject: close this pull request. The next run starts again from the published snapshot.
+          EOF
+          )
+          number=$(gh api "$api/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$REVIEW_BRANCH&base=$GITHUB_REF_NAME" --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh api -X PATCH "$api/pulls/$number" -f title="$title" -f body="$body" --silent
+            gh api "$api/issues/$number/comments" -f body="Replaced with the snapshot from a [newer run]($RUN_URL)." --silent
+            echo "Updated pull request #$number." | tee -a "$GITHUB_STEP_SUMMARY"
+          elif gh api "$api/pulls" -f title="$title" -f body="$body" -f head="$REVIEW_BRANCH" -f base="$GITHUB_REF_NAME" --silent; then
+            echo "Opened a review pull request." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Could not open a pull request (the repository may not allow Actions to create them). Opening an issue instead."
+            link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...$REVIEW_BRANCH?expand=1"
+            gh api "$api/issues" -f title="$title" -f body="$(printf 'Open the pull request yourself here: %s\n\n%s' "$link" "$body")" --silent
+          fi
