@@ -41,9 +41,9 @@ DOMAINS: tuple[Domain, ...] = (
     Domain("armed-conflict", "Interstate tensions, military escalation and armed conflict", "live",
            ("ucdp-ged", "worldbank-wdi", "vdem", "views", "gdelt-events")),
     Domain("political-violence", "Terrorism, insurgencies and political violence", "partial", ("ucdp-ged",)),
-    Domain("regime-instability", "Coups, regime instability and political transitions", "planned", ("vdem",)),
-    Domain("economic-disruption", "Economic crises, sanctions and geopolitical disruption", "planned", ("worldbank-wdi",)),
-    Domain("elections-backsliding", "Elections, democratic backsliding and institutional instability", "planned", ("vdem",)),
+    Domain("regime-instability", "Coups, regime instability and political transitions", "partial", ("powell-thyne", "vdem")),
+    Domain("economic-disruption", "Economic crises, sanctions and geopolitical disruption", "partial", ("worldbank-wdi",)),
+    Domain("elections-backsliding", "Elections, democratic backsliding and institutional instability", "partial", ("vdem",)),
 )
 
 TARGETS: tuple[Target, ...] = (
@@ -57,8 +57,8 @@ TARGETS: tuple[Target, ...] = (
            "country during the H calendar months after the data cutoff month.", "ucdp-ged", "candidate", "os_n",
            "Data already collected; needs its own pre-registered validation before any forecast is shown."),
     Target("coup-attempt", "regime-instability",
-           "At least one coup attempt (successful or failed) in the next 12 months.", "none", "idea",
-           notes="Needs a coup event source (e.g. Powell and Thyne, Cline Center) with licence checked."),
+           "At least one coup attempt (successful or failed) in the next calendar year.", "powell-thyne", "idea",
+           notes="Phase 3 lab target PI-COUP (ewlab/risk): did not beat persistence in the frozen validation."),
 )
 
 

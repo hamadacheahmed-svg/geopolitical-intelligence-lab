@@ -127,6 +127,7 @@ const FOOTER = [
       { href: "/performance", label: "Track record" },
       { href: "/sources", label: "Data sources and freshness" },
       { href: "/coverage", label: "Coverage and roadmap" },
+      { href: "/risk-monitor", label: "Risk monitor (in development)" },
     ],
   },
   {

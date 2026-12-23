@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/standards",
     "/about",
     "/coverage",
+    "/risk-monitor",
     "/sources",
     "/transparency",
     "/contact",

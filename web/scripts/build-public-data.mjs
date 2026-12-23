@@ -487,6 +487,25 @@ const out = {
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "gil-data.json"), JSON.stringify(out));
 writeFileSync(join(outDir, "world-map.json"), JSON.stringify(worldMap));
+// Phase 3 risk monitor (lab output for the five categories). Optional: without the file the page says so.
+const riskPath = join(repo, "data", "risk-monitor", "monitor.json");
+const risk = readJson(riskPath, null);
+if (risk) {
+  if (risk.status !== "lab only - not published")
+    throw new Error("risk-monitor/monitor.json: unexpected status; only lab output is accepted here.");
+  for (const c of risk.categories)
+    for (const t of c.targets) {
+      const v = risk.validation[t.id];
+      // A probability may reach the site only for a target that passed the frozen validation protocol.
+      if (!v?.passed)
+        for (const k of risk.countries)
+          for (const sec of Object.values(k)) {
+            if (sec && typeof sec === "object")
+              for (const m of Object.values(sec)) if (m && m.target === t.id) m.probability = null;
+          }
+    }
+}
+writeFileSync(join(outDir, "risk-monitor.json"), JSON.stringify(risk ?? { available: false }));
 // Small list for the proxy, so unknown addresses get a real 404 status (pages stream, so they cannot set it).
 writeFileSync(
   join(outDir, "known-paths.json"),

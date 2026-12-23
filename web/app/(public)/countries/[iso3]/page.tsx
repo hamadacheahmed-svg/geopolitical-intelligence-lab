@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CountryRisk } from "@/components/gil/CountryRisk";
 import { HistoryChart } from "@/components/gil/HistoryChart";
 import {
   EvidenceTag,
@@ -324,6 +325,8 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
         </Panel>
       </div>
 
+      <CountryRisk iso3={c.iso3} name={c.name} />
+
       <Panel title="GIL analysis">
         {pubs.length ? (
           <ul className="flex flex-col gap-2">
@@ -339,8 +342,8 @@ export default async function CountryPage({ params }: PageProps<"/countries/[iso
         ) : (
           <p className="text-mut m-0 text-[14px]">
             GIL has not published an analytical assessment of {c.name} yet. Figures on this page are data and
-            model output, not analyst judgement. Coups, elections, sanctions and economic crises are not yet
-            monitored (<Link href="/coverage">coverage</Link>).
+            model output, not analyst judgement. Coups, interstate conflict, economic distress and democratic
+            decline are monitored in development on the <Link href="/risk-monitor">risk monitor</Link>.
           </p>
         )}
       </Panel>
